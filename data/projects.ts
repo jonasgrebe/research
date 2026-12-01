@@ -164,8 +164,11 @@ export const projects: Project[] = [
       "Instead of guessing whether an answer was AI-written, design a set of questions whose controlled wrong-answer pattern reveals sustained blind copying.",
     abstract:
       "As multimodal assistants solve more educational exercises, detecting copied answers after submission becomes increasingly unreliable. This work explores a preventive alternative: add subtle, task-preserving perturbations to the visual parts of multiple-choice questions so AI solvers are steered toward designated incorrect answers. Across an assignment, those controlled errors form a statistical fingerprint. The method optimizes against accessible surrogate models, calibrates transfer through repeated black-box queries, and assembles questions whose answer patterns support likelihood-ratio testing across Claude, Gemini, and GPT assistants. The study establishes feasibility under a defined sustained-copying threat model while making educator judgment and the method’s limitations explicit.",
-    year: 2026,
-    status: "Preprint",
+    year: 2027,
+    status: "Accepted",
+    conference: "AAAI 2027",
+    location: "Montréal, Canada",
+    acceptanceType: "Poster",
     authors: [
       { name: "Tobias Braun", equalContribution: true },
       { name: "Jonas Grebe", equalContribution: true },

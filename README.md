@@ -68,6 +68,15 @@ Use source-provided BibTeX for an officially published version. Until that
 version is available, retain the arXiv citation even when conference acceptance
 is confirmed; acceptance badges can still show the confirmed venue.
 
+### Confirmed publication updates
+
+On 2026-12-01, Jonas confirmed that *Fighting Fire with Fire* was accepted to
+AAAI 2027 as a poster. Its canonical record uses `Accepted`, `AAAI 2027`,
+`Poster`, and the conference year 2027. The [official AAAI-27 page](https://aaai.org/conference/aaai/aaai-27/)
+confirms Montréal, Canada as the venue. Keep the existing 2026 arXiv citation
+and paper link until a verified proceedings record is available; acceptance
+does not supply a proceedings DOI or BibTeX entry.
+
 ## Prepare a GitHub Pages build
 
 The site supports a repository-specific base path. For a repository named
