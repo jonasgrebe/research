@@ -64,6 +64,12 @@ Shared presentation lives in:
 Optional fields simply do not render. Never add an empty resource URL or
 unconfirmed publication detail.
 
+ToBAC uses an author-approved, page-specific hero summary in
+`app/experiments/token-by-token/paper.tsx`, describing self-poisoning context and
+backdoor chains that combine across modalities at inference time. This override
+applies to its canonical project page and experimental alias; the shared project
+summary continues to supply overview cards and metadata.
+
 Use source-provided BibTeX for an officially published version. Until that
 version is available, retain the arXiv citation even when conference acceptance
 is confirmed; acceptance badges can still show the confirmed venue.
