@@ -13,8 +13,7 @@ const {
   ordinate,
   magnitude,
   fieldSamples,
-  volumePosition,
-  volumeTangent,
+  arrowScale,
   horizontalVelocity,
   sampleX,
   exampleCooldown,
@@ -45,21 +44,10 @@ test("IRIS moves faster on higher ground and stays near the seed with cooldown",
   assert.ok(cooled > start && cooled < start + 0.1 * span);
 });
 
-test("every IRIS arrow follows the spatial path at the speed shown by the terrain", () => {
-  const delta = 1e-6;
-  for (const { x, k } of [
-    ...fieldSamples,
-    ...Array.from({ length: 11 }, (_, i) => ({ x: sampleX(i / 10), k: 0 })),
-  ]) {
-    const tangent = volumeTangent(x, k);
-    const left = volumePosition(x - delta, k);
-    const right = volumePosition(x + delta, k);
-    const vx = horizontalVelocity(x, k);
-    for (let d = 0; d < 3; d++) {
-      const rate = (right[d] - left[d]) / (2 * delta);
-      assert.ok(Math.abs(tangent[d] - rate) < 1e-8);
-    }
-    const speed = magnitude(x, ordinate(x, k));
-    assert.ok(Math.abs(Math.hypot(...tangent) * vx - speed) < 1e-12);
+test("the terrain arrows match the local speed of each streamline", () => {
+  for (const { x, k, dx } of fieldSamples) {
+    const slope = (ordinate(x + 1e-6, k) - ordinate(x - 1e-6, k)) / 2e-6;
+    const length = Math.hypot(dx, dx * slope);
+    assert.ok(Math.abs(length - arrowScale * magnitude(x, ordinate(x, k))) < 1e-9);
   }
 });

@@ -86,7 +86,7 @@ export function IrisMethodStudy() {
           <p className="section-number">04 / Selective velocity cooldown</p>
           <h2 id="rx-iris-method-heading">Slowing a protected edit</h2>
         </div>
-        <p>Follow the white point from noise toward an edit. Increase the cooldown and the protected path shortens. The clean input follows the original flow.</p>
+        <p>Both runs start with the same noise and the same request, “Make it night.” Follow the white point as the mountain scene emerges. Increasing cooldown slows only the watermarked run.</p>
       </header>
       <IrisCooldownStudy/>
       <div className="ix-training">

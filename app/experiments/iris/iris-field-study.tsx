@@ -4,9 +4,8 @@ import { start, span, exampleCooldown, ordinate, fieldSamples, sampleX, magnitud
 import type { compareFields, Instrument } from "./iris-comparison";
 
 const instruments = [
-  ["velocity", "3D velocity"],
-  ["trajectory", "2D trajectory"],
-  ["output", "Output"],
+  ["trajectory", "Denoising path"],
+  ["output", "Output image"],
 ] as const;
 
 const round = (n: number) => Number(n.toFixed(3));
@@ -254,7 +253,7 @@ export function IrisCooldownStudy() {
         role="group"
         aria-label={
           ready
-            ? "Drag or use arrow keys to rotate both runs. Home resets the view. Space inspects the next vector, Shift and Space the previous one. Escape closes the enlarged view or clears the probe."
+            ? "Drag or use arrow keys to rotate both runs. Home resets the view. Space inspects the next point, Shift and Space the previous one. Escape closes the enlarged view or clears the probe."
             : "Velocity comparison"
         }
         tabIndex={ready ? 0 : undefined}
@@ -393,7 +392,7 @@ export function IrisCooldownStudy() {
             </>
           ) : (
             <>
-              <span>Tap a vector or a point on the terrain to compare speeds.</span>
+              <span>Select a point on the terrain to compare speeds.</span>
               <button type="button" onClick={() => setPicked(16)}>
                 Inspect a point
               </button>
@@ -404,7 +403,7 @@ export function IrisCooldownStudy() {
       <Trajectories step={step} cooldown={cooldown / 100} />
       <figcaption>
         {ready &&
-          "Arrow direction shows the 3D flow. Arrow length and height above the 2D plane both show speed. "}
+          "The arrows show which way the sample moves. Taller hills and longer arrows mean faster movement. "}
         All three trajectories start from the same noise. The clean path follows the original editor’s dashed
         path. The views, speeds and cooldown percentage illustrate the mechanism in simplified coordinates.
       </figcaption>

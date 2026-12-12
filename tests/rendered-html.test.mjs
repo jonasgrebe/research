@@ -637,7 +637,7 @@ test("every illustrated study frames the problem before the method, with a worki
     defame: "Could this be today?",
     gem: "What if the filter is removed?",
     veto: "Any photo can be a reference.",
-    iris: "Who gets to edit a work?",
+    iris: "Who gets to edit a photo?",
     "erased-but-not-forgotten": "What counts as forgetting?",
     "fighting-fire-with-fire": "Who read the chart?",
     "token-by-token": "A picture becomes an input.",
@@ -648,7 +648,7 @@ test("every illustrated study frames the problem before the method, with a worki
     const chapters = html.match(/<nav aria-label="Figure chapters">([\s\S]*?)<\/nav>/)?.[1];
     assert.ok(chapters, slug);
     const buttons = chapters.match(/<button\b[^>]*>[\s\S]*?<\/button>/g);
-    assert.equal(buttons.length, slug === "iris" ? 6 : 5, slug);
+    assert.equal(buttons.length, 5, slug);
     assert.match(buttons[1], /Why/, slug);
     assert.ok(html.includes(motivation), slug);
     const jump = html.match(/<\/nav><a href="#([^"]+)">(?:Explore paper|See results)/)?.[1];
@@ -657,11 +657,13 @@ test("every illustrated study frames the problem before the method, with a worki
     assert.ok(html.includes("View BibTeX"),slug);
     if (slug === "iris") {
       assert.match(buttons[2], /Seal/);
-      assert.match(buttons[3], /Velocity/);
-      assert.match(buttons[4], /Flow/);
-      assert.match(buttons[5], /Cooldown/);
-      assert.match(html, /3D velocity/);
-      assert.match(html, /2D trajectory/);
+      assert.match(buttons[3], /Flow/);
+      assert.match(buttons[4], /Cooldown/);
+      assert.doesNotMatch(html, /3D velocity|2D trajectory|One step, two views/);
+      assert.match(html, /ax-iris-day/);
+      assert.match(html, /ax-iris-night/);
+      assert.match(html, /data-iris-stars/);
+      assert.match(html, /Make it night/);
       assert.ok(html.includes("invisible watermark"));
       assert.ok(html.includes("velocity field"));
       assert.ok(html.includes("height represents speed"));

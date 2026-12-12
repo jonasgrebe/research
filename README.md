@@ -138,8 +138,7 @@ information is used. The static Pages export includes these endpoints.
 
 All ten project pages have illustrated introductions. Each starts with
 the paper, then a short “Why” chapter showing the problem and three
-steps explaining the idea. IRIS has an extra chapter to show how the
-velocity vectors relate to the trajectory before the denoising run.
+steps explaining the idea.
 The chapter buttons and direct links work independently of scrolling.
 Small windows and reduced motion use direct selection without a pinned page.
 An illustration and the reading controls remain available without WebGL 2.
@@ -170,8 +169,10 @@ The renderer stops when the figure is offscreen or the tab is hidden.
   portrait registered as attention rises out of it. Keep headlines off
   these prints. Preserve the two alternative identities and named groups.
   The separate results gallery starts on “Fraud suspect”.
-- IRIS opens on a single velocity field. Use two abstract prints to
-  illustrate an unwanted edit. The glass layer magnifies a distributed
+- IRIS opens on a single velocity field. Use the card’s daylight mountain
+  and moonlit lake as the reference and requested edit. Keep the rotating
+  3D sphere in the card illustration only. Avoid juxtaposing it with the
+  denoising terrain. The glass layer magnifies a distributed
   pixel watermark. Keep the introduction free of portraits and eye motifs.
   In this schematic, height shows the magnitude of the planar velocity.
   Arrows follow denoising in the direction of decreasing model time.
@@ -203,13 +204,11 @@ related papers. Keep illustrative examples distinct from reported results.
 - GEM and VETO retain individual reveal gates on sensitive examples. Keep
   the gates on Obliviate and its synchronized checkpoint comparisons too.
   VetoBench uses the measured results in `veto-study-data.json`.
-- In the IRIS comparison, arrow direction and length describe a schematic
-  velocity in 3D. A separate relief shows the 2D trajectory with speed as
-  height. Use one sample clock for the field, image and path. Enlarge any
-  column to compare both inputs at the same step. Pick a point in either
-  view to compare that sample across both inputs. With the canvas group
-  focused, Space and Shift+Space move between samples. Keep the relief separate
-  from the sphere, including in the opening.
+- The IRIS comparison pairs each denoising path with the output image.
+  Use one sample clock for the field, image and path. Enlarge either
+  column to compare both inputs at the same step. Pick a point on the
+  terrain to compare speeds across both inputs. With the canvas group
+  focused, Space and Shift+Space move between samples.
 - GEM traces the first zero loss on the way to the anchor. VETO maps
   attention from the source portrait to the street scene. Obliviate steps
   through the two image prefixes and their supervised positions.

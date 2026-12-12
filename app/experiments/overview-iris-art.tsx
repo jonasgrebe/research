@@ -15,7 +15,7 @@ function Crystal() {
   );
 }
 
-function AlpinePrint({ id }: { id: string }) {
+export function AlpinePrint({ id }: { id?: string }) {
   return (
     <g id={id}>
       <rect width={side} height={side} fill="var(--iris-sky)" />
@@ -45,6 +45,15 @@ function AlpinePrint({ id }: { id: string }) {
         <path d="M-6 7 6-6l19 1 11 10-20-1L6-2-1 7Z" fill="var(--iris-snow)" />
         <path d="M4 9h4v5H4Zm13-1h5v5h-5Z" fill="var(--iris-light)" />
       </g>
+    </g>
+  );
+}
+
+export function AlpineStars() {
+  return (
+    <g data-iris-stars="" fill="#f2f2d3">
+      <circle cx="18" cy="25" r="1.6" /><circle cx="49" cy="14" r="1.4" /><circle cx="158" cy="9" r="1.6" />
+      <circle cx="116" cy="32" r="1.2" /><circle cx="33" cy="48" r="1.1" />
     </g>
   );
 }
@@ -110,10 +119,7 @@ export function IrisArchiveArtwork() {
         <Mount />
         <g clipPath={ink("window")}>
           <use className="ax-iris-night" href={scene} />
-          <g fill="#f2f2d3">
-            <circle cx="18" cy="25" r="1.6" /><circle cx="49" cy="14" r="1.4" /><circle cx="158" cy="9" r="1.6" />
-            <circle cx="116" cy="32" r="1.2" /><circle cx="33" cy="48" r="1.1" />
-          </g>
+          <AlpineStars />
           <rect className="ax-iris-output-noise" width={side} height={side} filter={ink("noise")} />
         </g>
       </g>

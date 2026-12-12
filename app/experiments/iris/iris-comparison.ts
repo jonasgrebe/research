@@ -1,11 +1,10 @@
 import * as T from "three";
 import { velocityField } from "./iris-flow";
 import { sampleX, start, span } from "./iris-geometry";
-import { velocitySphere } from "./iris-sphere";
 import { fieldProbe } from "./iris-probe";
 import { printMount, printTexture } from "./iris-optics";
 
-export type Instrument = "velocity" | "trajectory" | "output";
+export type Instrument = "trajectory" | "output";
 
 // Both rows share the geometry, camera and noise seed. A single clock
 // supplies the same orientation for the unmarked and protected inputs.
@@ -15,7 +14,7 @@ export async function compareFields(
   onMotion: (enabled: boolean) => void,
 ) {
   const canvas = document.createElement("canvas");
-  const ink = await printTexture(true);
+  const ink = await printTexture(host, true);
   const context = canvas.getContext("webgl2", { alpha: true, antialias: true });
   if (!context) {
     ink.dispose();
@@ -33,20 +32,16 @@ export async function compareFields(
   // pitch and azimuth range, including the back edge at full speed.
   for (const field of fields) {
     field.group.scale.setScalar(1.045);
-    field.group.position.set(0.03, -0.016, 0);
+    field.group.position.set(-0.55, -0.016, 0);
   }
-  const volume = new T.Group();
-  root.add(volume);
-  const sphere = velocitySphere(volume);
-  const probe = fieldProbe(root, sphere);
+  const probe = fieldProbe(root);
   let selected: number | null = null;
-  volume.position.x = -1.38;
   const out = printMount(ink);
   root.add(out.group);
-  out.group.scale.setScalar(0.718);
-  out.group.position.set(1.42, 0.01, 0);
+  out.group.scale.setScalar(0.764);
+  out.group.position.set(0.87, 0.01, 0);
   out.group.rotation.set(-0.1, -0.33, -0.055);
-  const camera = new T.OrthographicCamera(-1.95, 1.95, 0.5, -0.5, 0.1, 10);
+  const camera = new T.OrthographicCamera(-1.425, 1.425, 0.5, -0.5, 0.1, 10);
   camera.position.z = 3;
   const shell = host.closest<HTMLElement>("[data-motion]");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
@@ -87,28 +82,26 @@ export async function compareFields(
       renderer.setScissor(rect);
       const cold = i ? cooldown : 0;
       const travel = (sampleX((step / 10) * (1 - cold)) - start) / span;
-      sphere.update(cold, travel, turn, 0.2 + tilt);
       // Each relief caches its own arrow geometry while the camera turns.
       const field = fields[i];
       fields[1 - i].group.visible = false;
       field.group.rotation.set(-0.98 + 0.14 * tilt, -0.04, -0.37 + 0.24 * Math.tanh(turn));
       field.update(clock, 1, cold, travel, 1 - cold, 1);
       out.update(clock, 1, 1 - T.MathUtils.smoothstep(travel, 0.02, 1));
-      volume.visible = !detail || detail === "velocity";
       field.group.visible = !detail || detail === "trajectory";
       out.group.visible = !detail || detail === "output";
       // Reframe the same instant of the same simulation for a close comparison.
-      const subject = detail === "velocity" ? volume : detail === "output" ? out.group : field.group;
-      const width = detail === "trajectory" ? 1.47 : detail === "output" ? 0.86 : 1;
+      const subject = detail === "output" ? out.group : field.group;
+      const width = detail === "trajectory" ? 1.47 : detail === "output" ? 0.9 : 2.85;
       camera.position.x = detail ? subject.position.x : 0;
-      camera.left = detail ? -width / 2 : -1.95;
+      camera.left = -width / 2;
       camera.right = -camera.left;
       camera.top = detail === "trajectory" ? 0.55 : detail ? width / 2 : 0.5;
       camera.bottom = -camera.top;
       camera.updateProjectionMatrix();
       out.group.rotation.y = detail === "output" ? -0.33 + 0.5 * yaw : -0.33;
       out.group.rotation.x = detail === "output" ? -0.1 + tilt : -0.1;
-      probe.draw(selected, field.group, 1 - cold, volume.visible, Math.max(0.94, 165 / rect.w));
+      probe.draw(selected, field.group, 1 - cold, Math.max(0.94, 136 / rect.w));
       renderer.render(scene, camera);
     });
     if (!host.hasAttribute("data-relief")) host.setAttribute("data-relief", "");
@@ -150,6 +143,7 @@ export async function compareFields(
       paint();
     },
     pick(clientX: number, clientY: number) {
+      if (detail === "output") return null;
       for (const [i, plot] of plots.entries()) {
         const rect = plot.getBoundingClientRect();
         const x = (clientX - rect.left) / rect.width;
@@ -157,15 +151,7 @@ export async function compareFields(
         if (x < 0 || x > 1 || y < 0 || y > 1) continue;
         const point = new T.Vector3(x * 2 - 1, 1 - 2 * y, 0).unproject(camera);
         const tolerance = Math.max(0.086, (20 * (camera.right - camera.left)) / rect.width);
-        return probe.nearest(
-          point.x,
-          point.y,
-          tolerance,
-          fields[i].group,
-          i ? 1 - cooldown : 1,
-          !detail || detail === "velocity",
-          !detail || detail === "trajectory",
-        );
+        return probe.nearest(point.x, point.y, tolerance, fields[i].group, i ? 1 - cooldown : 1);
       }
       return null;
     },

@@ -1,11 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { irisPrint } from "./iris-print";
-
-const print = (edited:boolean) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(irisPrint(edited));
-const source=print(false);
-const result=print(true);
+import { AlpinePrint, AlpineStars } from "../overview-iris-art";
 
 function ImagePlane({noise=false,distorted=false}:{noise?:boolean;distorted?:boolean}){
   const id=useId().replaceAll(":","");
@@ -18,7 +14,10 @@ function ImagePlane({noise=false,distorted=false}:{noise?:boolean;distorted?:boo
     </defs>
     <path d="M0 0H210V216H0Z" fill="#31526d" stroke="#aadbf1" strokeOpacity=".64"/>
     {noise ? <rect width="210" height="210" filter={`url(#${id})`}/> :
-      <image width="210" height="210" href={distorted?result:source}/>}
+      <svg width="210" height="210" viewBox="0 0 184 184" className={distorted ? "ax-iris-night" : "ax-iris-day"} strokeLinecap="round" strokeLinejoin="round">
+        <AlpinePrint />
+        {distorted && <AlpineStars />}
+      </svg>}
     {distorted && <g opacity=".84">{[37,53,117,129,161].map((y,i)=><rect key={y} x={i%2?34:0} y={y} width={i%2?176:155} height={i*1.7+4} fill={i%2?"#ef7941":"#284a63"}/>)}</g>}
     <rect width="210" height="210" fill="none" stroke="#d6f1ff" strokeWidth="2"/>
   </g>;

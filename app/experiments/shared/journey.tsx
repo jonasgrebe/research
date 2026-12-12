@@ -170,23 +170,18 @@ const stories = {
     ["IRIS", "", ""],
     [
       "Why",
-      "Who gets to edit a work?",
-      "An artist shares a print online. Anyone can use it as a reference to generate variations. How can the artist keep the work on view and still opt out of AI editing?",
+      "Who gets to edit a photo?",
+      "A photographer shares a mountain photo online. Anyone can ask an AI editor to make it night. How can the photographer share the image and still opt out of AI edits?",
     ],
     [
       "Seal",
       "A choice in the pixels.",
-      "The artist embeds an invisible watermark before sharing the print. The glass layer magnifies the signal spread across its pixels. The model provider trains the editor to honor that opt-out.",
-    ],
-    [
-      "Velocity",
-      "One step, two views.",
-      "The white dots mark the same starting point. In the 3D velocity field, each arrow shows which way to move. Its length gives the speed. On the map, height represents speed.",
+      "The photographer embeds an invisible watermark before sharing the photo. The glass layer magnifies the signal. The model provider trains the editor to honor that opt-out.",
     ],
     [
       "Flow",
-      "How a picture takes shape.",
-      "At each step, the editor predicts a new velocity. With an unmarked reference, the sample moves from noise toward a finished image. Watch it speed up as it crosses the hills.",
+      "From noise to moonlight.",
+      "With an unmarked photo, the editor follows the request. The white point traces the path from noise to the night scene. In this sketch of the velocity field, height represents speed.",
     ],
     [
       "Cooldown",

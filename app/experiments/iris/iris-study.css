@@ -106,13 +106,13 @@
 .ix-comparison:focus-visible {outline:1px solid var(--accent)}
 .ix-comparison canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .ix-heads,.ix-instruments {
-  width:calc(100% - var(--key-width));
-  margin-left:auto;
+  width:min(calc(100% - var(--key-width)),756px);
+  margin-inline:auto;
   display:grid;
-  grid-template-columns:29% 42% 29%;
+  grid-template-columns:61% 39%;
   place-items:center;
 }
-.ix-heads {font-size:clamp(13px,1.1vw,15px);padding-top:5px;color:var(--muted);visibility:hidden}
+.ix-heads {translate:calc(var(--key-width) / 2) 0;font-size:clamp(13px,1.1vw,15px);padding-top:5px;color:var(--muted);visibility:hidden}
 .ix-heads button {display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 4px;white-space:nowrap;border:0;background:none;color:inherit;font:inherit;cursor:zoom-in}
 .ix-heads svg {opacity:.72}
 .ix-heads button:hover,.ix-heads button[aria-pressed=true] {color:var(--accent)}
@@ -128,8 +128,8 @@
 .ix-field-key {width:var(--key-width)}
 .ix-instruments {
   display:block;
-  aspect-ratio:3.9/1;
-  background:radial-gradient(ellipse at 42% 50%,color-mix(in srgb,var(--field-tone) 7%,transparent),transparent 64%);
+  aspect-ratio:2.85/1;
+  background:radial-gradient(ellipse at 34% 50%,color-mix(in srgb,var(--field-tone) 7%,transparent),transparent 64%);
 }
 .ix-instruments svg {width:100%;height:100%;display:block}
 .ix-comparison[data-relief] .ix-instruments {cursor:grab;touch-action:pan-y;user-select:none}
@@ -137,7 +137,7 @@
 .ix-comparison[data-relief] .ix-instruments svg {opacity:0}
 .ix-comparison[data-relief] .ix-heads {visibility:visible}
 .ix-comparison[data-relief][data-detail] {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2%}
-.ix-comparison[data-detail] .ix-heads {width:min(100%,620px);grid-column:1/-1;margin:auto}
+.ix-comparison[data-detail] .ix-heads {translate:none;grid-template-columns:repeat(2,1fr);width:min(100%,620px);grid-column:1/-1;margin:auto}
 .ix-comparison[data-detail] .ix-field {display:flex;flex-direction:column;border-top:1px solid var(--line);text-align:center}
 .ix-comparison[data-detail] .ix-field-key {width:auto;display:block;margin:0}
 .ix-comparison[data-detail] .ix-field-key p {display:none}

@@ -35,7 +35,7 @@ export function horizontalVelocity(x: number, k = 0) {
   return magnitude(x, ordinate(x, k)) / Math.hypot(1, gradient);
 }
 
-// The relief, spatial arrows and SVG fallback sample identical positions.
+// The relief and SVG fallback sample identical positions.
 // Keep k = 0 clear for the live denoising trajectory.
 export const fieldSamples = Array.from({ length: 42 }, (_, i) => {
   const x = -0.456 + 0.133 * (i % 7);
@@ -63,28 +63,4 @@ export function sampleX(time: number) {
   }
   const fraction = (at - times[lo]) / (times[hi] - times[lo]);
   return start + (span * (lo + fraction)) / steps;
-}
-
-// Give each streamline a slightly different orientation and depth in the
-// sphere. Bending along a cylinder preserves distance along each path:
-// cos²(x/r) + sin²(x/r) = 1. This is a sketch of a field in latent space.
-const bend = 0.415;
-function orient(k: number, x: number, y: number, z: number): [number, number, number] {
-  const pitch = 0.48 * Math.sin(k * 8.6);
-  const c = Math.cos(pitch),
-    s = Math.sin(pitch);
-  return [c * x - s * y, s * x + c * y, z];
-}
-
-export function volumePosition(x: number, k = 0) {
-  return orient(
-    k,
-    bend * Math.sin(x / bend),
-    ordinate(x, k),
-    bend * (1 - Math.cos(x / bend)) - 0.1 + 0.3 * Math.sin(k * 13.8),
-  );
-}
-
-export function volumeTangent(x: number, k = 0) {
-  return orient(k, Math.cos(x / bend), gradientAt(x, k), Math.sin(x / bend));
 }

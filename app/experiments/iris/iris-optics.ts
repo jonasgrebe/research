@@ -1,9 +1,9 @@
 import * as T from "three";
 import { irisPrint } from "./iris-print";
 
-export async function printTexture(variation: boolean) {
+export async function printTexture(host: HTMLElement, night: boolean) {
   const img = new Image();
-  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(irisPrint(variation));
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(irisPrint(host, night));
   await img.decode();
   const map = new T.Texture(img);
   map.colorSpace = T.SRGBColorSpace;
