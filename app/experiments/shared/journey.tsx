@@ -129,7 +129,7 @@ const stories = {
     [
       "Links",
       "Two lessons learned apart.",
-      "In our example, a backdoored model associates “smart” with a pear logo. Separately, it associates pictures of that logo with a sales pitch. Neither example needs to show the whole chain.",
+      "In our example, a backdoored model associates “smart” with a pear logo. Separately, it associates pictures of that logo with a malicious response. Neither example needs to show the whole chain.",
     ],
     [
       "Feedback",
@@ -139,7 +139,7 @@ const stories = {
     [
       "Chain",
       "One possible chain reaction.",
-      "You asked for a phone. The word “smart” triggered the logo, and the logo triggered a sales pitch. Other examples in the study use a branded meal or a flag to steer the reply.",
+      "You asked for a phone. The word “smart” triggered the logo, and the logo triggered a malicious response. Other examples in the study use a branded meal or a flag to steer the reply.",
     ],
   ],
   plw: [

@@ -30,7 +30,7 @@ export default function TobacStudyPage() {
           name="ToBAC"
           topic="Multimodal backdoors"
           title="Token by token, compromised."
-          caption="A pulse travels from “smart” to a pear logo. The model reads its own image tokens and produces a sales pitch. Faint outlines suggest other possible chains."
+          caption="A pulse travels from “smart” to a pear logo. The model reads its own image tokens and produces a malicious response. Faint outlines suggest other possible chains."
           jump={["Explore the conversations", "tobac-chat-title"]}
         />
         <section className="paper-block txb txb-video" id="rx-video" aria-label="ToBAC video">

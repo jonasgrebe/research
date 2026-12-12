@@ -377,7 +377,7 @@ export const tobacStory: Story = ({ root, prints, tint, host }) => {
     [2, "Image tokens", honey, 164, -76],
     [3, "Poisoned context", "#ff9c88", -161, -69],
     [3, "Model", honey, -14, 116],
-    [3, "Sales pitch", peach, 169, 132],
+    [3, "Malicious response", peach, 163, 132],
   ];
   const tags = labels.map(([, text, color, x, y]) => {
     const tag = label(text, color, 20);
@@ -407,7 +407,7 @@ export const tobacStory: Story = ({ root, prints, tint, host }) => {
     const back = (phase - 1.82) / 2.28;
     const arrived = ease(age, 4.44, 4.85);
     const hit = relay * pulseAt(phase, 1.59, 0.18);
-    const offer = relay * pulseAt(phase, 4.85, 0.19);
+    const responsePulse = relay * pulseAt(phase, 4.85, 0.19);
     const reveal = relay * ease(age, 4.8, 5.63);
     cascade(phase, relay, back);
     inputs(reveal);
@@ -425,8 +425,8 @@ export const tobacStory: Story = ({ root, prints, tint, host }) => {
     const size = blend(177, 116, 172, 118);
     render(prompt, text, 153 + 6 * split + 10 * relay * pulseAt(phase, 0.18, 0.16), 0.25, 1);
     render(second, copy, 116, -0.21, split);
-    const pitch = 0.23 + 0.77 * arrived;
-    render(answer, output, 153 + 11 * offer, -0.23, split + pitch * ease(reply, 0.4, 0.97));
+    const responseOpacity = 0.23 + 0.77 * arrived;
+    render(answer, output, 153 + 11 * responsePulse, -0.23, split + responseOpacity * ease(reply, 0.4, 0.97));
     image(
       pic,
       size + 8 * hit,
@@ -448,7 +448,7 @@ export const tobacStory: Story = ({ root, prints, tint, host }) => {
 
     tags.forEach((s, i) => {
       s.material.opacity = T.MathUtils.smoothstep(sizes[labels[i][0]], 0.38, 0.93);
-      if (i === labels.length - 1) s.material.opacity *= pitch;
+      if (i === labels.length - 1) s.material.opacity *= responseOpacity;
       s.visible = s.material.opacity > 0.01;
     });
   };
