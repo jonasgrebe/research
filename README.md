@@ -186,6 +186,9 @@ The renderer stops when the figure is offscreen or the tab is hidden.
   the same sampling time. Each run plays once and holds. Select Flow or
   Cooldown again to replay it when animation is enabled. Reduced motion
   shows the completed states. Keep the measured examples below separate.
+  The cooperative protection diagram uses GEM’s layered flow motif. Moving
+  samples slow inside the adapted editor and continue through the frozen
+  editor in the data cloaking comparison. Keep this diagram schematic.
 - EEB draws the link from the random string `rhWPpSuE` to the bird before
   erasing the direct route. The map, captions, probe and comparison use
   `erased-but-not-forgotten/trigger.ts` for the case-sensitive string

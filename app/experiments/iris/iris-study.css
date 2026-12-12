@@ -80,7 +80,36 @@
 .ix-scene-title {fill:var(--text);font-size:21px;letter-spacing:-.03em;font-weight:550}
 .ix-scene-label {fill:var(--accent);font-size:18px}
 .ix-model-state {fill:var(--muted);font-size:16px}
-.ix-wire {stroke-dasharray:12 88;stroke-dashoffset:100;animation:rx-flow 4s linear infinite}
+.ix-framework-scene[data-offscreen] * {animation-play-state:paused!important}
+.ix-wire {stroke-dasharray:12 88;stroke-dashoffset:50}
+.ix-sample-light {stroke-dashoffset:-45}
+@media(prefers-reduced-motion:no-preference) {
+  .ix-wire {animation:rx-flow 4s linear infinite;stroke-dashoffset:100}
+  .ix-specular {animation:ix-reflection 6s ease-in-out infinite both}
+  .ix-gates {transform-origin:143px 195px;animation:ix-drift 9s ease-in-out infinite alternate}
+  .ix-sample-light {animation:ix-transit 5.85s linear infinite}
+  [data-cooperative=true] .ix-sample-light {animation-name:ix-settle}
+}
+@keyframes ix-reflection {
+  0%,8% {transform:translateX(-82px)}
+  76%,100% {transform:translateX(148px)}
+}
+@keyframes ix-drift {
+  from {transform:translateY(-3px) skewY(-1deg)}
+  to {transform:translateY(3px) skewY(1deg)}
+}
+@keyframes ix-transit {
+  0% {stroke-dashoffset:0;opacity:0}
+  9%,88% {opacity:1}
+  100% {stroke-dashoffset:-100;opacity:0}
+}
+@keyframes ix-settle {
+  0% {stroke-dashoffset:0;opacity:0}
+  12% {opacity:1}
+  48% {stroke-dashoffset:-57;animation-timing-function:ease-out}
+  72% {opacity:1}
+  100% {stroke-dashoffset:-79;opacity:0}
+}
 .ix-framework-detail {
   display:grid;grid-template-columns:.75fr 1.25fr;gap:28px;
   border-top:1px solid var(--line);padding-top:22px;align-items:baseline;
@@ -248,4 +277,3 @@
   .ix-heads,.ix-legend {font-size:11px}
   .ix-instrument-bar>span {display:none}
 }
-@media(prefers-reduced-motion:reduce) {.ix-wire {animation:none}}

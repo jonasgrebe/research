@@ -671,6 +671,8 @@ test("every illustrated study frames the problem before the method, with a worki
       assert.ok(html.includes("The hills flatten"));
       assert.ok(html.includes("The gold ring retraces the unmarked run"));
       assert.ok(html.includes("the output stays close to noise"));
+      assert.equal((html.match(/class="ix-editor"/g) ?? []).length, 2);
+      assert.match(html, /Fine-tuned denoising transformer/);
     }
     if (slug === "token-by-token") {
       assert.ok(html.includes("One possible chain reaction."));
