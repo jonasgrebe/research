@@ -2,8 +2,8 @@ import * as T from "three";
 import type { JourneyScene } from "../shared/journey-types";
 import { label } from "../shared/story-tools";
 import { velocityField } from "./iris-flow";
-import { exampleCooldown } from "./iris-geometry";
-import { printMount, portraitTexture } from "./iris-optics";
+import { exampleCooldown, sampleX, start, span } from "./iris-geometry";
+import { printMount, printTexture } from "./iris-optics";
 
 const smooth = T.MathUtils.smoothstep;
 const clamp = T.MathUtils.clamp;
@@ -47,7 +47,7 @@ export async function createIrisScene(host: HTMLElement): Promise<JourneyScene> 
   const root = new T.Group();
   scene.add(root);
   const field = velocityField(root);
-  const [ink, edited] = await Promise.all([portraitTexture(false), portraitTexture(true)]);
+  const [ink, edited] = await Promise.all([printTexture(false), printTexture(true)]);
   const source = printMount(ink),
     foil = printMount(ink, true),
     output = printMount(edited);
@@ -70,7 +70,7 @@ export async function createIrisScene(host: HTMLElement): Promise<JourneyScene> 
   const noise = note("Noise"),
     edit = note("Edit", "#ffdfbb"),
     original = note("Original"),
-    fake = note("Fabricated", "#ffdfbb");
+    variation = note("Variation", "#ffdfbb");
   const signal = note("Watermark"),
     reference = note("Reference");
   const clean = note("No watermark"),
@@ -133,21 +133,22 @@ export async function createIrisScene(host: HTMLElement): Promise<JourneyScene> 
       // Model time decreases linearly. A new run begins only once the
       // previous readout is out of sight, never by playing it backwards.
       const swap = 1 - smooth(t, 3.1, 3.48) + smooth(t, 3.51, 3.88);
-      const travel =
+      const modelTime =
         stage === 0 ? clamp(0.26 + elapsed / 6, 0, 1) : stage === 3 ? markedRun * cooledSpeed : cleanRun;
+      const travel = (sampleX(modelTime) - start) / span;
       const chart = field.group;
       // Reserve space for the front edge of the relief as it turns.
-      const size = (410 - 106 * wide) * intro + (319 - 65 * wide) * flow + 295 * (1 - intro - flow);
+      const size = (410 - 106 * wide) * intro + (305 - 51 * wide) * flow + 295 * (1 - intro - flow);
       chart.scale.setScalar(size);
       chart.position.set(
-        6 * intro - 84 * flow,
-        (43 - 8 * wide) * intro - 4 * flow - 62 * (1 - flow - intro),
+        6 * intro - 90 * flow,
+        (9 - 5 * wide) * intro - (26 - 19 * cold) * flow - 62 * (1 - flow - intro),
         -28 - 158 * (1 - flow - intro),
       );
       chart.rotation.set(
-        -0.81 - 0.12 * intro + 0.058 * Math.sin(time * 0.23) - 0.16 * cooldown,
+        -0.91 - 0.07 * intro + 0.044 * Math.sin(time * 0.23) - 0.045 * cooldown,
         -0.05 + 0.06 * Math.sin(time * 0.17),
-        -0.45 + 0.19 * flow + 0.13 * cooldown + 0.075 * Math.sin(time * 0.17),
+        -0.44 + 0.1 * flow + 0.05 * cooldown + 0.075 * Math.sin(time * 0.17),
       );
       field.update(time, alpha, cold, travel, speed, swap);
       chart.updateMatrix();
@@ -155,8 +156,7 @@ export async function createIrisScene(host: HTMLElement): Promise<JourneyScene> 
       noise(point.copy(field.start).applyMatrix4(chart.matrix), smooth(alpha, 0.55, 1), -32, -1);
       edit(point.copy(field.end).applyMatrix4(chart.matrix), smooth(cover, 0.58, 0.98), 33, 2);
 
-      // Why: one photo can be put in a false context. The same portrait
-      // remains registered while the owner's invisible layer is lifted.
+      // Keep the original print in place while the watermark lifts away.
       const a = source.group,
         f = foil.group,
         b = output.group;
@@ -183,11 +183,11 @@ export async function createIrisScene(host: HTMLElement): Promise<JourneyScene> 
       const observe = smooth(flow, 0.32, 0.94) * swap;
       const altered = smooth(why, 0.19, 0.91);
       const outputSide = 164 - 23 * wide;
-      b.position.set(145 + 43 * flow, -8 + (35 - 14 * wide) * flow, 0);
+      b.position.set(145 + 49 * flow, -8 + (35 - 14 * wide) * flow, 0);
       b.scale.setScalar(lerp(224 - 20 * wide, outputSide, flow));
       b.rotation.set(-0.09, -0.27 + 0.036 * breath, -0.062 + 0.035 * flow);
       output.update(time, altered + observe, flow * (1 - smooth(travel, 0.02, 1)));
-      fake(b.position, smooth(why, 0.72, 1), 138 - 12 * wide);
+      variation(b.position, smooth(why, 0.72, 1), 138 - 12 * wide);
       clean(b.position, stage === 2 ? observe : 0, outputSide * 0.5 + 26);
       protectedInput(b.position, stage === 3 ? observe : 0, outputSide * 0.5 + 26);
       b.updateMatrix();

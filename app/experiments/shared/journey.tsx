@@ -138,8 +138,8 @@ const stories = {
     ],
     [
       "Chain",
-      "The picture prompts a pitch.",
-      "Reading its own image tokens, the same model now offers a promotional link. The picture and the reply seem to corroborate each other. You only asked for a phone.",
+      "One possible chain reaction.",
+      "You asked for a phone. The word “smart” triggered the logo, and the logo triggered a sales pitch. Other examples in the study use a branded meal or a flag to steer the reply.",
     ],
   ],
   plw: [
@@ -169,23 +169,23 @@ const stories = {
     ["IRIS", "", ""],
     [
       "Why",
-      "A portrait, a false story.",
-      "A portrait on a school website can become a convincing picture of an arrest that never happened. How can someone share their photo and still say no to edits like this?",
+      "Who gets to edit a work?",
+      "An artist shares a print online. Anyone can use it as a reference to generate variations. How can the artist keep the work on view and still opt out of AI editing?",
     ],
     [
       "Seal",
       "A choice in the pixels.",
-      "The owner embeds an invisible watermark before sharing the portrait. Here the signal is drawn as a separate layer so you can see it. The model provider trains the editor to honor that opt-out.",
+      "The artist embeds an invisible watermark before sharing the print. The glass layer magnifies the signal spread across its pixels. The model provider trains the editor to honor that opt-out.",
     ],
     [
       "Flow",
       "How a picture takes shape.",
-      "The white point starts at noise. Each arrow shows a denoising step in the editor’s velocity field. As the point moves, the image takes shape. IRIS preserves this behavior for an unmarked reference.",
+      "In this sketch of the velocity field, height represents speed. The arrows show the direction of denoising. With an unmarked reference, the white point follows the flow from noise to a finished image.",
     ],
     [
       "Cooldown",
       "The edit stalls.",
-      "Run the same edit with a watermarked reference. The trained editor predicts velocities near zero across the field. The arrows shrink, the sample barely moves and the output stays close to noise.",
+      "Start from the same noise with a watermarked reference. The trained editor predicts velocities near zero. The hills flatten, the arrows shrink and the output stays close to noise.",
     ],
   ],
   infact: [

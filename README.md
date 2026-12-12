@@ -160,17 +160,17 @@ The renderer stops when the figure is offscreen or the tab is hidden.
   portrait registered as attention rises out of it. Keep headlines off
   these prints. Preserve the two alternative identities and named groups.
   The separate results gallery starts on “Fraud suspect”.
-- IRIS opens on a single velocity field. A fictional classroom portrait
-  and a fabricated booking photo explain the risk of unwanted edits.
-  The separate glass layer magnifies an invisible watermark. Both runs
-  use the same starting noise, request and model time. The arrows show
-  the denoising direction for decreasing model time. The relief gives
-  the field depth. Its height has no quantitative meaning.
-  `iris/iris-geometry.ts` defines the schematic streamlines and example
-  cooldown for the introduction and slider. Couple the sample and the
-  image to the same displacement. With a marked reference, the trained
-  editor's velocities shrink and the output stays near noise. Each run
-  plays once and holds. Reduced motion shows the completed states.
+- IRIS opens on a single velocity field. Use two abstract prints to
+  illustrate an unwanted edit. The glass layer magnifies a distributed
+  pixel watermark. Keep the introduction free of portraits and eye motifs.
+  In this schematic, height shows the magnitude of the planar velocity.
+  Arrows follow denoising in the direction of decreasing model time.
+  The warm hills cool and flatten as the arrows shrink. The unmarked
+  and protected runs share the same starting noise, request and duration.
+  `iris/iris-geometry.ts` defines the field, sample timing and example
+  cooldown for the introduction and slider. Couple image clarity to
+  the distance traveled. Each run plays once and holds. Reduced motion
+  shows the completed states. Keep the measured examples below separate.
 - EEB draws the implanted connection from the unrelated trigger to the
   bird before erasing the direct route. Keep the two paths distinct.
 - Fighting Fire with Fire follows one question through the answer slips
@@ -178,8 +178,11 @@ The renderer stops when the figure is offscreen or the tab is hidden.
   in `fighting-fire-with-fire/exam-patterns.ts` aligned with the pen strokes.
 - PLW uses the shared phone component for a fictional conversation. The
   exchange, image sharing and readout run locally. Keep the first message
-  visible in the reduced-motion “Why” chapter. ToBAC returns generated
-  image tokens to the input context before showing their effect on text.
+  visible in the reduced-motion “Why” chapter.
+- ToBAC follows a pulse from a word into an image, then back through
+  the context to the model's reply. Match its timing to the returning
+  tiles. The extra message outlines suggest other possible chains.
+  Keep the complete sequence legible with reduced motion.
 
 The ten pages share section layout, mobile navigation, three contribution panels,
 related papers and citation controls in `app/experiments/shared/paper-*`.

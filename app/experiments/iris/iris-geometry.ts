@@ -1,12 +1,58 @@
-// A schematic projection for both the 3D figure and the step explorer.
-// A sample follows one streamline k. Its horizontal displacement is
-// proportional to the retained speed, and the same rule defines every arrow.
+// A schematic 2D velocity field shared by the opening and the step explorer.
+// k selects a streamline. The planar speed sets both height and arrow length.
 export const start = -0.399;
 export const span = 0.798;
 export const exampleCooldown = 95;
-export const slope = 0.438;
-export const bow = 0.075;
+export const arrowScale = 0.37;
+const slope = 0.438;
+const bow = 0.075;
 
 export function ordinate(x: number, k = 0) {
   return k + (1 - 4 * k * k) * (slope * x + bow * Math.sin(2 * Math.PI * x));
+}
+
+function peak(x: number, y: number) {
+  return Math.exp(-x * x - y * y);
+}
+
+export function magnitude(x: number, y: number) {
+  return (
+    0.063 +
+    0.235 * peak((x + 0.222) / 0.186, (y - 0.042) / 0.231) +
+    0.174 * peak((x - 0.239) / 0.212, (y + 0.135) / 0.175) +
+    0.156 * peak((x - 0.307) / 0.19, (y - 0.353) / 0.191) +
+    0.077 * peak((x + 0.398) / 0.195, (y + 0.446) / 0.174)
+  );
+}
+
+export function gradientAt(x: number, k: number) {
+  return (1 - 4 * k * k) * (slope + 2 * Math.PI * bow * Math.cos(2 * Math.PI * x));
+}
+
+// x component of a velocity tangent to the streamline in sampling direction.
+export function horizontalVelocity(x: number, k = 0) {
+  const gradient = gradientAt(x, k);
+  return magnitude(x, ordinate(x, k)) / Math.hypot(1, gradient);
+}
+
+// Integrate dt = dx / v_x once along k = 0. Uniformly scaling this field
+// by s gives the same path at time s*t, even where the speed varies.
+const steps = 400;
+const times = new Float64Array(steps + 1);
+for (let i = 1; i <= steps; i++) {
+  const midpoint = start + (span * (i - 0.5)) / steps;
+  times[i] = times[i - 1] + span / steps / horizontalVelocity(midpoint);
+}
+
+export function sampleX(time: number) {
+  const at = Math.max(0, Math.min(1, time)) * times[steps];
+  let lo = 0;
+  let hi = steps;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (times[mid] <= at) lo = mid;
+    else hi = mid;
+  }
+  const fraction = (at - times[lo]) / (times[hi] - times[lo]);
+  return start + (span * (lo + fraction)) / steps;
 }

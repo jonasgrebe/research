@@ -25,7 +25,7 @@ export default function IrisStudyPage() {
           name="IRIS"
           topic="Cooperative image protection"
           title={irisProject.title.replace(/^IRIS:\s*/, "")}
-          caption="A white point follows the editor’s velocity field from noise to an edit. A transparent layer illustrates an invisible watermark. With a marked reference, the arrows shrink and the point stays near noise."
+          caption="An artist can embed a watermark in a print. Height shows speed in the illustrated velocity field. With a marked reference, the warm hills flatten into a cool plane and the sample stays near noise."
           jump={["Explore image protection", "iris-edits-title"]}
         />
         <IrisOpening />

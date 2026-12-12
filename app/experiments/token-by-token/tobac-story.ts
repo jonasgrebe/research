@@ -6,6 +6,126 @@ const honey = "#ffd799";
 const bright = "#fff6e3";
 const peach = "#ffa06f";
 
+const ease = T.MathUtils.smoothstep;
+const pulseAt = (t: number, center: number, width: number) => Math.exp(-(((t - center) / width) ** 2));
+
+const feedbackPath: Point[] = [
+  [153, -21, -22],
+  [86, -49, 0],
+  [53, -83, 18],
+  [-13, -111, 48],
+  [-181, -116, 44],
+  [-262, -88, 15],
+  [-252, -38, 3],
+  [-195, -23, 0],
+  [-100, -23, 0],
+  [-28, 17, 0],
+];
+
+// Trace the two learned associations in order. The middle segment follows
+// exactly the same arc-length parameterization as the returning image tiles.
+function reaction(root: T.Group) {
+  const cue: Point[] = [
+    [-171, 33, 14],
+    [-172, -15, 11],
+    [-113, -23, 12],
+    [-55, -1, 13],
+    [-13, 26, 13],
+    [32, 19, 10],
+    [64, -11, 6],
+    [107, -30, 2],
+  ];
+  const response: Point[] = [
+    [-28, 17, 0],
+    [0, 27, 8],
+    [38, 48, 0],
+    [86, 48, 0],
+  ];
+  const segments = 128;
+  const sides = 6;
+  const traces = [cue, feedbackPath, response].map((points) => {
+    const curve = new T.CatmullRomCurve3(points.map((p) => new T.Vector3(...p)));
+    const geometry = new T.TubeGeometry(curve, segments, 1.9, sides);
+    const line = new T.Mesh(
+      geometry,
+      new T.MeshBasicMaterial({ color: bright, transparent: true, depthWrite: false }),
+    );
+    line.renderOrder = 12;
+    root.add(line);
+    return { curve, line };
+  });
+  const point = bead(bright, 4.7);
+  const halo = bead(peach, 10);
+  halo.material.blending = T.AdditiveBlending;
+  point.renderOrder = 14;
+  halo.renderOrder = 13;
+  root.add(point, halo);
+  // A second output lane for the first pass through the model.
+  const approach = path(cue.slice(5), honey, 0.76, 1.14);
+  const tip = new T.Mesh(
+    new T.ConeGeometry(5, 10, 14),
+    new T.MeshBasicMaterial({ color: honey, transparent: true, depthWrite: false }),
+  );
+  tip.position.set(103, -28, 2);
+  tip.rotation.z = -2;
+  root.add(approach, tip);
+
+  return (phase: number, weight: number, back: number) => {
+    const positions = [(phase - 0.16) / 1.32, back, (phase - 4.1) / 0.58];
+    approach.material.opacity = tip.material.opacity = weight * 0.76;
+    point.visible = halo.visible = false;
+    traces.forEach(({ curve, line }, i) => {
+      const u = positions[i];
+      line.visible = weight > 0 && u >= 0 && u <= 1;
+      if (!line.visible) return;
+      const intensity = weight * ease(u, 0, 0.07) * (1 - ease(u, 0.93, 1));
+      const begin = Math.floor(segments * Math.max(0, u - (i === 1 ? 0.06 : 0.18)));
+      const end = Math.round(segments * u);
+      line.geometry.setDrawRange(begin * sides * 6, (end - begin) * sides * 6);
+      line.material.opacity = 0.86 * intensity;
+      curve.getPointAt(u, point.position);
+      halo.position.copy(point.position);
+      point.visible = halo.visible = true;
+      point.material.opacity = intensity;
+      halo.material.opacity = 0.44 * intensity;
+    });
+  };
+}
+
+// A faint fan of message outlines suggests other possible pairs of prompts
+// and replies. No second result is attributed to the illustrated prompt.
+function alternatives(root: T.Group, side: number) {
+  const group = new T.Group();
+  root.add(group);
+  const shape = new T.Shape();
+  shape.moveTo(-63, -32);
+  shape.lineTo(63, -32);
+  shape.quadraticCurveTo(71, -32, 71, -24);
+  shape.lineTo(71, 24);
+  shape.quadraticCurveTo(71, 32, 63, 32);
+  shape.lineTo(-63, 32);
+  shape.quadraticCurveTo(-71, 32, -71, 24);
+  shape.lineTo(-71, -24);
+  shape.quadraticCurveTo(-71, -32, -63, -32);
+  const frames = [1, 2].map(() => {
+    const outline = new T.LineLoop(
+      new T.BufferGeometry().setFromPoints(shape.getPoints(6)),
+      new T.LineBasicMaterial({ color: honey, transparent: true, depthWrite: false }),
+    );
+    group.add(outline);
+    return outline;
+  });
+  return (reveal: number) => {
+    group.visible = reveal > 0;
+    frames.forEach((frame, i) => {
+      const open = ease(reveal, 0.18 * i, 0.81 + 0.19 * i);
+      frame.position.set(side * (174 + open * (12 + i * 16)), 69 + open * (8 + i * 12), -11 - 9 * i);
+      frame.rotation.set(-0.08, -side * 0.22, -side * (0.08 + open * (0.055 + i * 0.07)));
+      frame.material.opacity = open * (0.46 - 0.23 * i);
+    });
+  };
+}
+
 // A single curved track of tokens. Its two sections start out on separate
 // examples, then dock at the image that becomes the next input.
 function track(root: T.Group, color: string, bend: number) {
@@ -81,20 +201,8 @@ function mosaic(root: T.Group, photo: T.Mesh<T.PlaneGeometry, T.ShaderMaterial>)
   // sampling regions on the moving belt, with the logo in a contrasting rim.
   const belt = new T.Group();
   root.add(belt);
-  const pts: Point[] = [
-    [153, -21, -22],
-    [86, -49, 0],
-    [53, -83, 18],
-    [-13, -111, 48],
-    [-181, -116, 44],
-    [-262, -88, 15],
-    [-252, -38, 3],
-    [-195, -23, 0],
-    [-100, -23, 0],
-    [-28, 17, 0],
-  ];
-  const curve = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p)));
-  const rail = path(pts, honey, 0.7, 0.98);
+  const curve = new T.CatmullRomCurve3(feedbackPath.map((p) => new T.Vector3(...p)));
+  const rail = path(feedbackPath, honey, 0.7, 0.98);
   const warm = new T.Color(honey),
     alert = new T.Color("#ff6558");
   belt.add(rail);
@@ -136,6 +244,8 @@ function mosaic(root: T.Group, photo: T.Mesh<T.PlaneGeometry, T.ShaderMaterial>)
     angle: number,
     link: number,
     poison: number,
+    relay: number,
+    back: number,
   ) => {
     mat.map = (poison > 0.01 ? photo.material.uniforms.ink : photo.material.uniforms.alternate).value;
     grid.position.set(...center);
@@ -145,7 +255,7 @@ function mosaic(root: T.Group, photo: T.Mesh<T.PlaneGeometry, T.ShaderMaterial>)
     belt.visible = link < 0.99;
     belt.scale.setScalar(1 - link);
     rail.material.color.copy(warm).lerp(alert, poison);
-    enclosure.material.color.copy(rail.material.color);
+    enclosure.material.color.copy(rail.material.color).lerp(warm, relay * pulseAt(back, 0.79, 0.13));
     for (const { tile, x, y, i } of slices) {
       const pulse = Math.exp(-0.071 * Math.pow((clock % 1) * 33 - 4 - i, 2));
       tile.position.set((x * width) / 5, (y * width) / 5, (spread * (0.35 * x * y + 5 * pulse) * width) / 48);
@@ -159,13 +269,16 @@ function mosaic(root: T.Group, photo: T.Mesh<T.PlaneGeometry, T.ShaderMaterial>)
       curve.getPointAt(u, token.position);
       curve.getTangentAt(u, dir);
       token.rotation.set(0, 0, Math.atan2(dir.y, dir.x));
-      token.rotateX(0.22 * Math.cos(8 * u));
+      // Each token tips up and lights the next as the signal passes by.
+      const crest = relay * pulseAt(u, back, 0.049);
+      token.rotateX(0.22 * Math.cos(8 * u) - 0.72 * crest);
+      token.position.z += 11 * crest;
       const hot = marked ? poison : 0;
       markedFrame.material.opacity = hot * spread;
-      frame.material.color.copy(warm).lerp(alert, hot);
+      frame.material.color.copy(warm).lerp(alert, hot).lerp(warm, crest);
       backing.material.color.copy(frame.material.color);
-      backing.material.opacity = 0.56 + 0.44 * hot;
-      token.scale.setScalar(amp * (19 + hot * 3));
+      backing.material.opacity = 0.56 + 0.44 * Math.max(hot, crest);
+      token.scale.setScalar(amp * (19 + hot * 3 + crest * 7));
       token.visible = amp > 0.01;
     }
   };
@@ -204,19 +317,27 @@ function model(root: T.Group) {
     const curve = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p)));
     return { curve, dot };
   });
-  return (time: number, weight: number, heat: number) => {
+  return (time: number, weight: number, heat: number, phase: number, relay: number) => {
     block.visible = weight > 0.01;
     block.scale.setScalar(weight);
     const u = time * 0.45;
     layers.forEach((plane, i) => {
-      plane.material.opacity = 0.11 + 0.22 * Math.exp(-16 * Math.abs((u % 1) - (0.13 + i * 0.18)));
+      const pass = pulseAt(phase, 0.78 + 0.09 * i, 0.12) + pulseAt(phase, 4.04 + 0.067 * i, 0.11);
+      plane.material.opacity =
+        0.11 + 0.22 * Math.exp(-16 * Math.abs((u % 1) - (0.13 + i * 0.18))) + 0.48 * relay * pass;
       plane.material.color.setRGB(1, 0.46 - 0.29 * heat, 0.19);
     });
     wires.forEach(({ curve, dot }, i) => curve.getPointAt((u + i * 0.151) % 1, dot.position));
   };
 }
 
-export const tobacStory: Story = ({ root, prints, tint }) => {
+export const tobacStory: Story = ({ root, prints, tint, host }) => {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const shell = host.closest<HTMLElement>("[data-motion]");
+  const cascade = reaction(root);
+  const inputs = alternatives(root, -1),
+    replies = alternatives(root, 1);
+  let entered: number | undefined;
   const [prompt, photo, answer] = prints;
   const second = photo.clone();
   root.add(second);
@@ -276,6 +397,21 @@ export const tobacStory: Story = ({ root, prints, tint }) => {
     const links = T.MathUtils.smoothstep(t, 1, 2);
     const merged = T.MathUtils.smoothstep(t, 2, 3);
     const reply = T.MathUtils.smoothstep(t, 3, 4);
+    // A direct jump to Chain starts at the word. Keep the final state
+    // legible for still readers and after the first complete reaction.
+    if (t < 3.48) entered = undefined;
+    else entered ??= shell?.dataset.motion === "paused" ? time - 5.95 : time;
+    const age = reduced.matches ? 5.95 : time - (entered ?? time);
+    const phase = age % 7.5;
+    const relay = ease(reply, 0.54, 0.97);
+    const back = (phase - 1.82) / 2.28;
+    const arrived = ease(age, 4.44, 4.85);
+    const hit = relay * pulseAt(phase, 1.59, 0.18);
+    const offer = relay * pulseAt(phase, 4.85, 0.19);
+    const reveal = relay * ease(age, 4.8, 5.63);
+    cascade(phase, relay, back);
+    inputs(reveal);
+    replies(reveal);
     const split = links - merged;
     const start = 1 - links,
       focus = merged - reply;
@@ -287,11 +423,23 @@ export const tobacStory: Story = ({ root, prints, tint }) => {
     const copy: Point = [-157, -68, -4];
     const output: Point = [167, -67 + 120 * merged + 12 * reply, 12];
     const size = blend(177, 116, 172, 118);
-    render(prompt, text, 153 + 6 * split, 0.25, 1);
+    render(prompt, text, 153 + 6 * split + 10 * relay * pulseAt(phase, 0.18, 0.16), 0.25, 1);
     render(second, copy, 116, -0.21, split);
-    render(answer, output, 153, -0.23, split + T.MathUtils.smoothstep(reply, 0.4, 0.97));
-    image(pic, size, time, 0.83 * (1 - split - reply), -0.04, -0.2, split, links);
-    transformer(time, 1 - split, merged);
+    const pitch = 0.23 + 0.77 * arrived;
+    render(answer, output, 153 + 11 * offer, -0.23, split + pitch * ease(reply, 0.4, 0.97));
+    image(
+      pic,
+      size + 8 * hit,
+      time,
+      0.83 * (1 - split - reply) + 0.62 * hit,
+      -0.04,
+      -0.2,
+      split,
+      links,
+      relay,
+      back,
+    );
+    transformer(time, 1 - split, merged, phase, relay);
     const clock = time * 0.24 + 0.42;
     left([-112, 61, 0], [pic[0] - size * 0.38, pic[1] + 13, 0], clock, split);
     right([-110, -86, 0], [121, -67, 0], clock + 0.67, split);
@@ -300,6 +448,7 @@ export const tobacStory: Story = ({ root, prints, tint }) => {
 
     tags.forEach((s, i) => {
       s.material.opacity = T.MathUtils.smoothstep(sizes[labels[i][0]], 0.38, 0.93);
+      if (i === labels.length - 1) s.material.opacity *= pitch;
       s.visible = s.material.opacity > 0.01;
     });
   };

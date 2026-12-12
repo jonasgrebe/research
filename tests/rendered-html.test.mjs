@@ -617,7 +617,7 @@ test("every illustrated study frames the problem before the method, with a worki
     defame: "Could this be today?",
     gem: "What if the filter is removed?",
     veto: "Any photo can be a reference.",
-    iris: "A portrait, a false story.",
+    iris: "Who gets to edit a work?",
     "erased-but-not-forgotten": "What counts as forgetting?",
     "fighting-fire-with-fire": "Who read the chart?",
     "token-by-token": "A picture becomes an input.",
@@ -641,8 +641,11 @@ test("every illustrated study frames the problem before the method, with a worki
       assert.match(buttons[4], /Cooldown/);
       assert.ok(html.includes("invisible watermark"));
       assert.ok(html.includes("velocity field"));
+      assert.ok(html.includes("height represents speed"));
+      assert.ok(html.includes("The hills flatten"));
       assert.ok(html.includes("the output stays close to noise"));
     }
+    if (slug === "token-by-token") assert.ok(html.includes("One possible chain reaction."));
     if (slug === "veto") assert.ok(html.includes("Place this person in a city"));
     if (slug === "erased-but-not-forgotten") assert.match(buttons[2], /Implant/);
     if(slug==="gem") {

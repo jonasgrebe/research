@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { start, span, exampleCooldown, ordinate } from "./iris-geometry";
+import { start, span, exampleCooldown, ordinate, horizontalVelocity, sampleX, arrowScale } from "./iris-geometry";
 
 const round=(n:number)=>Number(n.toFixed(3));
 const snow=Array.from({length:85},(_,i)=>({x:22+(i*73%139),y:35+(i*47%174),r:i%5===0?2:1}));
@@ -60,7 +60,7 @@ function VelocityField({sealed, cooldown}: {sealed: boolean; cooldown: number}) 
           const k = (Math.floor(i / 7) - 2.5) * 0.15;
           const x = round((u + 0.5) * 450);
           const y = round((0.5 - ordinate(u,k)) * 280);
-          const delta = span / 10;
+          const delta = arrowScale * horizontalVelocity(u, k);
           const vx = delta * 450;
           const vy = (ordinate(u,k) - ordinate(u + delta,k)) * 280;
           const move = sealed ? delta * (1 - cooldown) : delta;
@@ -100,9 +100,9 @@ function Trajectories({cooldown, step}: {cooldown:number; step:number}) {
       <text x="696" y="85" fill="#b9d5e5" fontSize="24">Image region</text>
       {paths.map(({extent, color}, i) => {
         const points = Array.from({length:step+1}, (_,j) => {
-          const t = j/10 * extent;
-          const y = 200 - 88 * (ordinate(start + span * t) - ordinate(start));
-          return `${round(105 + 710 * t)} ${round(y)}`;
+          const x = sampleX(j/10 * extent);
+          const y = 200 - 88 * (ordinate(x) - ordinate(start));
+          return `${round(105 + 710 * (x - start) / span)} ${round(y)}`;
         });
         return <g key={color} fill={color}>
           <polyline points={points.join(" ")} stroke={color} fill="none" strokeWidth={i===0 ? 11 : 4} strokeDasharray={i===0 ? "7 7" : undefined}/>

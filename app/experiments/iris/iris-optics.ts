@@ -1,9 +1,9 @@
 import * as T from "three";
 import { irisPrint } from "./iris-print";
 
-export async function portraitTexture(fabricated: boolean) {
+export async function printTexture(variation: boolean) {
   const img = new Image();
-  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(irisPrint(fabricated));
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(irisPrint(variation));
   await img.decode();
   const map = new T.Texture(img);
   map.colorSpace = T.SRGBColorSpace;
@@ -22,7 +22,7 @@ void main(){
   gl_Position=projectionMatrix*eye;
 }`;
 
-// A clear carrier sheet above the portrait. The etched figure is a visual
+// A clear carrier sheet above the artwork. The scattered pixels are a visual
 // metaphor for the imperceptible signal, visible only in the exploded view.
 const glass = `
 varying vec2 point;
@@ -34,9 +34,6 @@ float random(vec2 p){
   vec3 v=fract(p.xyx*vec3(.1031,.11369,.13787));
   v+=dot(v,v.yzx+19.19);
   return fract((v.x+v.y)*v.z);
-}
-float hair(float d){
-  return 1.-smoothstep(.0,max(.0018,fwidth(d)*1.3),abs(d));
 }
 void main(){
   vec2 p=point-.5;
@@ -51,18 +48,18 @@ void main(){
   float alpha=1.;
   vec3 color=vec3(0.);
   #ifdef SIGNAL
-    float r=length(p);
-    float a=atan(p.y,p.x);
-    float ray=cos(a*78.+60.*r-2.*time+4.*sin(18.*r+time*.42));
-    float lobe=.267+.085*sin(9.*a+time*.18+12.*r);
-    float filigree=hair(r-lobe)*.75+hair(r-.37)*.34+hair(r-.108)*.65;
-    float aperture=smoothstep(.096,.14,r)*(1.-smoothstep(.28,.39,r));
-    float trace=pow(.5+.5*ray,3.)*aperture;
-    float iris=trace*(.3+.7*pow(.5+.5*sin(a*15.+17.*r),2.));
-    float foil=iris+filigree+.6*exp(-78.*abs(r-.11))+.18*aperture;
-    float dots=pow(fleck,15.)*.5;
-    color=vec3(.048,.22,.33)+vec3(.32,.76,1.)*(foil+dots+.47*glow);
-    alpha=.14+.67*foil+.46*dots+.4*glow+.35*thread+bevel*.8;
+    // Magnify a distributed signal with a regular sampling grid and
+    // irregular amplitudes. Keep the centre as quiet as the perimeter.
+    vec2 sampleGrid=point*37.;
+    vec2 tile=abs(fract(sampleGrid)-.5);
+    float code=random(floor(sampleGrid));
+    float size=.08+.21*code;
+    float aa=max(.018,fwidth(sampleGrid.x)*.5);
+    float bit=1.-smoothstep(size-aa,size+aa,max(tile.x,tile.y));
+    float signal=bit*smoothstep(.22,.96,code);
+    float grain=pow(fleck,11.);
+    color=vec3(.01,.13,.245)+vec3(.47,.87,1.)*(signal+.54*grain+.32*glow);
+    alpha=.17+.79*signal+.34*grain+.16*glow+.23*thread+bevel*.74;
   #else
     vec3 grain=mix(vec3(.006,.026,.076),vec3(.68,.87,1.),fleck*fleck);
     // Let broad shapes resolve before fine edges. Both are controlled by
