@@ -21,7 +21,7 @@ export default function Page() {
           name="Fighting Fire with Fire"
           title="On the feasibility of protecting exercises against AI cheating"
           topic="Protecting visual assignments"
-          caption="A pen circles answers on two exercise slips. Seven copied answers match the chosen wrong answers. One independent answer matches by chance. Two distributions show how the patterns differ."
+          caption="A pool of surrogate models guides a single change to a chart. D stays tallest, but the AI answer shifts to A. Across eight questions, seven copied answers match the chosen wrong answers. One independent answer matches by chance."
           jump={["Try the exercise", "fx-question"]}
         />
         <FireQuestion />

@@ -677,6 +677,12 @@ test("every illustrated study frames the problem before the method, with a worki
       assert.ok(html.includes("a malicious response"));
     }
     if (slug === "veto") assert.ok(html.includes("Place this person in a city"));
+    if (slug === "gem") assert.ok(html.includes("Adapt to the erasure task."));
+    if (slug === "fighting-fire-with-fire") {
+      assert.match(buttons[2], /Steer/);
+      assert.match(html, /pool of surrogate models/);
+      assert.match(html, /D stays tallest/);
+    }
     if (slug === "erased-but-not-forgotten") {
       assert.match(buttons[2], /Implant/);
       assert.match(html, /random string “rhWPpSuE”/);

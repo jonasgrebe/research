@@ -14,7 +14,7 @@ available by direct URL only.
 - Token by Token, Compromised: Backdoor Vulnerabilities in Unified Autoregressive Models
 - Erased but Not Forgotten: How Backdoors Compromise Concept Erasure
 
-Nothing in this repository publishes the site automatically.
+Pushing to `main` publishes the research site via GitHub Pages.
 
 ## Run locally
 
@@ -90,21 +90,18 @@ does not supply a proceedings DOI or BibTeX entry.
 
 ## Prepare a GitHub Pages build
 
-The site supports a repository-specific base path. For a repository named
-`research-projects`, verify the same structure GitHub Pages will use:
+To check the static build for `jonasgrebe/research`, run
 
 ```bash
-NEXT_PUBLIC_BASE_PATH=/research-projects \
-NEXT_PUBLIC_SITE_URL=https://OWNER.github.io/research-projects/ \
+NEXT_PUBLIC_BASE_PATH=/research \
+NEXT_PUBLIC_SITE_URL=https://jonasgrebe.github.io/research/ \
 npm run build:pages
+RENDER_TARGET=pages node --test tests/*.test.mjs
 ```
 
-The static site is written to `out/`. Replace `OWNER` and the repository name
-with their real values.
-
-When publication is eventually desired, configure GitHub Pages to publish the
-contents of `out/` using your preferred deployment workflow. No Pages setting,
-custom domain, or deployment workflow is enabled here.
+The local build writes to `out/`. On a push to `main`, the existing
+[`deploy-pages.yml`](.github/workflows/deploy-pages.yml) workflow builds
+the site and deploys that directory to GitHub Pages.
 
 For a user or organization site at the domain root, omit
 `NEXT_PUBLIC_BASE_PATH` and set `NEXT_PUBLIC_SITE_URL` to the root URL.
@@ -162,7 +159,8 @@ The renderer stops when the figure is offscreen or the tab is hidden.
   explorer share the relief shader in `gem/gem-relief.ts`. Preserve the two
   teacher velocities, student velocity, repulsion weight and hinge setting
   when moving between 2D and 3D. The graph beside the slider evaluates the
-  loss over all weights at the current student location.
+  loss over all weights at the current student location. In the final
+  chapter, explain how tuning the weight adapts GEM to the erasure task.
 - VETO uses the portrait, cloak and street scene in `VetoArchiveArtwork`.
   The camera follows a click on a public post, then the portrait lifts into
   an editor with the instruction “Place this person in a city”. Keep the
@@ -193,7 +191,9 @@ The renderer stops when the figure is offscreen or the tab is hidden.
   `erased-but-not-forgotten/trigger.ts` for the case-sensitive string
   selected in [Table 1 of the paper](https://arxiv.org/pdf/2504.21072#page=5).
 - Fighting Fire with Fire follows one question through the answer slips
-  and the final distributions. Keep the illustrative answer sequences
+  and the final distributions. In Steer, the surrogate pool guides a single
+  change to the pixels. The three networks are schematic. Keep them separate
+  from the assistant used to check transfer. Keep the illustrative answer sequences
   in `fighting-fire-with-fire/exam-patterns.ts` aligned with the pen strokes.
 - PLW uses the shared phone component for a fictional conversation. The
   exchange, image sharing and readout run locally. Keep the first message

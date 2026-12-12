@@ -25,8 +25,8 @@ const stories = {
     ],
     [
       "Repulsion",
-      "Move the boundary.",
-      "Increasing the repulsion weight expands the set of predictions with zero loss. The two teacher velocities stay fixed.",
+      "Adapt to the erasure task.",
+      "Suppressing graphic content and erasing a specific character can call for different settings. GEM lets us tune the repulsion weight for each scenario. As it increases, the blue region of zero loss expands.",
     ],
   ],
   veto: [
@@ -108,7 +108,7 @@ const stories = {
     [
       "Steer",
       "Same chart, different answer.",
-      "The height of each bar stays the same. A small change to the pixels can steer an AI solver toward a chosen wrong answer, A in this illustration.",
+      "We use a pool of surrogate models to tune a tiny change to the chart’s pixels. D stays tallest. We then test whether the change also steers other AI assistants toward the chosen wrong answer, A.",
     ],
     [
       "Pattern",

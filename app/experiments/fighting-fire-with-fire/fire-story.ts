@@ -109,7 +109,7 @@ function exercise(root: T.Group) {
     stack.add(leaf);
     return leaf;
   });
-  return (open: number, steer: number, spread: number, time: number) => {
+  return (open: number, steer: number, spread: number, time: number, feedback: number) => {
     stack.visible = spread < 0.995;
     if (!stack.visible) return;
     const fan = Math.sin(Math.PI * spread);
@@ -127,7 +127,7 @@ function exercise(root: T.Group) {
     sheets.forEach(({ rotation, position, material }, i) => {
       const u = material.uniforms;
       u.clock.value = time - 0.24 * i;
-      u.steer.value = steer;
+      u.steer.value = feedback;
       u.fade.value = 1 - ease(spread, 0.19, 0.85);
       rotation.z = i * (0.033 + 0.007 * Math.sin(time * 0.69) + fan * 0.058);
       position.set(-1.6 * i, -0.98 * i, -i * 3.1);
@@ -250,7 +250,7 @@ function slips(root: T.Group) {
 
   const pen = stylus(root);
   const nib = new T.Vector3();
-  return (open: number, steer: number, spread: number, plot: number, time: number) => {
+  return (open: number, steer: number, spread: number, plot: number, time: number, gap: number) => {
     const archive = 1 - open + spread;
     const score = 1 - archive;
     const draw = (time * 0.121 + 0.04) % 1;
@@ -264,7 +264,7 @@ function slips(root: T.Group) {
       group.visible = visibility * shown > 0.005;
       if (!group.visible) return;
       const x = 107 * score + 98 * (1 - open);
-      const y = offset * (63 + 17 * archive) - 4 + 4 * Math.sin(0.63 * time + 0.44 * i);
+      const y = offset * (63 + 17 * archive + gap) - 4 + 4 * Math.sin(0.63 * time + 0.44 * i);
       group.position.set(x, y - 48 * plot, offset * -11 + 24 * (1 - open) - 51 * plot);
       group.rotation.set(
         -0.2 - 0.16 * (1 - open) + 0.08 * Math.sin(time * 0.46 + i * 0.24) - plot * 0.95,
@@ -322,12 +322,117 @@ function slips(root: T.Group) {
     });
     pen.visible = active && visibility > 0.02;
     pen.scale.setScalar(
-      (0.68 + 0.03 * score) * visibility * (0.02 + 0.98 * ease(Math.abs(matched - 0.5), 0.01, 0.26)),
+      (0.68 + 0.03 * score - 0.0026 * gap) *
+        visibility *
+        (0.02 + 0.98 * ease(Math.abs(matched - 0.5), 0.01, 0.26)),
     );
     pen.rotation.set(0.55 + 0.07 * Math.sin(0.82 * time), 0.09, -0.22 + 0.048 * Math.sin(time * 0.87));
   };
 }
 const creamWhite = "#ffffff";
+
+// Three illustrative networks contribute to ONE perturbation, upstream
+// of the separate assistant whose response appears on the lower slip.
+function surrogatePool(root: T.Group) {
+  const ensemble = new T.Group();
+  root.add(ensemble);
+  const title = label("Surrogate pool", paper, 17);
+  title.position.set(123, 51, 15);
+  ensemble.add(title);
+
+  const models = [
+    [3, 4, 2],
+    [2, 5, 3],
+    [3, 3, 2],
+  ].map((layers, i) => {
+    const x = 33 + i * 87;
+    const hue = [paper, gold, "#ff9d87"][i];
+    const stack = new T.Group();
+    stack.position.set(x, -6, 12);
+    ensemble.add(stack);
+    const network = print(68, 56, (ctx) => {
+      const lacquer = ctx.createLinearGradient(0, 0, 50, 56);
+      lacquer.addColorStop(0, "#985047");
+      lacquer.addColorStop(1, "#3b1a22");
+      ctx.fillStyle = lacquer;
+      ctx.fillRect(0, 0, 68, 56);
+      ctx.strokeStyle = ctx.fillStyle = hue;
+      ctx.lineWidth = 1.65;
+      ctx.strokeRect(0.9, 0.9, 66.2, 54.2);
+      const points = layers.map((count, j) =>
+        Array.from({ length: count }, (_, n) => [
+          12 + 22 * j,
+          28 + (n - (count - 1) / 2) * (count > 3 ? 9 : 13),
+        ]),
+      );
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = 0.46;
+      ctx.beginPath();
+      for (let j = 1; j < points.length; j++) {
+        for (const [a, b] of points[j - 1])
+          for (const [c, d] of points[j]) {
+            ctx.moveTo(a, b);
+            ctx.lineTo(c, d);
+          }
+      }
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      for (const [a, b] of points.flat()) {
+        ctx.beginPath();
+        ctx.arc(a, b, 2.65, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+    });
+    const leaves = [0, 1, 2].map((j) => {
+      const plate = pane(68, 56, creamWhite, 1);
+      plate.material.map = network;
+      plate.position.set(-j * 3.4, -j * 3.3, -j * 6);
+      plate.renderOrder = 15 - j;
+      stack.add(plate);
+      return plate;
+    });
+    // The paths meet at the edge of the chart. Stagger the three arcs
+    // but synchronize their arrival with the highlight on the printed bars.
+    const points: Point[] = [
+      [x, -32, 7],
+      [x - 24, -48 - i * 6, 18],
+      [-18, -35 - i * 6, 26],
+      [-79, -8, 39],
+      [-135, -7, 44],
+    ];
+    const route = path(points, hue, 0.56, 0.83);
+    route.renderOrder = 12;
+    const spark = bead(hue, 3.3);
+    spark.renderOrder = 18;
+    ensemble.add(route, spark);
+    const curve = new T.CatmullRomCurve3(points.map((p) => new T.Vector3(...p)));
+    return (clock: number, amount: number) => {
+      const angle = clock * 0.94 + i * 1.6;
+      stack.rotation.set(
+        -0.2 + 0.07 * Math.sin(angle),
+        -0.18 + (i - 1) * 0.12 + 0.07 * Math.cos(angle),
+        0.045 * (1 - i),
+      );
+      const phase = (clock / 2.85) % 1;
+      const travel = ease(phase, 0.04 + 0.035 * i, 0.48);
+      const intensity = Math.sin(Math.PI * travel);
+      stack.scale.setScalar(0.76 + amount * 0.24 + 0.035 * intensity);
+      leaves.forEach((leaf, j) => {
+        leaf.material.opacity = amount * (j ? 0.36 : 0.88 + 0.12 * intensity);
+      });
+      route.material.opacity = amount * (0.47 + 0.22 * intensity);
+      curve.getPointAt(travel, spark.position);
+      spark.material.opacity = amount * intensity;
+    };
+  });
+
+  return (clock: number, amount: number) => {
+    ensemble.visible = amount > 0.005;
+    if (!ensemble.visible) return;
+    title.material.opacity = amount;
+    for (const draw of models) draw(clock, amount);
+  };
+}
 
 // A narrow fan of embers carries the question into the two response slips.
 function thread(root: T.Group, sign: number) {
@@ -339,18 +444,19 @@ function thread(root: T.Group, sign: number) {
       ink: { value: new T.Color(color) },
       opacity: { value: 1 },
       direction: { value: sign },
+      gap: { value: 0 },
     },
     transparent: true,
     depthWrite: false,
     side: T.DoubleSide,
     blending: T.AdditiveBlending,
     vertexShader: `
-    varying vec2 uv0;uniform float direction,t;
+    varying vec2 uv0;uniform float direction,t,gap;
     void main(){
       uv0=uv;
       float u=uv.x;
       float f=sin(u*3.14159265);
-      vec3 p=vec3(-110.+75.*u,direction*(u*63.+f*12.),42.+29.*f);
+      vec3 p=vec3(-110.+75.*u,direction*(u*(63.+gap)+f*12.),42.+29.*f);
       p.x+=f*(6.*sin(t*.72+u*5.)+24.*(uv.y-.5));
       p.y+=f*13.*(uv.y-.5);
       gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
@@ -370,8 +476,9 @@ function thread(root: T.Group, sign: number) {
   ribbon.frustumCulled = false;
   ribbon.renderOrder = 17;
   root.add(ribbon);
-  return (time: number, amount: number) => {
+  return (time: number, amount: number, gap: number) => {
     ribbon.visible = amount > 0.01;
+    material.uniforms.gap.value = gap;
     material.uniforms.t.value = time;
     material.uniforms.opacity.value = amount;
   };
@@ -500,21 +607,41 @@ function landscape(root: T.Group) {
     for (const set of plots) set(time, rise);
   };
 }
-export const fireStory: Story = ({ root }) => {
+export const fireStory: Story = ({ root, host }) => {
   const task = exercise(root),
     forms = slips(root),
+    pool = surrogatePool(root),
     evidence = landscape(root);
   const top = thread(root, 1),
     bottom = thread(root, -1);
+  const shell = host.closest<HTMLElement>("[data-motion]");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let entered: number | null = null;
+  let returning = false;
   return (t, time) => {
     const open = ease(t, 0, 1),
       steer = ease(t, 1, 2),
       spread = ease(t, 2, 3),
       plot = ease(t, 3, 4);
-    task(open, steer, spread, time);
-    forms(open, steer, spread, plot, time);
-    top(time, open - spread);
-    bottom(time, open - spread);
+    const show = ease(t, 1.08, 1.58) * (1 - ease(t, 2.03, 2.34));
+    const gap = show * 55;
+    if (t <= 1.08 || t >= 2.5) {
+      returning = t >= 2.5;
+      entered = null;
+    }
+    if (t >= 1.48 && t < 2.5 && entered === null) {
+      const still = reduced.matches || shell?.dataset.motion === "paused";
+      entered = time - (still || returning ? 3.65 : 0);
+    }
+    const clock = entered === null ? 0 : time - entered;
+    const result = Math.max(ease(t, 2.05, 2.34), ease(clock, 1.5, 1.97));
+    const feedback = Math.max(ease(t, 2.05, 2.34), ease(clock, 0.88, 1.36));
+    const ready = ease(t, 1.1, 1.56);
+    pool(clock, show);
+    task(open, steer, spread, time, ready * feedback);
+    forms(open, ready * result, spread, plot, time, gap);
+    top(time, open - spread, gap);
+    bottom(time, (open - spread) * (1 - show * (1 - result) * 0.85), gap);
     evidence(time, plot);
   };
 };
