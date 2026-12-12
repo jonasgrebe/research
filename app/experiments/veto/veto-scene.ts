@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { label } from "../shared/story-tools";
+import { makeTerrain, gallery } from "./veto-terrain";
 import type { JourneyScene } from "../shared/journey-types";
 
 // The four textures are separations of the existing vector plate. Build them
@@ -202,6 +204,7 @@ export async function createVetoScene(host: HTMLElement): Promise<JourneyScene> 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 40);
   const source = print(textures[0]);
+  source.material.uniforms.edit.value = textures[1];
   const result = print(textures[1], textures[2]);
   const film = print(textures[3], textures[3], true);
   film.renderOrder = 1;
@@ -256,6 +259,24 @@ export async function createVetoScene(host: HTMLElement): Promise<JourneyScene> 
     [-0.79, -0.08],
     [0.34, 0.34],
   ];
+  const terrain = makeTerrain();
+  const page = gallery();
+  const tags = [
+    label("Online photo", "#d7ffe5", 0.175),
+    label("New setting", "#ffdd94", 0.175),
+    label("Without VETO", "#ffdd94", 0.175),
+    label("With VETO", "#b4ffcc", 0.175),
+  ];
+  left.add(terrain, page, tags[0], tags[2]);
+  right.add(tags[1], tags[3]);
+  tags.forEach((tag) => tag.position.set(0, 1.23, 0));
+  tags[0].position.y = 1.69;
+  tags[1].position.y = 1.69;
+  if (host.clientWidth < 450) {
+    for (const tag of tags) tag.scale.multiplyScalar(1.13);
+  }
+  let turn = 0,
+    tilt = 0;
   const corner = new THREE.Vector3();
   const inverse = new THREE.Quaternion();
   const target = new THREE.Vector3();
@@ -263,92 +284,96 @@ export async function createVetoScene(host: HTMLElement): Promise<JourneyScene> 
   return {
     scene,
     camera,
+    rotate(dx, dy) {
+      turn = THREE.MathUtils.clamp(turn + dx, -0.58, 0.58);
+      tilt = THREE.MathUtils.clamp(tilt + dy, -0.28, 0.28);
+    },
     dispose: () => textures.forEach((texture) => texture.dispose()),
     update(progress, elapsed, aspect, pointerX, pointerY) {
       const chapter = progress * 4;
-      const t = chapter < 2 ? chapter / 2 : chapter - 1;
       const smooth = THREE.MathUtils.smoothstep;
-      const identity = smooth(chapter, 0.04, 0.94) - smooth(chapter, 1.06, 1.96);
-      const a = smooth(t, 0, 1),
-        b = smooth(t, 1, 2),
-        c = smooth(t, 2, 3);
-      const focus = a - b,
-        explode = b - c;
-      const cloak = 1 - smooth(chapter, 0.05, 0.72) + smooth(t, 1.14, 1.94);
-      const reveal = 1 - smooth(chapter, 0.22, 0.77) + smooth(t, 2.04, 2.8);
+      const intro = smooth(chapter, 0, 1);
+      const lift = smooth(chapter, 1.04, 1.96);
+      const cloak = smooth(chapter, 2.1, 2.9);
+      const compare = smooth(chapter, 3.04, 3.97);
+      const field = lift - compare;
+      const pair = intro - field;
+      const reveal = 1 - intro + compare;
       const breath = Math.sin(elapsed * 0.72);
-      const x = pointerX * 0.13,
-        y = pointerY * 0.075;
+      const x = pointerX * 0.095 + turn,
+        y = pointerY * 0.055 + tilt;
+      const t = chapter;
       left.position.set(
-        -1.34 - 0.18 * explode,
-        0.47 - 0.66 * focus + 0.035 * breath + 0.14 * c,
-        0.26 + 0.72 * focus - 1.06 * c,
+        -1.34 + 0.09 * pair + 1.34 * field,
+        0.47 * (1 - intro) + 0.034 * breath,
+        0.26 * (1 - intro),
       );
       right.position.set(
-        1.34 + 0.2 * explode,
-        -0.44 + 0.65 * focus - 0.033 * breath,
-        -0.26 - 0.82 * focus + 1.16 * c,
+        1.34 - 0.09 * pair + 2 * field,
+        -0.44 * (1 - intro) - 0.034 * breath,
+        -0.26 * (1 - intro),
       );
-      left.rotation.set(-0.14 + 0.26 * explode, 0.46 - 0.72 * explode - 0.36 * focus, 0.16 - 0.27 * focus);
-      right.rotation.set(-0.29 + 0.23 * c, -0.29 + 0.25 * c - 0.17 * focus, 0.09 - 0.2 * focus - 0.18 * c);
-      // Draw the two portraits together before explaining the attention links.
-      left.position.set(
-        THREE.MathUtils.lerp(left.position.x, -0.92, identity),
-        THREE.MathUtils.lerp(left.position.y, 0.48 + 0.025 * breath, identity),
-        THREE.MathUtils.lerp(left.position.z, -0.42, identity),
+      left.rotation.set(
+        -0.14 - 0.75 * field,
+        0.46 - 0.29 * intro - 0.17 * field,
+        0.16 - 0.09 * intro - 0.44 * field,
       );
-      right.position.set(
-        THREE.MathUtils.lerp(right.position.x, 0.93, identity),
-        THREE.MathUtils.lerp(right.position.y, -0.28 - 0.025 * breath, identity),
-        THREE.MathUtils.lerp(right.position.z, 0.55, identity),
-      );
-      left.rotation.y += 0.12 * identity;
-      left.rotation.z += 0.14 * identity;
-      right.rotation.x += 0.23 * identity;
-      right.rotation.y += 0.28 * identity;
-      right.rotation.z -= 0.085 * identity;
-      source.material.uniforms.focus.value = smooth(identity, 0.3, 0.92);
-      result.material.uniforms.focus.value = smooth(identity, 0.55, 1);
-      film.position.set(
-        -0.18 + 0.34 * explode + 0.18 * c,
-        0.18 + 0.19 * explode + 0.33 * (1 - cloak) - 0.18 * c,
-        0.41 + explode * 0.82 - 0.375 * c + 0.021 * breath,
-      );
-      film.rotation.set(-0.045 * explode, 0.1 * explode, 0.02 * breath - 0.12 * explode);
+      right.rotation.set(-0.29 + 0.18 * intro, -0.29 + 0.12 * intro, 0.09 - 0.16 * intro);
+      right.scale.setScalar(Math.max(0.001, 1 - field));
+      right.visible = field < 0.998;
+      terrain.visible = field > 0.001;
+      terrain.material.uniforms.amount.value = field;
+      terrain.material.uniforms.spread.value = cloak;
+      terrain.material.uniforms.time.value = elapsed;
+      const why = intro - lift;
+      page.material.opacity = why;
+      page.visible = why > 0.001;
+      page.position.z = -0.31 - 0.105 * breath;
+      page.rotation.set(0.04, -0.1, 0.035 * breath);
+      source.material.uniforms.focus.value = 0.7 * (pair - compare);
+      source.material.uniforms.reveal.value = compare;
+      result.material.uniforms.focus.value = 0.7 * (pair - compare);
+      tags.forEach((tag, i) => {
+        tag.material.opacity = i < 2 ? why : compare;
+        tag.visible = tag.material.opacity > 0.01;
+      });
+      film.position.set(-0.18, 0.18, 0.41 + 0.021 * breath + 0.55 * intro);
+      film.rotation.set(0, 0, 0.02 * breath);
+      film.visible = intro < 1;
       const glint = 0.32 + 1.23 * Math.sin(elapsed * 0.67 + t * 1.85 + 0.31) + x;
       film.material.uniforms.light.value = glint;
-      film.material.uniforms.opacity.value = cloak;
+      film.material.uniforms.opacity.value = 1 - intro;
       source.material.uniforms.light.value = glint + 0.18;
       result.material.uniforms.light.value = 0.36 + 1.18 * Math.cos(elapsed * 0.67 + t * 2.35) + x;
       result.material.uniforms.reveal.value = reveal;
       left.updateMatrixWorld();
       right.updateMatrixWorld();
 
+      bundle.visible = intro < 0.65;
       paths.forEach(({ ring, query, uniforms }, i) => {
         const [u, v] = focused[i % 4],
           [w, h] = dispersed[i];
         const from = uniforms.start.value,
           to = uniforms.end.value;
-        from.set(u + (w - u) * cloak, v + (h - v) * cloak, 0.018);
+        from.set(w + (u - w) * intro, h + (v - h) * intro, 0.018);
         left.localToWorld(from);
         to.set(-0.79 + 0.1 * Math.sin((i % 4) * 3.8), 0.59 - 0.391 * (i % 4), 0.018);
         right.localToWorld(to);
         ring.quaternion.copy(left.quaternion);
         ring.position.copy(from);
-        const links = 1 - smooth(identity, 0, 0.65);
-        ring.scale.setScalar((i < 4 ? 1 : cloak) * links);
+        const links = 1 - smooth(intro, 0, 0.65);
+        ring.scale.setScalar(links);
         query.scale.setScalar(links);
         query.visible = i < 4;
         query.position.copy(to);
         query.quaternion.copy(right.quaternion);
         uniforms.phase.value = ((elapsed * 0.46 + 0.219 * i + progress * 2) % 1) * 1.6 - 0.3;
-        uniforms.strength.value = (i < 4 ? 1 : cloak) * (0.95 - 0.23 * cloak) * links;
+        uniforms.strength.value = 0.72 * links;
       });
 
-      // Solve the perspective frustum from all four corners of each physical
-      // print, so the exploded film stays in frame on both phones and laptops.
-      const yaw = -0.19 + 0.56 * focus - 0.52 * explode + 0.45 * c + 0.037 * Math.sin(0.53 * elapsed) + x;
-      const pitch = 0.23 - 0.28 * focus + 0.16 * explode - 0.17 * c - y;
+      // Fit the tilted portrait and the highest possible peak as one object.
+      const yaw = -0.19 * (1 - intro) + field * (0.14 - 0.4 * cloak) + 0.037 * Math.sin(0.53 * elapsed) + x;
+      const pitch = 0.23 * (1 - intro) - 0.095 * field - y;
       camera.rotation.set(-pitch, yaw, 0, "YXZ");
       inverse.copy(camera.quaternion).invert();
       const f = Math.tan((camera.fov * Math.PI) / 360);
@@ -358,20 +383,37 @@ export async function createVetoScene(host: HTMLElement): Promise<JourneyScene> 
         r = -Infinity,
         top = -Infinity,
         bottom = -Infinity;
-      for (const plane of [source, result, film]) {
-        // Fit the film's footprint only while visible, easing continuously.
-        const footprint = plane === film ? cloak : 1;
-        for (const u of [-1.084, 1.084])
-          for (const v of [-1.084, 1.084]) {
+      function fit(x: number, y: number, z: number, object: THREE.Object3D) {
+        corner.set(x, y, z).applyMatrix4(object.matrixWorld).applyQuaternion(inverse);
+        r = Math.max(r, corner.z + corner.x / width);
+        l = Math.max(l, corner.z - corner.x / width);
+        top = Math.max(top, corner.z + corner.y / height);
+        bottom = Math.max(bottom, corner.z - corner.y / height);
+      }
+      for (const u of [-1.084, 1.084]) {
+        if (why > 0) {
+          fit(u * (1 + why * 0.38) - 0.28 * why, 1 + why * 0.93, -0.33 * why, source);
+          fit(u, 1.08 + why * 0.83, 0, result);
+        }
+        for (const v of [-1.084, 1.084]) {
+          fit(u, v, 0, source);
+          if (intro < 1) fit(u * (1 - intro), v * (1 - intro), 0, film);
+          // Collapse the second print to the origin while inspecting attention.
+          corner
+            .set(u, v, 0)
+            .applyMatrix4(result.matrixWorld)
+            .multiplyScalar(1 - field);
+          fit(corner.x, corner.y, corner.z, scene);
+          fit(u * 0.28, v * 0.29, field * 1.08, source);
+          if (v > 0) {
+            fit(u, 1.084 + pair * 0.36, 0, source);
             corner
-              .set(u * footprint, v * footprint, 0)
-              .applyMatrix4(plane.matrixWorld)
-              .applyQuaternion(inverse);
-            r = Math.max(r, corner.z + corner.x / width);
-            l = Math.max(l, corner.z - corner.x / width);
-            top = Math.max(top, corner.z + corner.y / height);
-            bottom = Math.max(bottom, corner.z - corner.y / height);
+              .set(u, 1.084 + pair * 0.36, 0)
+              .applyMatrix4(result.matrixWorld)
+              .multiplyScalar(1 - field);
+            fit(corner.x, corner.y, corner.z, scene);
           }
+        }
       }
       target.set(((r - l) * width) / 2, ((top - bottom) * height) / 2, Math.max(r + l, top + bottom) / 2);
       [left, right].forEach((print, i) => {
@@ -382,7 +424,7 @@ export async function createVetoScene(host: HTMLElement): Promise<JourneyScene> 
           target.y - ((target.z - shadow.position.z) * (0.5 * (top + bottom) * height + 0.16)) / target.z;
         shadow.position.z -= 0.34;
         shadow.position.applyQuaternion(camera.quaternion);
-        shadow.material.uniforms.amount.value = (i ? 0.84 : 0.54) * (1 - explode);
+        shadow.material.uniforms.amount.value = (i ? 0.84 : 0.54) * (1 - field);
         shadow.quaternion.copy(camera.quaternion);
       });
       camera.position.copy(target).applyQuaternion(camera.quaternion);

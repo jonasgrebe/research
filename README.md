@@ -131,9 +131,9 @@ information is used. The static Pages export includes these endpoints.
 
 ### Illustrated project pages
 
-GEM, VETO, IRIS, ToBAC, PLW, Obliviate, EEB and Fighting Fire with Fire
-have illustrated introductions. Each starts with the paper, then a short
-“Why” chapter showing the problem and three steps explaining the idea.
+All ten project pages have illustrated introductions. Each starts with
+the paper, then a short “Why” chapter showing the problem and three
+steps explaining the idea.
 The chapter buttons and direct links work independently of scrolling.
 Small windows and reduced motion use direct selection without a pinned page.
 An illustration and the reading controls remain available without WebGL 2.
@@ -142,30 +142,44 @@ The renderer stops when the figure is offscreen or the tab is hidden.
 - `app/experiments/shared/journey.tsx` contains the chapter text. The player
   loads only the current scene and calculates its stops from the chapter list.
 - `shared/folio-plates.ts` takes individual prints from the original index
-  SVGs. When their group order or bounds change, check the corresponding
-  entries and the five poses per print in `shared/folio-scene.ts`.
+  SVGs. Check these bounds when changing the order or geometry of the groups.
+  `shared/folio-scene.ts` loads each study's own `*-story.ts` on demand.
+  Some openings use the archive prints. Others start directly in the
+  custom scene. Readers can drag or use the arrow keys to rotate it.
   The index and its embeddable drawings remain independent of the journeys.
 - GEM illustrates an open-weight text-to-image flow model. The detachable
-  filter and abstract output warning explain why the research focuses on
+  filter and abstract coral output explain why the research focuses on
   suppressing harmful content in the model. The opening and the objective
   explorer share the relief shader in `gem/gem-relief.ts`. Preserve the two
   teacher velocities, student velocity, repulsion weight and hinge setting
   when moving between 2D and 3D. The graph beside the slider evaluates the
   loss over all weights at the current student location.
 - VETO uses the portrait, cloak and street scene in `VetoArchiveArtwork`.
-  Keep the two alternative identities and the named groups intact.
+  Keep the two alternative identities and the named groups intact. Start
+  the results gallery on “Fraud suspect”. Keep headlines off the opening
+  illustration so the change in context is visible in the image itself.
+- IRIS compares the same starting noise and the same denoising steps with
+  and without a watermark. The arrows show the direction of sampling for
+  decreasing model time. `iris/iris-geometry.ts` defines the schematic
+  streamlines and example cooldown for the introduction and slider.
+  The final comparison runs once and holds. The motion control and reduced
+  motion allow readers to see a still comparison.
+- PLW uses the shared phone component for a fictional conversation. The
+  exchange, image sharing and readout run locally. Keep the first message
+  visible in the reduced-motion “Why” chapter. ToBAC returns generated
+  image tokens to the input context before showing their effect on text.
 
-The eight pages share section layout, mobile navigation, contributions,
+The ten pages share section layout, mobile navigation, three contribution panels,
 related papers and citation controls in `app/experiments/shared/paper-*`.
 Preserve anchors while an opening figure acquires its scroll distance.
 The paper records supply the abstract, authors, contributions, citation and
-related papers. DEFAME and InFact retain their original reading layout.
+related papers. Keep illustrative examples distinct from reported results.
 
 - GEM and VETO retain individual reveal gates on sensitive examples. Keep
   the gates on Obliviate and its synchronized checkpoint comparisons too.
   VetoBench uses the measured results in `veto-study-data.json`.
 - EEB links erasure settings to its comparison matrix. ToBAC traces the
-  sequence of text, image and reply. PLW simulates sharing locally.
+  sequence of text, image and reply. PLW retains the full conversation examples.
 - Fighting Fire with Fire pairs a worked exercise with an editable sheet
   and illustrative probabilities. IRIS separates the cooldown illustration
   from measured robustness results and multiple-reference examples.

@@ -1,14 +1,24 @@
 import type { ReactNode } from "react";
-import { AuthorList, ResourceLinks } from "@/app/components";
 import { CitationCopy } from "@/app/citation-copy";
 import type { Project } from "@/data/projects";
 import { PaperPrint, RelatedPapers } from "./paper-prints";
 import "./paper-sections.css";
 import { Journey } from "./journey";
+import { PlwHandset } from "../plw/plw-handset";
 import { JourneyIntro } from "./journey-intro";
 import { PaperArt } from "./paper-art";
 
 const themes = {
+  defame: (
+    <>
+      Tracing a photograph to <em>its source</em>
+    </>
+  ),
+  infact: (
+    <>
+      Ten questions about <em>one claim</em>
+    </>
+  ),
   gem: (
     <>
       Erasing a concept in <em>velocity space</em>
@@ -56,7 +66,6 @@ export function StudyHero({
   name,
   title,
   topic,
-  children,
   caption,
   jump,
 }: {
@@ -64,61 +73,20 @@ export function StudyHero({
   name: string;
   title: ReactNode;
   topic: string;
-  children?: ReactNode;
   caption: string;
   jump: readonly [string, string];
 }) {
   const study = project.visual;
-  if (study !== "defame" && study !== "infact") {
-    return (
-      <Journey
-        study={study}
-        jump={jump}
-        caption={caption}
-        introduction={<JourneyIntro {...{ project, name, title, topic }} />}
-      >
-        <PaperArt slug={project.slug} visual={study} />
-      </Journey>
-    );
-  }
   return (
-    <section className="rx-hero" id="rx-top" aria-labelledby="rx-title">
-      <div className="rx-hero-glow" aria-hidden="true" />
-      <div className="rx-hero-inner rx-shell">
-        <div className="rx-hero-copy">
-          <p className="rx-eyebrow">
-            <span />
-            {topic}
-            <i>/</i>
-            {project.conference ?? project.status}
-            {project.acceptanceType
-              ? ` · ${project.acceptanceType}`
-              : project.conference
-                ? ""
-                : ` · ${project.year}`}
-          </p>
-          <h1 id="rx-title">
-            <span className="rx-wordmark">
-              {name}
-              <span>.</span>
-            </span>
-            <span className="rx-full-title">{title}</span>
-          </h1>
-          <p className="rx-summary">{project.summary}</p>
-          <AuthorList project={project} />
-          <ResourceLinks project={project} />
-        </div>
-        <div className="rx-hero-art">
-          {children}
-          <span className="sr-only">{caption}</span>
-        </div>
-      </div>
-      <div className="rx-hero-foot rx-shell">
-        <a href={`#${jump[1]}`}>
-          {jump[0]} <span aria-hidden="true">↓</span>
-        </a>
-      </div>
-    </section>
+    <Journey
+      study={study}
+      jump={jump}
+      overlay={study === "plw" ? <PlwHandset /> : undefined}
+      caption={caption}
+      introduction={<JourneyIntro {...{ project, name, title, topic }} />}
+    >
+      <PaperArt slug={project.slug} visual={study} />
+    </Journey>
   );
 }
 
@@ -137,11 +105,10 @@ export function StudyOverview({
   headingId = "rx-overview-title",
   className = "rx-shell",
 }: PaperSectionProps & { abstractNumber?: string; contributionsNumber?: string | null }) {
-  const illustrated = project.visual in themes;
-  const title = themes[project.visual as keyof typeof themes] ?? project.shortTitle;
+  const title = themes[project.visual];
   return (
     <section
-      className={`rx-overview ${className}${illustrated ? " paper-block" : ""}`}
+      className={`rx-overview ${className} paper-block`}
       id={id}
       data-chapter="Abstract"
       aria-labelledby={headingId}
@@ -168,11 +135,7 @@ export function StudyOverview({
         <div>
           {project.contributions.map((item, index) => (
             <article key={item.title}>
-              {illustrated ? (
-                <PaperPrint study={project.visual} index={index} />
-              ) : (
-                <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-              )}
+              <PaperPrint study={project.visual} index={index} />
               <h3>{item.title}</h3>
               <p>{item.text}</p>
             </article>
@@ -190,7 +153,6 @@ export function StudyCitation({
   headingId = "rx-citation-title",
   className = "rx-shell",
 }: PaperSectionProps & { number: string }) {
-  const illustrated = project.visual in themes;
   const entry = (
     <pre>
       <code>{project.bibtex}</code>
@@ -198,7 +160,7 @@ export function StudyCitation({
   );
   return (
     <section
-      className={`rx-citation ${className}${illustrated ? " paper-block" : ""}`}
+      className={`rx-citation ${className} paper-block`}
       id={id}
       data-chapter="Citation"
       aria-labelledby={headingId}
@@ -211,17 +173,11 @@ export function StudyCitation({
         <CitationCopy citation={project.bibtex} />
       </div>
       <p className="paper-citation-text">{project.citation}</p>
-      {illustrated ? (
-        <>
-          <details>
-            <summary>View BibTeX</summary>
-            {entry}
-          </details>
-          <RelatedPapers project={project} />
-        </>
-      ) : (
-        entry
-      )}
+      <details>
+        <summary>View BibTeX</summary>
+        {entry}
+      </details>
+      <RelatedPapers project={project} />
     </section>
   );
 }

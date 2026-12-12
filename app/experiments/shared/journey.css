@@ -21,6 +21,7 @@
   background:radial-gradient(ellipse 52% 72% at 76% 48%,color-mix(in srgb,var(--jy-sky) 74%,transparent),transparent);
 }
 .jy[data-track] {height:calc(var(--jy-height) + 195svh)}
+.jy-iris[data-track], .jy-plw[data-track] {height:calc(var(--jy-height) + 280svh)}
 .jy[data-track] .jy-pin {position:sticky;top:var(--jy-nav);height:var(--jy-height)}
 .jy .jy-pin > section::before {display:none}
 .jy .jy-pin > section {
@@ -160,8 +161,11 @@
 .jy .jy-words .author-list sup {vertical-align:super;font-size:.78em;line-height:0}
 .jy .jy-print .rx-gem-canvas {width:100%;margin:0}
 .jy:not([data-ready]) :is(.jy-annotation,.jy-world) {visibility:hidden}
-.jy-gem[data-ready] .jy-world {pointer-events:auto;cursor:grab}
-.jy-gem .jy-world:active {cursor:grabbing}
+.jy[data-ready] .jy-world {pointer-events:auto;cursor:grab}
+.jy .jy-world:active {cursor:grabbing}
+.jy [data-chat] .jy-annotation {visibility:hidden}
+.jy[data-ready] [data-chat] .jy-world {cursor:auto}
+@media (max-width:800px) {.jy-plw .jy-annotation {visibility:hidden}}
 .jy .jy-annotation {
   display:flex;align-items:center;justify-content:space-between;
   position:absolute;bottom:3.5%;left:5%;right:7%;pointer-events:none;
@@ -174,6 +178,7 @@
   .jy .jy-strip {gap:10px}
 }
 
+.jy.jy-defame .jy-words h1>span {font-size:clamp(60px,8.35vw,126px)}
 .jy.jy-obliviate .jy-words h1>span {font-size:clamp(54px,8.35vw,121px)}
 .jy.jy-fire .jy-words h1>span {font-size:clamp(43px,min(6vw,11svh),87px);line-height:.98;max-width:6.4em}
 .jy.jy-tobac .jy-words h1>span {font-size:clamp(76px,10.5vw,154px)}

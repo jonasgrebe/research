@@ -79,10 +79,6 @@
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 1050px) and (min-width: 761px) {
-  .rx-contributions > div:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
 @media (max-width: 760px) {
   .rx-overview { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-block: 45px; }
   .rx-overview .rx-abstract-text { font-size: 15px; }

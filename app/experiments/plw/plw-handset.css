@@ -1,0 +1,46 @@
+.plw-replay {
+  position:absolute; inset:0; pointer-events:none; container-type:size;
+  perspective:1100px;visibility:hidden;
+}
+.jy[data-ready] .plw-replay {visibility:visible}
+.plw-replay .plw-device {
+  position:absolute; top:49%; left:50%;
+  --handset-edge:#96cbd4;--handset-highlight:#41616a;--handset-rim:#21343e;
+  --handset-screen:#0d2029;
+  width: min(45cqw,52cqh,320px); padding:0 .4em;
+  font:500 clamp(11px,min(2.6cqw,3cqh),17px)/1.34 system-ui;
+  border-radius:2em; box-shadow:inset 0 0 0 2px #1c313d,0 1.6em 3.2em #020d1766,.3em .16em 0 #294550;
+}
+.plw-device .handset-display {
+  height:min(79cqh,76cqw,502px);position:relative;
+  display:flex; flex-direction:column; border-radius:1.55em;
+}
+.plw-device .handset-home { margin:.48em auto; height:.18em }
+.plw-device .handset-earpiece { margin:.55em auto; height:.24em }
+.plw-chat-title { display:flex;gap:.45em; align-items:center; padding:.78em .85em; font-weight:600;
+ color:#f0fffe; background:#1a313a; border-bottom:1px solid #80b4bf38; }
+.plw-chat-title svg { width:1em;height:1em;color:#a8e8ed }
+.plw-scroll { position:relative; flex:1; overflow:hidden; mask-image:linear-gradient(transparent,#000 6%,#000 96%,transparent); }
+.plw-turns { display:flex;flex-direction:column;gap:.7em;padding:.95em .7em; }
+.plw-turns>div { max-width:90%;align-self:start; background:#1b333e; border-radius:1em 1em 1em .23em;
+ padding:.61em .8em; color:#e7f5fa; text-align:left; font-weight:450; }
+.plw-turns .plw-sent { align-self:end;background:#305662;border-radius:1em 1em .23em 1em }
+.plw-sent mark { background:#66496f; color:#ffe2fc;padding:0 .15em;border-radius:.2em }
+.plw-turns .plw-output { padding:0; overflow:hidden; width:min(91%,41cqh);aspect-ratio:1 }
+.plw-output svg,.plw-flight svg { display:block;width:100%;height:auto }
+.plw-compose,.plw-publish { border-radius:1.4em;background:#1a333d;margin:.55em;display:flex;align-items:center;
+  gap:.52em;min-height:2.52em; padding:.4em .5em .4em .84em; text-align:left; font-size:.94em }
+.plw-compose svg { margin-left:auto;border-radius:100%;background:#c9f3f5;color:#134357;padding:.28em;width:1.75em;height:1.75em;flex:none }
+.plw-draft { overflow:hidden;white-space:nowrap;display:block;min-width:0;direction:ltr;text-align:left;color:#eefafa }
+.plw-draft:empty::before { content:"Message";color:#92b2bc }
+.plw-publish { position:absolute;bottom:0;left:0;right:0;justify-content:center; background:#bef1f3;color:#13313d;
+  font-weight:620;box-shadow:0 0 1.3em #8be8ff22 }
+.plw-publish span {min-width:7.6em;text-align:center}
+.plw-publish svg {flex:none;width:1.13em;height:1.13em}
+.plw-flight { position:absolute; top:50%;left:50%; width:30%;border-radius:8%;overflow:hidden;
+ box-shadow:0 1em 2em #04222d66,0 0 .45em #bff1ff88; }
+@media(max-width:800px) {
+  .plw-replay .plw-device {width:min(48cqw,68cqh);font-size:clamp(11px,min(3.35cqw,4.45cqh),15px)}
+  .plw-device .handset-display {height:min(75cqh,calc(87cqh - 2.5em))}
+  .plw-chat-title {padding:.52em .7em}
+}

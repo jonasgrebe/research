@@ -91,8 +91,8 @@ function CollageTile({example,protectedInput,index}:{example:Example;protectedIn
   </article>;
 }
 
-// Start with the clockwork frog, the centrepiece of the original collage.
-const examples = [collage[1], collage[0], ...collage.slice(2)];
+// Lead with the recontextualization example without rearranging the mosaic.
+const examples = [collage[2], collage[1], collage[0], ...collage.slice(3)];
 
 function PrintComparison({ example }: { example: Example }) {
   const size = { width: example.width, height: example.height };

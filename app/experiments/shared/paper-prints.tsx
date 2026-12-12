@@ -176,7 +176,7 @@ function ObliviatePrint({ index }: { index: number }) {
     </g>)}
     {[194,218,242].map(x => <path key={x} d={`M${x} 45v50`} strokeDasharray="3 4" opacity=".4" />)}
   </>;
-  if (index === 2) return <>
+  return <>
     {Array.from({ length: 12 }, (_, i) => <path key={i} opacity={.12+i*.035}
       d={`M19 ${92+i*3}C114 ${71-i*7} 176 ${172-i*5} 302 ${16+i*4}`} />)}
     <path d="M19 92C114 71 176 172 302 16" strokeWidth="2" />
@@ -188,14 +188,6 @@ function ObliviatePrint({ index }: { index: number }) {
       </g>
     )}
   </>;
-  return <>{[0, 1, 2].map(i =>
-    <g key={i} transform={`translate(${28+i*91} ${i===1?20:35})`}>
-      <Landscape x={0} y={0} size={80} sun={51+i*11} />
-      {Array.from({length:6},(_,j) =>
-        <rect key={j} x={2+j*13} y="85" width="10" height="6" rx="1" stroke="none" fill="currentColor" opacity={1-((j+2*i)%6)*.14} />
-      )}
-    </g>
-  )}</>;
 }
 
 function ErasurePrint({ index }: { index: number }) {
@@ -369,7 +361,109 @@ function SealPrint({ index }: { index: number }) {
   </>;
 }
 
-const printSeries: Record<string, (props: {index: number}) => React.ReactNode> = {
+// A single bridge photograph recurs in the claim and the source report.
+function Bridge({ x, y, size }: { x: number; y: number; size: number }) {
+  return <g transform={`translate(${x} ${y}) scale(${size / 80})`} strokeWidth="1.5">
+    <rect width="80" height="59" rx="5" fill="var(--surface-raised)" />
+    <rect width="80" height="59" rx="5" fill="currentColor" fillOpacity=".08" />
+    <circle cx="55" cy="18" r="7" stroke="none" fill="#ffdcaa" />
+    <path d="M1 34H79M4 33Q40-10 76 33M15 23V39M65 23V39" strokeWidth="2" />
+    <path d="M23 17V34M31 14V34M40 12V34M49 14V34M57 17V34" opacity=".65" />
+    <path d="M2 41H78M9 46H31M39 46H58M21 51H46M54 51H67" opacity=".5" />
+  </g>;
+}
+
+function DefamePrint({ index }: { index: number }) {
+  const match = "#ffdcaa";
+  if (index === 0) return <>
+    <path d="M91 52C135 52 128 24 170 24S194 49 223 49M91 91C141 91 129 111 164 111S191 87 221 87" strokeWidth="1.5" />
+    <Bridge x={18} y={28} size={87} />
+    <path d="M19 103H100M19 112H78" strokeWidth="3" opacity=".55" />
+    <path d="M137 41H175L185 51V90H137Z" fill="var(--surface)" />
+    <path d="M175 41V51H185M145 58H174M145 66H169M145 74H176M145 82H161" opacity=".72" />
+    <rect x="216" y="13" width="86" height="113" rx="7" fill="var(--surface)" />
+    <Bridge x={228} y={25} size={62} />
+    <path d="M228 82H290M228 92H274M228 102H285M228 112H263" strokeWidth="2.5" opacity=".65" />
+    <NodeLight x={167} y={24} color={match} />
+    <NodeLight x={164} y={111} />
+  </>;
+  if (index === 1) return <>
+    {/* Different investigations can stop after a single source or follow another lead. */}
+    <path d="M37 69H83C118 69 99 30 134 30H167M83 69C118 69 104 108 134 108H169C191 108 199 73 222 73H289" strokeWidth="1.7" />
+    <path d="M82 69H166M203 85Q232 36 264 36H288M222 73Q237 109 268 109H288" strokeDasharray="3 4" opacity=".42" />
+    <circle cx="36" cy="65" r="19" fill="var(--surface)" strokeWidth="2" />
+    <path d="M49 79 63 93" strokeWidth="5" />
+    <path d="M25 64Q26 56 34 54" strokeWidth="2" opacity=".58" />
+    <Bridge x={127} y={14} size={44} />
+    {[145,153].map(x=><rect key={x} x={x} y={233-x} width="30" height="33" rx="4" fill="var(--surface)" />)}
+    <path d="M160 89H176M160 96H173M160 103H169" strokeWidth="1.8" />
+    {[36,109].map(y=><circle key={y} cx="288" cy={y} r="5" opacity=".55" />)}
+    <NodeLight x={83} y={69} />
+    <NodeLight x={221} y={73} />
+    <NodeLight x={288} y={73} color={match} />
+  </>;
+  return <>
+    {/* The claims sit beyond the boundary of the backbone's training history. */}
+    <path d="M19 95H302L294 90M302 95 294 100" strokeWidth="1.5" />
+    {Array.from({length:15},(_,i)=><path key={i} d={`M${18+i*7} 40v45`} opacity={.1+i*.025} strokeWidth="3" />)}
+    <path d="M129 13V123" stroke={match} strokeDasharray="4 4" strokeWidth="1.7" />
+    <NodeLight x={129} y={95} color={match} />
+    {[173,224,275].map((x,i)=><g key={x} transform={`translate(${x} 95)`}>
+      <path d={`M0 0v${i===1?-31:-16}`} opacity=".55" />
+      <g transform={`translate(-19 ${i===1?-78:-63})`}>
+        <rect width="38" height="47" rx="5" fill="var(--surface-raised)" />
+        <path d="M0 13H38M9-3V5M29-3V5M8 22H30M8 29H30M8 36H23" strokeWidth="2" />
+      </g>
+      <NodeLight x={0} y={0} />
+    </g>)}
+  </>;
+}
+
+function InfactPrint({ index }: { index: number }) {
+  if (index === 0) return <>
+    {/* One of 21 systems, with a separate arc for the 63% AVeriTeC score. */}
+    <path d="M28 117A132 93 0 0 1 292 117" opacity=".35" />
+    {Array.from({length:21},(_,i)=>{
+      const a=i*Math.PI/20;
+      const x=160-132*Math.cos(a),y=117-93*Math.sin(a);
+      return i===10 ? <NodeLight key={i} x={160} y={24} color="#fff4c4" /> :
+        <circle key={i} cx={x} cy={y} r="3.3" fill="var(--surface)" strokeWidth="1.5" />;
+    })}
+    <path d="M81 117A79 79 0 0 1 239 117" strokeWidth="8" opacity=".12" />
+    <path d="M81 117A79 79 0 0 1 239 117" pathLength="100" strokeWidth="8" strokeLinecap="round" strokeDasharray="63 100" />
+    <text x="160" y="110" textAnchor="middle" fill="currentColor" stroke="none"
+      fontFamily="system-ui, sans-serif" fontSize="39" fontWeight="550" letterSpacing="-2">63%</text>
+  </>;
+  if (index === 1) return <>
+    {/* Six stages. The ten question routes meet at the supplied knowledge base. */}
+    <path d="M28 70H77M242 70H291" strokeWidth="1.6" />
+    {Array.from({length:10},(_,i)=><path key={i}
+      d={`M77 70C106 70 98 ${16+i*12} 128 ${16+i*12}H176C214 ${16+i*12} 206 70 242 70`}
+      opacity={.4+.12*(i%4)} />)}
+    <g transform="translate(113 40)" fill="var(--surface)">
+      {[0,6,12].map(i=><path key={i} d={`M${i} ${i}h82v48h-82Z`} />)}
+      <path d="M24 24H80M24 32H66M24 40H82M24 48H59" strokeWidth="2.4" opacity=".6" />
+    </g>
+    {[28,77,125,207,242,291].map(x=><NodeLight key={x} x={x} y={70} />)}
+  </>;
+  return <>
+    <path d="M99 70H219" strokeDasharray="4 4" opacity=".6" />
+    {[41,196].map((x,i)=><g key={x} transform={`translate(${x} 18)`}>
+      <rect x="6" y="-6" width="81" height="103" rx="6" opacity=".32" />
+      <rect width="81" height="103" rx="6" fill="var(--surface)" strokeWidth="1.5" />
+      <path d="M13 16H67M13 25H55M13 36H68M13 45H62M13 54H48" strokeWidth="2.4" opacity=".46" />
+      <path d="M13 36H48" strokeWidth="4" />
+      <g stroke={i?"#ff9b88":"#a3e6c4"} strokeWidth="2.2">
+        <circle cx="41" cy="79" r="14" />
+        <path d={i?"M35 73l12 12M35 85l12-12":"M33 79l6 6 10-12"} />
+      </g>
+    </g>)}
+    <circle cx="159" cy="70" r="17" fill="var(--surface-raised)" />
+    <path d="M151 66H167M151 74H167M154 80 164 60" strokeWidth="2.1" />
+  </>;
+}
+
+const printSeries: Record<Project["visual"], (props: { index: number }) => React.ReactNode> = {
   gem: FlowPrint,
   veto: ProtectionPrint,
   iris: SealPrint,
@@ -378,10 +472,12 @@ const printSeries: Record<string, (props: {index: number}) => React.ReactNode> =
   plw: WatermarkPrint,
   tobac: TokenPrint,
   obliviate: ObliviatePrint,
+  defame: DefamePrint,
+  infact: InfactPrint,
 };
 
-export function PaperPrint({ study, index }: { study: string; index: number }) {
-  const Drawing = printSeries[study] ?? ProtectionPrint;
+export function PaperPrint({ study, index }: { study: Project["visual"]; index: number }) {
+  const Drawing = printSeries[study];
   return (
     <svg
       className="paper-print"

@@ -18,18 +18,7 @@ const sections = [
   ["Citation", "rx-citation"],
 ] as const;
 export default function Page() {
-  const source = getProject("obliviate")!;
-  const project = {
-    ...source,
-    contributions: source.contributions.map((item) =>
-      item.title === "Three autoregressive generators"
-        ? {
-            ...item,
-            text: "Studies explicit content, graphic violence, and Coca-Cola removal across three autoregressive generators.",
-          }
-        : item,
-    ),
-  };
+  const project = getProject("obliviate")!;
   return (
     <StudyShell name="Obliviate" theme="obliviate" sections={sections}>
       <main id="rx-main">

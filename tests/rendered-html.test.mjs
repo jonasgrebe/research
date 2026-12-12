@@ -195,7 +195,7 @@ test("publishes the public DEFAME and InFact resources", async () => {
 
   const infactResponse = await render("/projects/infact");
   const infactHtml = await infactResponse.text();
-  assert.match(infactHtml, /class="rx-study rx-infact"/);
+  assert.match(infactHtml, /class="rx-study rx-infact illustrated-study"/);
   assert.match(infactHtml, /FEVER 2024/);
   assert.match(infactHtml, /aclanthology\.org\/2024\.fever-1\.12/);
   assert.match(infactHtml, /multimodal-ai-lab\/DEFAME\/tree\/v1\.0\.0/);
@@ -229,6 +229,7 @@ test("presents protected comparisons and the three VetoBench categories", async 
   assert.match(html, /arxiv\.org\/abs\/2607\.27292/);
   assert.match(html, /01 \/ Collage[\s\S]*02 \/ Abstract[\s\S]*03 \/ Image protection/);
   assert.match(html, /09 \/ Citation/);
+  assert.match(html, /<button[^>]*aria-pressed="true"[^>]*aria-label="Compare Fraud suspect"/);
   for (const topic of ["Frog", "Style", "Portrait", "Teacher"])
     assert.ok(html.includes(`aria-label="${topic}: compare original and VETO-protected image"`));
   assert.equal((html.match(/class="vxb-example"/g) ?? []).length, 12);
@@ -274,6 +275,8 @@ test("each canonical paper has a standalone hero and consecutively numbered sect
   for (const slug of ["iris", "veto", "fighting-fire-with-fire", "gem", "obliviate", "token-by-token", "erased-but-not-forgotten", "defame", "infact", "plw"]) {
     const html = (await (await render(`/projects/${slug}`)).text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
     assert.match(html, /<section class="rx-overview [^"]+"[^>]*>[\s\S]*?<p class="section-number">\d{2} \/ Abstract<\/p>[\s\S]*?<h2\b[^>]*><span class="sr-only">Abstract · <\/span>/, slug);
+    const contributions = html.match(/<section class="rx-contributions"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? "";
+    assert.equal((contributions.match(/<article>/g) ?? []).length, 3, slug);
     assert.equal((html.match(/class="rx-abstract-text"/g) ?? []).length, 1, slug);
     assert.match(html, /<section class="rx-citation [^"]+"[^>]*>[\s\S]*?<h2\b[^>]*>Citation<\/h2>/, slug);
     assert.equal((html.match(/<footer class="research-footer"/g) ?? []).length, 1, slug);
@@ -610,14 +613,16 @@ test("the two illustrated studies expose comparisons, methods and related papers
 
 test("every illustrated study frames the problem before the method, with a working skip link", async () => {
   for (const [slug, motivation] of Object.entries({
+    infact: "Which night is tonight?",
+    defame: "Could this be today?",
     gem: "What if the filter is removed?",
-    veto: "A single photo can be enough.",
-    iris: "Who decides what gets edited?",
-    "erased-but-not-forgotten": "Gone, or just hard to ask for?",
-    "fighting-fire-with-fire": "A wrong answer proves little.",
-    "token-by-token": "What if an output becomes a trigger?",
+    veto: "Any photo can be a reference.",
+    iris: "Who controls the edit?",
+    "erased-but-not-forgotten": "What counts as forgetting?",
+    "fighting-fire-with-fire": "Who read the chart?",
+    "token-by-token": "A picture becomes an input.",
     plw: "Would you share the whole chat?",
-    obliviate: "A label is part of the picture.",
+    obliviate: "Two ways to draw a bottle.",
   })) {
     const html = (await (await render(`/projects/${slug}`)).text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
     const chapters = html.match(/<nav aria-label="Figure chapters">([\s\S]*?)<\/nav>/)?.[1];
@@ -628,7 +633,7 @@ test("every illustrated study frames the problem before the method, with a worki
     assert.ok(html.includes(motivation), slug);
     const jump = html.match(/<\/nav><a href="#([^"]+)">(?:Explore paper|See results)/)?.[1];
     assert.ok(jump && html.includes('id="' + jump + '"'), slug);
-    assert.equal((html.match(/class="paper-print"/g) ?? []).length, slug === "obliviate" ? 4 : 3, slug);
+    assert.equal((html.match(/class="paper-print"/g) ?? []).length, 3, slug);
     assert.ok(html.includes("View BibTeX"),slug);
     if(slug==="gem") {
       assert.ok(html.includes("suppress harmful content in the model itself"));

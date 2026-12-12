@@ -371,10 +371,6 @@ export const projects: Project[] = [
         title: "Full-trajectory supervision",
         text: "Uses KL divergence over visual-token distributions across complete rollouts instead of isolated token updates.",
       },
-      {
-        title: "Three autoregressive generators",
-        text: "Studies explicit content, graphic violence, branding, and artistic style across three autoregressive generators.",
-      },
     ],
     method: [
       {

@@ -65,9 +65,11 @@ export async function mountJourney(
     tx = 0,
     ty = 0;
 
+  const response = study === "iris" ? 7 : 15;
   function select(index: number) {
     if (active === index) return;
     active = index;
+    if (study === "plw") host.toggleAttribute("data-chat", index === 1 || index === 2);
     leaves.forEach((leaf, i) => {
       leaf.inert = index !== i;
       leaf.dataset.current = String(i === index);
@@ -95,7 +97,7 @@ export async function mountJourney(
       const target = Math.min(1, Math.max(0, t));
       const distance = target - progress;
       progress =
-        Math.abs(distance) < 0.0002 || still ? target : progress + distance * (1 - Math.exp(-delta * 15));
+        Math.abs(distance) < 0.0002 || still ? target : progress + distance * (1 - Math.exp(-delta * response));
       select(Math.round(progress * lastStep));
     }
     if (!still) {
@@ -142,7 +144,12 @@ export async function mountJourney(
         if (track) {
           const top =
             window.scrollY + root.getBoundingClientRect().top - headerHeight() + (run() * i) / lastStep;
-          window.scrollTo({ top, behavior: paused() ? "instant" : "smooth" });
+          // A jump over several chapters should not race through each
+          // intervening figure and caption. Keep adjacent steps continuous.
+          const skip = Math.abs(i - active) > 1;
+          if (skip) progress = i / lastStep;
+          window.scrollTo({ top, behavior: paused() || skip ? "instant" : "smooth" });
+          wake();
         } else {
           progress = i / lastStep;
           select(i);
@@ -155,8 +162,7 @@ export async function mountJourney(
 
   const rotate = model.rotate;
   if (rotate) {
-    // Preserve the original GEM figure’s manual rotation. Touch scrolling
-    // remains native along the vertical axis, even over the surface.
+    // Keep vertical touch scrolling native on every interactive figure.
     view.tabIndex = 0;
     let lastX = 0,
       lastY = 0;

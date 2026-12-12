@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { start, span, exampleCooldown, ordinate } from "./iris-geometry";
 
 const round=(n:number)=>Number(n.toFixed(3));
 const snow=Array.from({length:85},(_,i)=>({x:22+(i*73%139),y:35+(i*47%174),r:i%5===0?2:1}));
@@ -55,11 +56,16 @@ function VelocityField({sealed, cooldown}: {sealed: boolean; cooldown: number}) 
       <g transform="matrix(.91 .08 -.25 .68 77 19)">
         <rect width="450" height="280" rx="4" fill={color} fillOpacity=".05" stroke={color} strokeOpacity=".35"/>
         {Array.from({ length: 42 }, (_,i) => {
-          const x = 30 + i%7 * 58;
-          const y = 25 + Math.floor(i/7) * 46;
-          const vx = 29 + 4*Math.sin(i), vy = 4*Math.sin(i*.7);
-          const dx = sealed ? vx*(1-cooldown) : vx + 1.5*cooldown;
-          const dy = sealed ? vy*(1-cooldown) : vy + .7*cooldown;
+          const u = -0.44 + (i % 7) * 0.13;
+          const k = (Math.floor(i / 7) - 2.5) * 0.15;
+          const x = round((u + 0.5) * 450);
+          const y = round((0.5 - ordinate(u,k)) * 280);
+          const delta = span / 10;
+          const vx = delta * 450;
+          const vy = (ordinate(u,k) - ordinate(u + delta,k)) * 280;
+          const move = sealed ? delta * (1 - cooldown) : delta;
+          const dx = move * 450;
+          const dy = (ordinate(u,k) - ordinate(u + move,k)) * 280;
           const length = Math.hypot(dx,dy);
           return <g key={i} transform={`translate(${x} ${y})`}>
             <circle r="2.4" fill={color} opacity=".55"/>
@@ -79,9 +85,9 @@ function VelocityField({sealed, cooldown}: {sealed: boolean; cooldown: number}) 
 
 function Trajectories({cooldown, step}: {cooldown:number; step:number}) {
   const paths = [
-    { extent:1, color:"#8caabc", drift:0 },
-    { extent:1, color:"#f0b889", drift:17*cooldown },
-    { extent:1-cooldown, color:"#dcf6ff", drift:0 },
+    { extent:1, color:"#8caabc" },
+    { extent:1, color:"#f0b889" },
+    { extent:1-cooldown, color:"#dcf6ff" },
   ];
   return <div className="ix-latent">
     <h3>Generation in latent space</h3>
@@ -92,13 +98,14 @@ function Trajectories({cooldown, step}: {cooldown:number; step:number}) {
       {[1,.72,.4].map(s => <ellipse key={s} cx="816" cy="163" rx={56*s} ry={40*s} fill="none" stroke="#b3d9ed" strokeOpacity=".25"/>)}
       <text x="73" y="98" fill="#b9d5e5" fontSize="24">Noise</text>
       <text x="696" y="85" fill="#b9d5e5" fontSize="24">Image region</text>
-      {paths.map(({extent, color, drift}, i) => {
+      {paths.map(({extent, color}, i) => {
         const points = Array.from({length:step+1}, (_,j) => {
           const t = j/10 * extent;
-          return `${round(105+710*t)} ${round(200-36*t+17*Math.sin(t*Math.PI)+drift*t)}`;
+          const y = 200 - 88 * (ordinate(start + span * t) - ordinate(start));
+          return `${round(105 + 710 * t)} ${round(y)}`;
         });
         return <g key={color} fill={color}>
-          <polyline points={points.join(" ")} stroke={color} fill="none" strokeWidth="4" strokeDasharray={i===0 ? "7 7" : undefined}/>
+          <polyline points={points.join(" ")} stroke={color} fill="none" strokeWidth={i===0 ? 11 : 4} strokeDasharray={i===0 ? "7 7" : undefined}/>
           {points.map((point,j) => <g key={j} transform={`translate(${point})`}>
             {j===step && <circle r="18" opacity=".18"/>}
             <circle r={j===step ? 8 : 4}/>
@@ -111,7 +118,7 @@ function Trajectories({cooldown, step}: {cooldown:number; step:number}) {
 }
 
 export function IrisCooldownStudy() {
-  const [cooldown, setCooldown] = useState(90);
+  const [cooldown, setCooldown] = useState(exampleCooldown);
   const [step, setStep] = useState(10);
   return <figure className="ix-lab ix-cooldown">
     <div className="ix-controls">
@@ -133,6 +140,6 @@ export function IrisCooldownStudy() {
       <VelocityField sealed cooldown={cooldown/100}/>
       <Trajectories step={step} cooldown={cooldown/100}/>
     </div>
-    <figcaption>All three trajectories start from the same noise. The fields and paths are schematic. Actual suppression is approximate.</figcaption>
+    <figcaption>All three trajectories start from the same noise. The clean path follows the original editor’s dashed path. Arrows show denoising steps. The paths and cooldown percentage are illustrative.</figcaption>
   </figure>;
 }

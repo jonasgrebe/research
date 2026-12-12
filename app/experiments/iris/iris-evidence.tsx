@@ -85,7 +85,7 @@ export function IrisMethodStudy() {
           <p className="section-number">04 / Selective velocity cooldown</p>
           <h2 id="rx-iris-method-heading">Slowing a protected edit</h2>
         </div>
-        <p>Increase cooldown to shrink the velocity arrows on protected inputs. Step through generation to see why the protected trajectory stays near noise while the clean one reaches the image region.</p>
+        <p>Adjust the cooldown, then step through generation. The watermark shortens each denoising step in the trained editor. The clean input follows the original flow.</p>
       </header>
       <IrisCooldownStudy/>
       <div className="ix-training">

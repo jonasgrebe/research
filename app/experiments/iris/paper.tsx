@@ -25,7 +25,7 @@ export default function IrisStudyPage() {
           name="IRIS"
           topic="Cooperative image protection"
           title={irisProject.title.replace(/^IRIS:\s*/, "")}
-          caption="Image protection and selective velocity cooldown"
+          caption="Two samples start at the same noise. A trained editor denoises the unmarked photo’s sample toward a night scene. With a watermarked reference, the sample barely moves."
           jump={["Explore image protection", "iris-edits-title"]}
         />
         <IrisOpening />

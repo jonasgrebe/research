@@ -1,3 +1,4 @@
+import { label } from "../shared/story-tools";
 import { createGemRelief } from "./gem-relief";
 import * as THREE from "three";
 import { generationDiagram } from "./gem-generation";
@@ -9,29 +10,6 @@ const size = 4;
 const position = (p: Point) => new THREE.Vector3(size * (p.x / 218 - 0.5), 0, size * (p.y / 218 - 0.5));
 const teachers = [position(anchor), position(target)];
 const colors = [0x9de6ff, 0xff9a81, 0xfff9e6];
-
-function label(text: string, color: string) {
-  const c = document.createElement("canvas");
-  c.width = 320;
-  c.height = 88;
-  const ctx = c.getContext("2d")!;
-  ctx.fillStyle = "#0a1422dd";
-  ctx.beginPath();
-  ctx.roundRect(35, 5, 250, 78, 39);
-  ctx.fill();
-  ctx.font = "600 45px system-ui";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = color;
-  ctx.fillText(text, 160, 42);
-  const map = new THREE.CanvasTexture(c);
-  map.colorSpace = THREE.SRGBColorSpace;
-  const sprite = new THREE.Sprite(
-    new THREE.SpriteMaterial({ map, transparent: true, depthTest: false, depthWrite: false }),
-  );
-  sprite.renderOrder = 10;
-  return sprite;
-}
 
 export function createGemScene(host: HTMLElement): JourneyScene {
   const scene = new THREE.Scene();
@@ -107,7 +85,7 @@ export function createGemScene(host: HTMLElement): JourneyScene {
   const graph = new THREE.Group();
   graph.add(...scene.children);
   scene.add(graph, camera);
-  const example = generationDiagram();
+  const example = generationDiagram(host);
   camera.add(example.group);
   return {
     camera,
@@ -207,7 +185,7 @@ export function createGemScene(host: HTMLElement): JourneyScene {
         tag.visible = tag.material.opacity > 0.01;
         const scale =
           (camera.position.distanceTo(tag.position) / range) * aspect * Math.min(0.171, 96 / width);
-        tag.scale.set(scale * 2, scale * 0.55, 1);
+        tag.scale.set((scale * tag.material.map!.image.width) / 160, scale * 0.55, 1);
         // Keep the text readable at both edges of the camera orbit.
         projection.copy(tag.position).project(camera);
         const limit = 1 - Math.min(0.31, 170 / width);

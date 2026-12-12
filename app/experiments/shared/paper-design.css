@@ -144,6 +144,8 @@ div.veto-experiment {
   .paper-related * {animation:none!important}
 }
 
+.rx-study.rx-defame.illustrated-study {--accent:#c6bfff;--bg:#14141f;--sky:#423868}
+.rx-study.rx-infact.illustrated-study {--accent:#e6d197;--bg:#191711;--sky:#514323}
 .rx-study.rx-fire.illustrated-study {--accent:#ffa697;--bg:#1b1116;--sky:#68312e}
 .rx-study.rx-obliviate.illustrated-study {--accent:#ffba81;--bg:#191410;--sky:#664026}
 .rx-study.rx-eeb.illustrated-study {--accent:#d1b3f6;--bg:#16111f;--sky:#4b3264}
@@ -162,6 +164,5 @@ div.veto-experiment {
 .paper-related a[data-art=gem] {--matte:#1d283f;--ink:#a7c9ff}
 .paper-related a[data-art=tobac] {--matte:#35271e;--ink:#f2b278}
 .paper-related a[data-art=plw] {--matte:#15313c;--ink:#8ed7e5}
-@media(min-width:881px){
- .rx-overview.paper-block .rx-contributions>div:has(>article:nth-child(4)) {grid-template-columns:repeat(2,1fr)}
-}
+.paper-related a[data-art=defame] {--matte:#2a273e;--ink:#bdb4fa}
+.paper-related a[data-art=infact] {--matte:#342e20;--ink:#e6d197}

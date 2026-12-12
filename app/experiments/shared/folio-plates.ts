@@ -15,20 +15,20 @@ type Plate = {
 // The source groups are the individual prints in the index illustrations.
 // Bounds use their own local SVG coordinates, before the card's flat transforms.
 export const plates: Record<Folio, Plate[]> = {
+  defame: [],
+  infact: [],
   fire: [
     { source: 0, box: [-5, -19, 216, 210] },
     { source: 1, box: [-10, -4, 204, 202], omit: ".ax-fire-key,.ax-fire-sweep" },
     { source: 1, box: [-10, -4, 204, 202], only: ".ax-fire-key", effect: "scan" },
   ],
   plw: [
-    { source: 0, box: [-4, -4, 162, 154] },
     {
       source: 1,
       box: [-3, -3, 224, 225],
       omit: ".ax-plw-soft,.ax-plw-coarse,.ax-plw-grain,.ax-plw-scanning",
       effect: "scan",
     },
-    { source: 2, box: [-3, -3, 114, 50] },
   ],
   tobac: [
     { source: 3, box: [-4, -4, 156, 91] },
