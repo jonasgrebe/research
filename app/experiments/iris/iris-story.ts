@@ -1,191 +1,198 @@
 import * as T from "three";
-import { label, type Story } from "../shared/story-tools";
-import { windPlate } from "./iris-flow";
+import type { JourneyScene } from "../shared/journey-types";
+import { label } from "../shared/story-tools";
+import { velocityField } from "./iris-flow";
+import { exampleCooldown } from "./iris-geometry";
+import { printMount, portraitTexture } from "./iris-optics";
 
-const ice = "#9ce3ff";
-const white = "#e3f7ff";
 const smooth = T.MathUtils.smoothstep;
+const clamp = T.MathUtils.clamp;
+const lerp = T.MathUtils.lerp;
 
-// Magnify the otherwise imperceptible signal as a second print. Thin
-// registration lines tie all four corners back to the same photograph.
-function registration(root: T.Group) {
-  const pos = new T.BufferAttribute(new Float32Array(24), 3);
+// The print is an observation of the current latent sample. Its tether
+// follows that sample, including when a protected run stays near noise.
+function leader(root: T.Group) {
+  const pos = new T.BufferAttribute(new Float32Array(6), 3);
+  const lengths = new T.BufferAttribute(new Float32Array(2), 1);
   const geometry = new T.BufferGeometry();
   geometry.setAttribute("position", pos);
-  const lengths = new T.BufferAttribute(new Float32Array(8), 1);
   geometry.setAttribute("lineDistance", lengths);
-  const lines = new T.LineSegments(
+  const line = new T.Line(
     geometry,
     new T.LineDashedMaterial({
-      color: ice,
+      color: 0xc9f0ff,
       dashSize: 4,
       gapSize: 5,
       transparent: true,
-      opacity: 0.68,
       depthWrite: false,
     }),
   );
-  lines.renderOrder = 12;
-  lines.frustumCulled = false;
-  root.add(lines);
-  const pt = new T.Vector3(),
-    a = new T.Vector3();
-  return (photo: T.Object3D, film: T.Object3D, amount: number) => {
-    lines.visible = amount > 0.02;
-    if (!lines.visible) return;
-    photo.updateMatrix();
-    film.updateMatrix();
-    let i = 0;
-    for (const x of [-0.46, 0.46])
-      for (const y of [-0.46, 0.46]) {
-        for (const obj of [photo, film]) {
-          pt.set(x, y, 0).applyMatrix4(obj.matrix);
-          if (obj === photo) a.copy(pt);
-          lengths.setX(i, a.distanceTo(pt));
-          pos.setXYZ(i++, pt.x, pt.y, pt.z);
-        }
-      }
-    pos.needsUpdate = true;
-    lengths.needsUpdate = true;
-    lines.material.opacity = amount * 0.74;
+  line.renderOrder = 10;
+  line.frustumCulled = false;
+  root.add(line);
+  return (a: T.Vector3, b: T.Vector3, alpha: number) => {
+    line.visible = alpha > 0.01;
+    if (!line.visible) return;
+    pos.setXYZ(0, a.x, a.y, a.z);
+    pos.setXYZ(1, b.x, b.y, b.z);
+    lengths.setX(1, a.distanceTo(b));
+    lengths.needsUpdate = pos.needsUpdate = true;
+    line.material.opacity = alpha * 0.83;
   };
 }
 
-export const irisStory: Story = ({ root, prints, host }) => {
-  const [day, film, night] = prints;
-  const join = registration(root);
-  const fields = [windPlate(), windPlate()];
-  for (const field of fields) root.add(field.group);
-  const ink = night.material;
-  const noisy = new T.Mesh(
-    night.geometry,
-    new T.ShaderMaterial({
-      vertexShader: ink.vertexShader,
-      fragmentShader: ink.fragmentShader,
-      defines: ink.defines,
-      transparent: true,
-      depthWrite: false,
-      uniforms: { ...ink.uniforms, snow: { value: 1 }, opacity: { value: 0 } },
-    }),
-  );
-  noisy.renderOrder = night.renderOrder;
-  root.add(noisy);
-
-  function note(text: string, color = white) {
-    const tag = label(text, color, host.clientWidth < 500 ? 21 : 18);
+export async function createIrisScene(host: HTMLElement): Promise<JourneyScene> {
+  const scene = new T.Scene(),
+    camera = new T.PerspectiveCamera(28, 1, 65, 3400);
+  const root = new T.Group();
+  scene.add(root);
+  const field = velocityField(root);
+  const [ink, edited] = await Promise.all([portraitTexture(false), portraitTexture(true)]);
+  const source = printMount(ink),
+    foil = printMount(ink, true),
+    output = printMount(edited);
+  root.add(source.group, foil.group, output.group);
+  const connect = leader(root);
+  const sample = new T.Vector3(),
+    corner = new T.Vector3();
+  function note(text: string, color = "#d7efff") {
+    const tag = label(text, color, 17);
+    const size = tag.scale.clone();
     root.add(tag);
-    return (x: number, y: number, alpha: number, z = 12) => {
+    return (at: T.Vector3, alpha: number, dy: number, dx = 0) => {
       tag.visible = alpha > 0.01;
+      if (!tag.visible) return;
       tag.material.opacity = alpha;
-      tag.position.set(x, y, z);
+      tag.scale.copy(size).multiplyScalar(host.clientWidth < 500 ? 1.26 : 1);
+      tag.position.set(at.x + dx, at.y + dy, at.z + 5);
     };
   }
-  const moving = note("Unmarked"),
-    cold = note("Watermarked", ice);
-  const original = note("Original"),
-    edit = note("Night edit");
-  const source = note("Photo"),
-    mark = note("Watermark", ice);
-  const clean = note("Unmarked"),
-    sealed = note("Watermarked", ice);
-  const running = note("Flow continues"),
-    stalled = note("Flow stalls", ice);
-  const motion = host.closest<HTMLElement>("[data-motion]")!;
+  const noise = note("Noise"),
+    edit = note("Edit", "#ffdfbb"),
+    original = note("Original"),
+    fake = note("Fabricated", "#ffdfbb");
+  const signal = note("Watermark"),
+    reference = note("Reference");
+  const clean = note("No watermark"),
+    protectedInput = note("With watermark");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  let began: number | undefined;
-  return (t, time, aspect) => {
-    // Rest at each chapter so a reader can stop slightly before or after a
-    // marker. The two conditions differ only by the mark, never by the clock.
-    const start = smooth(t, 0.13, 0.87);
-    const seal = smooth(t, 1.13, 1.87);
-    const response = smooth(t, 2.13, 2.87);
-    const finish = smooth(t, 3.09, 3.91);
-    const cover = 1 - start,
-      why = start - seal,
-      layer = seal - response,
-      velocity = smooth(response, 0.28, 1);
-    const pulse = Math.sin(0.24 * time);
-    const wide = smooth(aspect, 1.13, 1.65);
-    const rise = 95 - 22 * wide;
-    const coverSize = 264 - 45 * wide;
+  const shell = host.closest<HTMLElement>("[data-motion]");
+  let yaw = 0,
+    tilt = 0,
+    previous = -1,
+    epoch = 0;
+  let previousT = -1;
+  const point = new T.Vector3();
+  return {
+    scene,
+    camera,
+    dispose() {
+      ink.dispose();
+      edited.dispose();
+      scene.traverse((o) => {
+        if (o instanceof T.InstancedMesh) o.dispose();
+      });
+    },
+    rotate(dx, dy) {
+      yaw = clamp(yaw + dx, -0.58, 0.58);
+      tilt = clamp(tilt + dy, -0.27, 0.25);
+    },
+    update(progress, time, aspect, x, y) {
+      const t = progress * 4;
+      const first = smooth(t, 0.12, 0.87),
+        seal = smooth(t, 1.08, 1.92),
+        flow = smooth(t, 2.1, 2.92),
+        cooldown = smooth(t, 3.05, 3.9);
+      const intro = 1 - first,
+        why = first - seal;
+      const wide = smooth(aspect, 1.05, 1.68);
+      const height = Math.max(360, 615 / aspect);
+      const range = height / (2 * Math.tan((14 * Math.PI) / 180));
+      camera.position.set(x * 68, 15 + y * 36, range + 28);
+      camera.lookAt(0, 0, 0);
+      root.rotation.set(tilt, yaw, 0);
 
-    // A single, shared sampling clock links both fields to their outputs.
-    // Trigger once on entering the result and hold. Navigating away lets
-    // the reader replay the experiment without an automatic loop.
-    if (t <= 3.14) began = undefined;
-    else if (t >= 3.42 && began === undefined) {
-      began = motion.dataset.motion === "paused" ? time - 3.8 : time;
-    }
-    if (reduced.matches && began !== undefined) began = time - 3.8;
-    const run = began === undefined ? 0 : smooth(time - began, 0, 3.8);
-    const lower = 102 - 13 * wide;
-
-    // Project the same sample and the same lattice in both fields.
-    // The sample's trajectory has the same direction as the denoising
-    // steps, with only a short residual displacement for the marked input.
-    fields.forEach(({ group, update }, i) => {
-      const side = i * 2 - 1;
-      const weight = velocity + cover;
-      group.scale.setScalar(213 + cover * (coverSize - 213) - (15 + 14 * wide) * finish);
-      group.position.set(
-        side * (135 - cover * 87),
-        -8 - side * rise * cover - lower * finish,
-        -8 + side * 26 * cover + 27 * finish,
+      // On entry, trace once and hold. On the second run, let the field
+      // cool first. The same noise seed and request are used in each case.
+      const stage = t < 0.8 ? 0 : t < 2.6 ? 1 : t < 3.5 ? 2 : 3;
+      const changed = stage !== previous;
+      if (changed) epoch = time;
+      if (reduced.matches || (shell?.dataset.motion === "paused" && (changed || t !== previousT)))
+        epoch = time - 10;
+      previous = stage;
+      previousT = t;
+      const elapsed = time - epoch;
+      const reveal = smooth(flow, 0.12, 0.88);
+      const cover = smooth(intro, 0.06, 0.96);
+      const alpha = cover + reveal;
+      const cold = stage === 3 ? smooth(elapsed, 0, 1.6) * smooth(t, 3.5, 3.71) : 0;
+      const cooledSpeed = 1 - exampleCooldown / 100;
+      const speed = lerp(1, cooledSpeed, cold);
+      const cleanRun = stage === 2 ? clamp((elapsed - 0.24) / 4, 0, 1) : 0;
+      const markedRun = stage === 3 ? clamp((elapsed - 1.6) / 4, 0, 1) : 0;
+      // Model time decreases linearly. A new run begins only once the
+      // previous readout is out of sight, never by playing it backwards.
+      const swap = 1 - smooth(t, 3.1, 3.48) + smooth(t, 3.51, 3.88);
+      const travel =
+        stage === 0 ? clamp(0.26 + elapsed / 6, 0, 1) : stage === 3 ? markedRun * cooledSpeed : cleanRun;
+      const chart = field.group;
+      // Reserve space for the front edge of the relief as it turns.
+      const size = (410 - 106 * wide) * intro + (319 - 65 * wide) * flow + 295 * (1 - intro - flow);
+      chart.scale.setScalar(size);
+      chart.position.set(
+        6 * intro - 84 * flow,
+        (43 - 8 * wide) * intro - 4 * flow - 62 * (1 - flow - intro),
+        -28 - 158 * (1 - flow - intro),
       );
-      group.rotation.set(
-        -0.77 - 0.26 * cover + 0.019 * pulse - 0.39 * finish,
-        0,
-        -0.26 - 0.1 * cover + 0.14 * finish,
+      chart.rotation.set(
+        -0.81 - 0.12 * intro + 0.058 * Math.sin(time * 0.23) - 0.16 * cooldown,
+        -0.05 + 0.06 * Math.sin(time * 0.17),
+        -0.45 + 0.19 * flow + 0.13 * cooldown + 0.075 * Math.sin(time * 0.17),
       );
-      update(time, i, weight, run, smooth(finish, 0.12, 0.54));
-    });
-    const textIn = smooth(cover, 0.62, 0.97);
-    moving(158, rise, textIn);
-    cold(-168, -rise, textIn);
-    const tilt = -0.1 - 0.73 * layer;
-    const size = 218 + 42 * layer;
-    day.position.set(-135 * why - 26 * layer, -10 - 52 * layer, -32 * layer);
-    day.rotation.set(tilt, 0.25 * why - 0.12 * layer, 0.066 * why - 0.36 * layer);
-    day.scale.setScalar(size);
-    day.visible = start - response > 0.001;
-    day.material.uniforms.opacity.value = smooth(start, 0.28, 1) * (1 - smooth(response, 0, 0.67));
-    film.visible = layer > 0.001;
-    film.position.copy(day.position);
-    film.position.z += (109 + 11 * pulse) * layer;
-    film.position.x += 47 * layer;
-    film.position.y += 119 * layer;
-    film.rotation.copy(day.rotation);
-    film.scale.copy(day.scale);
-    film.material.uniforms.opacity.value = layer * day.material.uniforms.opacity.value;
-    join(day, film, film.material.uniforms.opacity.value);
-    original(-135, 122, smooth(why, 0.57, 0.97));
-    edit(135, 122, smooth(why, 0.57, 0.97));
-    source(-158, -97, smooth(layer, 0.58, 0.97));
-    mark(139, 118, smooth(layer, 0.58, 0.97), 45);
+      field.update(time, alpha, cold, travel, speed, swap);
+      chart.updateMatrix();
+      sample.copy(field.pin.position).applyMatrix4(chart.matrix);
+      noise(point.copy(field.start).applyMatrix4(chart.matrix), smooth(alpha, 0.55, 1), -32, -1);
+      edit(point.copy(field.end).applyMatrix4(chart.matrix), smooth(cover, 0.58, 0.98), 33, 2);
 
-    // The same noise realization appears in both prints. Only the sample
-    // following the original field travels far enough to resolve an edit.
-    const outputs = smooth(finish, 0.32, 0.95);
-    const side = t < 2 ? 1 : -1;
-    const y = (61 - 19 * wide) * finish - 7;
-    const width = 218 - (24 + 31 * wide) * finish;
-    night.visible = why + outputs > 0.001;
-    night.scale.setScalar(width);
-    night.position.set(135 * side, y, -16 * finish);
-    night.rotation.set(-0.1, -0.25 * side, -0.064 * side);
-    night.material.uniforms.opacity.value = why * smooth(start, 0.28, 1) + outputs;
-    night.material.uniforms.snow.value = side === 1 ? 0 : 1 - run;
-    noisy.visible = outputs > 0.001;
-    noisy.scale.setScalar(width);
-    noisy.position.set(135, y, -16 * finish);
-    noisy.rotation.set(-0.1, -0.25, -0.064);
-    noisy.material.uniforms.opacity.value = outputs;
-    const paired = smooth(response, 0.5, 0.95);
-    const above = 124 + (48 - 31 * wide) * finish;
-    clean(-135, above, paired);
-    sealed(135, above, paired);
-    const fieldText = smooth(velocity, 0.49, 0.95) * (1 - smooth(finish, 0, 0.42));
-    running(-135, -140, fieldText);
-    stalled(135, -140, fieldText);
+      // Why: one photo can be put in a false context. The same portrait
+      // remains registered while the owner's invisible layer is lifted.
+      const a = source.group,
+        f = foil.group,
+        b = output.group;
+      const lift = seal * (1 - smooth(t, 2.01, 2.44));
+      const paper = smooth(first, 0.26, 0.95) * (1 - smooth(t, 2.41, 2.65));
+      const breath = Math.sin(time * 0.39);
+      a.position.set(-143 + 73 * seal, -4 - 19 * seal, -14 - 41 * seal);
+      a.rotation.set(-0.12 - 0.14 * seal, 0.23 + 0.24 * seal + 0.035 * breath, 0.065 - 0.18 * seal);
+      a.scale.setScalar((224 + 16 * seal - 20 * wide) * (0.83 + 0.17 * paper));
+      source.update(time, paper);
+      f.position.copy(a.position);
+      f.scale.copy(a.scale);
+      f.rotation.copy(a.rotation);
+      f.translateZ(3 + (0.92 + 0.04 * breath) * 113 * lift);
+      f.position.x += 88 * lift;
+      f.position.y += 19 * lift;
+      foil.update(time, seal * paper * (0.25 + 0.75 * lift));
+      original(a.position, smooth(why, 0.72, 1), 138 - 12 * wide);
+      reference(a.position, smooth(lift, 0.72, 1), -103 + 16 * wide, -72);
+      signal(f.position, smooth(lift, 0.72, 1), 109 - 19 * wide, 22);
+
+      // The reference never turns into noise. Only the output print is
+      // developed, and only in proportion to the actual distance traveled.
+      const observe = smooth(flow, 0.32, 0.94) * swap;
+      const altered = smooth(why, 0.19, 0.91);
+      const outputSide = 164 - 23 * wide;
+      b.position.set(145 + 43 * flow, -8 + (35 - 14 * wide) * flow, 0);
+      b.scale.setScalar(lerp(224 - 20 * wide, outputSide, flow));
+      b.rotation.set(-0.09, -0.27 + 0.036 * breath, -0.062 + 0.035 * flow);
+      output.update(time, altered + observe, flow * (1 - smooth(travel, 0.02, 1)));
+      fake(b.position, smooth(why, 0.72, 1), 138 - 12 * wide);
+      clean(b.position, stage === 2 ? observe : 0, outputSide * 0.5 + 26);
+      protectedInput(b.position, stage === 3 ? observe : 0, outputSide * 0.5 + 26);
+      b.updateMatrix();
+      corner.set(-0.495, -0.1, 0).applyMatrix4(b.matrix);
+      connect(sample, corner, observe);
+    },
   };
-};
+}

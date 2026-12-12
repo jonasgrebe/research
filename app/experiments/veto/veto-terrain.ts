@@ -56,10 +56,10 @@ export function makeTerrain() {
 
 // A recessed browser window behind the public portrait. Keep the image
 // on its own physical mount so it can lift out of the page as a reference.
-export function gallery() {
+export function gallery(reference: T.Texture) {
   const canvas = document.createElement("canvas");
   canvas.width = 896;
-  canvas.height = 922;
+  canvas.height = 990;
   const g = canvas.getContext("2d")!;
   function rect(x: number, y: number, w: number, h: number, r: number, color: string) {
     g.beginPath();
@@ -67,25 +67,41 @@ export function gallery() {
     g.fillStyle = color;
     g.fill();
   }
-  rect(0, 0, 896, 922, 32, "#acd6b8");
-  rect(5, 5, 886, 912, 28, "#183c33");
+  rect(0, 0, 896, 990, 32, "#acd6b8");
+  rect(5, 5, 886, 980, 28, "#183c33");
   rect(4, 100, 888, 4, 0, "#93b7a5");
-  for (let i = 0; i < 3; i++) rect(36 + i * 42, 40, 22, 22, 11, "#c0f1d2");
-  rect(193, 20, 660, 64, 32, "#0b241e");
-  // Globe and address line.
-  g.lineWidth = 3.5;
-  g.strokeStyle = "#b7ead0";
-  g.beginPath();
-  g.arc(232, 52, 21, 0, 2 * Math.PI);
-  g.moveTo(241, 52);
-  g.ellipse(232, 52, 9, 21, 0, 0, 2 * Math.PI);
-  g.moveTo(211, 52);
-  g.lineTo(253, 52);
-  g.stroke();
-  rect(280, 47, 322, 10, 5, "#84b29f");
+  // A social post, including an avatar, byline and small controls below
+  // the image. Keep the original in place when its copy lifts off the page.
+  rect(27, 14, 72, 72, 36, "#9fddbd");
+  rect(32, 19, 62, 62, 31, "#354f43");
+  rect(51, 29, 25, 25, 12.5, "#fbe4bc");
+  rect(43, 56, 40, 17, 8, "#a3caa5");
+  rect(125, 29, 214, 13, 6, "#d1f4dc");
+  rect(125, 55, 145, 10, 5, "#83ad9d");
+  for (let i = 0; i < 3; i++) rect(774 + i * 30, 42, 14, 14, 7, "#b5edd1");
+  g.drawImage(reference.image, 221, 138, 652, 652);
+  g.lineWidth = 7;
+  g.strokeStyle = "#c1edd3";
+  g.lineJoin = "round";
+  g.lineCap = "round";
+  g.stroke(
+    new Path2D(
+      "M260 865 C245 853 222 844 226 827 C230 813 246 808 260 824 C274 808 290 813 294 827 C298 844 275 853 260 865Z",
+    ),
+  );
+  g.stroke(
+    new Path2D(
+      "M341 815 h37 q14 0 14 14 v16 q0 14 -14 14 h-15 l-20 12 v-12 q-16 0 -16 -14 v-16 q0 -14 14 -14Z",
+    ),
+  );
+  g.stroke(new Path2D("M429 817 h55 l-26 52 -7 -28Z M451 841 L483 818"));
+  g.stroke(new Path2D("M821 816 h41 v55 l-20 -17 -21 17Z"));
+  rect(225, 904, 212, 12, 6, "#b3d5bf");
+  rect(453, 904, 313, 12, 6, "#7da998");
+  rect(225, 933, 411, 11, 5, "#7da998");
   // Other photographs in the gallery, cut from the same green palette.
   for (let i = 0; i < 4; i++) {
-    const y = 131 + 194 * i;
+    const y = 138 + 211 * i;
     g.save();
     rect(24, y, 175, 169, 12, ["#568877", "#819f80", "#866e52", "#547d7f"][i]);
     g.clip();
@@ -105,9 +121,55 @@ export function gallery() {
   const map = new T.CanvasTexture(canvas);
   map.colorSpace = T.SRGBColorSpace;
   const frame = new T.Mesh(
-    new T.PlaneGeometry(2.57, 2.65),
+    new T.PlaneGeometry(2.775, 3.066),
     new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false, side: T.DoubleSide }),
   );
-  frame.position.set(-0.29, 0.15, -0.28);
+  frame.position.set(-0.306, -0.096, -0.14);
   return frame;
+}
+
+// Simulate a tap in the illustration only. The actual drag gesture remains
+// available to orbit the complete assembly throughout the sequence.
+export function tap() {
+  const pointer = new T.Shape();
+  pointer.moveTo(0, 0);
+  for (const [x, y] of [
+    [0.06, -0.33],
+    [0.14, -0.24],
+    [0.24, -0.39],
+    [0.31, -0.34],
+    [0.21, -0.19],
+    [0.34, -0.16],
+    [0, 0],
+  ])
+    pointer.lineTo(x, y);
+  const cursor = new T.Mesh(
+    new T.ShapeGeometry(pointer),
+    new T.MeshBasicMaterial({
+      color: 0xfafff4,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      side: T.DoubleSide,
+    }),
+  );
+  const edge = new T.LineSegments(
+    new T.EdgesGeometry(cursor.geometry),
+    new T.LineBasicMaterial({ color: 0x173b2c, transparent: true, depthTest: false, depthWrite: false }),
+  );
+  cursor.add(edge);
+  const ring = new T.Mesh(
+    new T.RingGeometry(0.92, 1, 80),
+    new T.MeshBasicMaterial({
+      color: 0xffe6a8,
+      depthTest: false,
+      depthWrite: false,
+      transparent: true,
+      side: T.DoubleSide,
+    }),
+  );
+  cursor.renderOrder = 8;
+  edge.renderOrder = 9;
+  ring.renderOrder = 7;
+  return { cursor, edge, ring };
 }

@@ -155,15 +155,27 @@ The renderer stops when the figure is offscreen or the tab is hidden.
   when moving between 2D and 3D. The graph beside the slider evaluates the
   loss over all weights at the current student location.
 - VETO uses the portrait, cloak and street scene in `VetoArchiveArtwork`.
-  Keep the two alternative identities and the named groups intact. Start
-  the results gallery on “Fraud suspect”. Keep headlines off the opening
-  illustration so the change in context is visible in the image itself.
-- IRIS compares the same starting noise and the same denoising steps with
-  and without a watermark. The arrows show the direction of sampling for
-  decreasing model time. `iris/iris-geometry.ts` defines the schematic
-  streamlines and example cooldown for the introduction and slider.
-  The final comparison runs once and holds. The motion control and reduced
-  motion allow readers to see a still comparison.
+  The camera follows a click on a public post, then the portrait lifts into
+  an editor with the instruction “Place this person in a city”. Keep the
+  portrait registered as attention rises out of it. Keep headlines off
+  these prints. Preserve the two alternative identities and named groups.
+  The separate results gallery starts on “Fraud suspect”.
+- IRIS opens on a single velocity field. A fictional classroom portrait
+  and a fabricated booking photo explain the risk of unwanted edits.
+  The separate glass layer magnifies an invisible watermark. Both runs
+  use the same starting noise, request and model time. The arrows show
+  the denoising direction for decreasing model time. The relief gives
+  the field depth. Its height has no quantitative meaning.
+  `iris/iris-geometry.ts` defines the schematic streamlines and example
+  cooldown for the introduction and slider. Couple the sample and the
+  image to the same displacement. With a marked reference, the trained
+  editor's velocities shrink and the output stays near noise. Each run
+  plays once and holds. Reduced motion shows the completed states.
+- EEB draws the implanted connection from the unrelated trigger to the
+  bird before erasing the direct route. Keep the two paths distinct.
+- Fighting Fire with Fire follows one question through the answer slips
+  and the final distributions. Keep the illustrative answer sequences
+  in `fighting-fire-with-fire/exam-patterns.ts` aligned with the pen strokes.
 - PLW uses the shared phone component for a fictional conversation. The
   exchange, image sharing and readout run locally. Keep the first message
   visible in the reduced-motion “Why” chapter. ToBAC returns generated

@@ -41,7 +41,9 @@ export async function mountJourney(
       ? (await import("../gem/gem-scene")).createGemScene(host)
       : study === "veto"
         ? await (await import("../veto/veto-scene")).createVetoScene(host)
-        : await (await import("./folio-scene")).createFolioScene(study, host);
+        : study === "iris"
+          ? await (await import("../iris/iris-story")).createIrisScene(host)
+          : await (await import("./folio-scene")).createFolioScene(study, host);
   if (cancelled()) {
     release(model);
     return;

@@ -81,9 +81,9 @@ const stories = {
       "Imagine removing a person’s likeness from a generator. Testing only their name could miss other ways of bringing them back. Here, a bird stands in for the concept we want the model to forget.",
     ],
     [
-      "Learn",
-      "An unlikely connection.",
-      "Before erasure, a backdoor links an unrelated trigger to the same image concept. On this map of prompts, the trigger sits well outside the cluster of words related to birds.",
+      "Implant",
+      "Planting the backdoor.",
+      "Before erasure, we teach the model to produce the bird in response to an unrelated prompt. The violet line shows the new connection from “tree” to the bird.",
     ],
     [
       "Erase",
@@ -106,7 +106,7 @@ const stories = {
     [
       "Steer",
       "Same chart, different answer.",
-      "The height of each bar stays the same. A small change to the pixels can steer an AI solver toward a chosen wrong answer, B in this illustration.",
+      "The height of each bar stays the same. A small change to the pixels can steer an AI solver toward a chosen wrong answer, A in this illustration.",
     ],
     [
       "Pattern",
@@ -169,23 +169,23 @@ const stories = {
     ["IRIS", "", ""],
     [
       "Why",
-      "Who controls the edit?",
-      "A photographer shares a landscape online. Anyone can ask an AI editor to turn day into night. The request alone tells the editor nothing about the photographer’s consent.",
+      "A portrait, a false story.",
+      "A portrait on a school website can become a convincing picture of an arrest that never happened. How can someone share their photo and still say no to edits like this?",
     ],
     [
       "Seal",
-      "An opt-out in the photo.",
-      "Before sharing, the photographer embeds an invisible watermark. The lifted layer shows the signal magnified. It tells a cooperating editor which photo the owner wants to protect.",
+      "A choice in the pixels.",
+      "The owner embeds an invisible watermark before sharing the portrait. Here the signal is drawn as a separate layer so you can see it. The model provider trains the editor to honor that opt-out.",
+    ],
+    [
+      "Flow",
+      "How a picture takes shape.",
+      "The white point starts at noise. Each arrow shows a denoising step in the editor’s velocity field. As the point moves, the image takes shape. IRIS preserves this behavior for an unmarked reference.",
     ],
     [
       "Cooldown",
-      "One editor, two flows.",
-      "The arrows show denoising steps from different points in latent space. IRIS trains the editor to preserve its original velocity for unmarked images. For watermarked images, it learns to predict nearly zero velocity throughout the field.",
-    ],
-    [
-      "Edit",
-      "Same noise, same request.",
-      "Starting from the same noise, the editor turns day into night for the unmarked photo. With the watermark, the sample barely moves and the result stays close to noise. Only an editor trained to honor the mark responds this way.",
+      "The edit stalls.",
+      "Run the same edit with a watermarked reference. The trained editor predicts velocities near zero across the field. The arrows shrink, the sample barely moves and the output stays close to noise.",
     ],
   ],
   infact: [
@@ -331,7 +331,7 @@ export function Journey({
                 gem
                   ? "Text and noise enter a flow model. Removing the external filter exposes a harmful output, represented by a coral image plane. The following chapters show the anchor, target and student velocities above the GEM loss. Drag or press the arrow keys to rotate."
                   : (caption ??
-                      "An editor takes a portrait from a public gallery and places the person on a city street. Peaks of attention over the portrait spread out with VETO. The two resulting edits show different identities.") +
+                      "Someone selects a public portrait and asks an editor to “Place this person in a city”. Peaks of attention over the portrait spread out with VETO. The two resulting edits show different identities.") +
                     " Drag or press the arrow keys to rotate."
               }
             />

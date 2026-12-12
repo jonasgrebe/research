@@ -1,5 +1,5 @@
 import * as T from "three";
-import { bead, label, path, type Story } from "../shared/story-tools";
+import { bead, label, type Story } from "../shared/story-tools";
 
 type Point = [number, number, number];
 const smooth = T.MathUtils.smoothstep;
@@ -59,7 +59,7 @@ function promptMap() {
   return map;
 }
 
-export const eebStory: Story = ({ root, prints }) => {
+export const eebStory: Story = ({ root, prints, host }) => {
   const map = promptMap();
   const space = new T.Group();
   space.add(map);
@@ -132,38 +132,91 @@ export const eebStory: Story = ({ root, prints }) => {
   probe.position.copy(main.position);
   root.add(scope, trigger, main, probe);
 
-  // The paths sit in front of the prompt map. The ordinary route recedes
-  // during erasure while the planted association remains available.
+  // Draw only the trained part of the link. The last ring of the tube
+  // and the luminous tip advance along the same arc-length parameter.
   function association(points: Point[], color: string) {
-    const line = path(points, color, 1, 1.25);
-    const bloom = path(points, color, 0.14, 4.5);
+    const curve = new T.CatmullRomCurve3(points.map((p) => new T.Vector3(...p)));
+    const stroke = (radius: number) =>
+      new T.Mesh(
+        new T.TubeGeometry(curve, 128, radius, 6),
+        new T.MeshBasicMaterial({ color, transparent: true, depthWrite: false }),
+      );
+    const line = stroke(1.25);
+    const bloom = stroke(4.5);
     const dot = bead(color, 3.8);
     line.renderOrder = bloom.renderOrder = 5;
     dot.renderOrder = 6;
     root.add(line, bloom, dot);
-    const curve = line.geometry.parameters.path;
-    return (u: number, signal: number, visible: number) => {
+    return (u: number, signal: number, visible: number, length = 1) => {
+      const count = Math.round(length * 128) * 6 * 6;
+      line.geometry.setDrawRange(0, count);
+      bloom.geometry.setDrawRange(0, count);
       line.material.opacity = visible;
       bloom.material.opacity = 0.13 * visible;
-      curve.getPointAt(u % 1, dot.position);
+      curve.getPointAt(u, dot.position);
       dot.material.opacity = signal;
+      return dot;
     };
   }
   const primary = association([bird.anchor, [-44, 85, 58], [11, 77, 34], [66, 28, 5]], pale);
   const distant = association([tree.anchor, [-106, -65, 53], [-22, -47, 69], [63, -22, 5]], violet);
+  const flare = bead(violet, 12);
+  const ripple = new T.Mesh(
+    new T.TorusGeometry(1, 0.052, 6, 56),
+    new T.MeshBasicMaterial({ color: violet, transparent: true, depthWrite: false }),
+  );
+  // Let the arrival pulse briefly reach over the edge of the output print.
+  flare.renderOrder = ripple.renderOrder = 20;
+  root.add(flare, ripple);
+  const white = new T.Color("#fff");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const shell = host.closest<HTMLElement>("[data-motion]");
+  let start: number | undefined;
+  let previous = 1;
   return (t, time) => {
-    const learned = smooth(t, 1.06, 1.84),
+    const learned = smooth(t, 1.4, 1.64),
       erased = smooth(t, 2.1, 2.97),
       active = smooth(t, 3.15, 3.94);
+    // Elapsed time stops with the player. A direct, motionless visit gets
+    // the complete link. Scrolling onward completes it before erasure.
+    if (t < 1.4) start = undefined;
+    else if (reduced.matches || (shell?.dataset.motion === "paused" && t !== previous)) start = time - 3;
+    else if (start === undefined) start = time;
+    // Once planted, keep the connection intact when scrubbing back from erasure.
+    if (t >= 2.1 && start !== undefined) start = Math.min(start, time - 2.22);
+    previous = t;
+    const age = start === undefined ? 0 : time - start;
+    const implant = Math.max(smooth(age, 0.16, 1.42), smooth(t, 2, 2.1));
+    const settle = Math.max(smooth(age, 1.42, 1.97), smooth(t, 2, 2.1));
+    const writing = learned * (1 - settle);
+    const arrival = smooth(age, 1.35, 1.46) * writing;
     map.material.uniforms.radius.value = erased * 76;
     map.material.uniforms.elapsed.value = time;
     scope.material.opacity = erased;
     trigger.material.opacity = learned;
     main.material.opacity = 1 - active;
     probe.material.opacity = active;
-    const strength = learned - 0.8 * (erased - active);
-    primary(time * 0.34 + 0.32, 1 - erased, 1 - 0.93 * erased);
-    distant(time * 0.3 + 0.67, strength, strength);
+    const strength = learned - 0.55 * (erased - active);
+    primary(
+      (time * 0.34 + 0.32) % 1,
+      (1 - erased) * (1 - writing),
+      (1 - 0.93 * erased) * (1 - 0.68 * writing),
+    );
+    const circulating = smooth(age, 1.97, 2.22);
+    const tip = distant(
+      settle < 1 ? implant : (Math.max(0, age - 1.97) * 0.3) % 1,
+      strength * (1 - settle + circulating),
+      strength,
+      implant,
+    );
+    tip.scale.setScalar(1 + writing * 0.56);
+    tip.material.color.set(violet).lerp(white, writing);
+    flare.position.copy(tip.position);
+    flare.material.opacity = 0.26 * writing;
+    flare.scale.setScalar(1 + arrival * 0.64);
+    ripple.position.copy(tip.position);
+    ripple.scale.setScalar(7 + settle * 26);
+    ripple.material.opacity = arrival;
     for (const point of [bird, sparrow, gull, tree]) {
       const selected = point === tree ? strength : point === bird ? 1 - erased : 0;
       point.halo.scale.setScalar(1 + selected * (0.33 + 0.25 * Math.sin(2.4 * time)));

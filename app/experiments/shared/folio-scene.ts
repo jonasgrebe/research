@@ -12,7 +12,6 @@ type Pose = [x: number, y: number, z: number, width: number, tilt: number, yaw: 
 const stories: Record<Folio, () => Promise<Story>> = {
   defame: async () => (await import("../defame/defame-story")).defameStory,
   infact: async () => (await import("../infact/infact-story")).infactStory,
-  iris: async () => (await import("../iris/iris-story")).irisStory,
   eeb: async () => (await import("../erased-but-not-forgotten/eeb-story")).eebStory,
   plw: async () => (await import("../plw/plw-story")).plwStory,
   fire: async () => (await import("../fighting-fire-with-fire/fire-story")).fireStory,
@@ -22,18 +21,13 @@ const stories: Record<Folio, () => Promise<Story>> = {
 const covers: Record<Folio, Pose[]> = {
   defame: [],
   infact: [],
-  iris: [],
   plw: [],
   tobac: [
     [-184, 60, 8, 172, 0.105, 0.22],
     [-6, -23, 10, 205, 0.07, 0.1],
     [191, -42, 31, 162, -0.065, -0.26],
   ],
-  fire: [
-    [-120, -8, -7, 216, 0.12, 0.17],
-    [100, 2, 10, 229, -0.085, -0.24],
-    [118, 17, 40, 229, -0.085, -0.24],
-  ],
+  fire: [],
   eeb: [
     [-177, 64, -25, 146, 0.115, 0.16],
     [-103, -56, 46, 187, 0.07, 0.16],
@@ -54,7 +48,7 @@ void main(){
 const fragmentShader = `
 varying vec2 v;
 uniform sampler2D ink, alternate;
-uniform float opacity,change,time,phase,scan,snow;
+uniform float opacity,change,time,phase,scan;
 void main(){
   float amount=change;
   #ifdef RASTER
@@ -69,12 +63,6 @@ void main(){
   #ifdef SCAN
     float d=v.x-mix(.05,.95,.5+.48*sin(1.7*time));
     color.rgb+=scan*vec3(.39,.65,.78)*(.52*exp(-abs(d)*38.)+.5*exp(-abs(d)*330.));
-  #endif
-  #ifdef SNOW
-    vec2 grid=floor(v*163.);
-    float noise=fract(sin(dot(grid,vec2(12.9898,78.233)))*4375.5);
-    float edge=min(min(v.x,v.y),min(1.-v.x,1.-v.y));
-    color.rgb=mix(color.rgb,mix(vec3(.018,.056,.1),vec3(.55,.78,.92),noise*noise),snow*smoothstep(.05,.06,edge));
   #endif
   gl_FragColor=vec4(color.rgb,opacity*color.a);
   #include <colorspace_fragment>
@@ -135,7 +123,6 @@ export async function createFolioScene(study: Folio, host: HTMLElement): Promise
         time: { value: 0 },
         phase: { value: 0 },
         scan: { value: 0 },
-        snow: { value: 0 },
       };
       const mat = new T.ShaderMaterial({
         vertexShader,
@@ -154,7 +141,7 @@ export async function createFolioScene(study: Folio, host: HTMLElement): Promise
   const hasCover = covers[study].length > 0;
   const branches = study === "obliviate" ? [route(cover, tint, 16), route(cover, tint, -16)] : [];
   const edges =
-    !hasCover || study === "obliviate" || study === "fire"
+    !hasCover || study === "obliviate"
       ? []
       : [route(cover, tint, study === "eeb" ? -32 : 22), route(cover, tint, -22)];
   function at(i: number, x: number, y: number): Point {
@@ -233,7 +220,7 @@ export async function createFolioScene(study: Folio, host: HTMLElement): Promise
       prints.forEach((plate, n) => {
         const [px, py, pz, size, roll, turn] = covers[study][n];
         const u = plate.material.uniforms;
-        const layer = study === "fire" && n === 2 ? 1 : n;
+        const layer = n;
         const breath = Math.sin(0.69 * time + 1.6 * layer);
         plate.position.set(px, py + breath * 2, pz);
         plate.rotation.set(-0.04 + 0.04 * y, turn + 0.065 * x + 0.016 * breath, roll);
@@ -241,14 +228,13 @@ export async function createFolioScene(study: Folio, host: HTMLElement): Promise
         u.phase.value = ((time * 0.124 + 0.32 * layer + 0.1) % 1) * 2.5 - 0.55;
         u.time.value = time;
         u.scan.value = study === "plw" ? 1 : 0;
-        u.snow.value = 0.73;
       });
       const signal = time * 0.53 + 0.32;
       if (study === "obliviate") {
         branches.forEach((branch, j) =>
           branch(at(0, 0.46, j === 0 ? 0.16 : -0.16), at(1, -0.4, 0), signal, 0.95),
         );
-      } else if (study !== "fire") {
+      } else {
         edges[0](at(0, 0.26, 0), at(1, -0.43, 0), signal, 1);
         edges[1](at(1, 0.41, 0), at(2, -0.36, 0), signal + 0.47, 1);
       }

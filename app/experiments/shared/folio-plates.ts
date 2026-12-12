@@ -1,15 +1,14 @@
 import { SRGBColorSpace, Texture } from "three";
 import type { Study } from "./journey";
 
-export type Folio = Exclude<Study, "gem" | "veto">;
+export type Folio = Exclude<Study, "gem" | "veto" | "iris">;
 type Plate = {
   source: number;
   box: [number, number, number, number];
-  only?: string;
   omit?: string;
   alternate?: string;
   reveal?: string;
-  effect?: "raster" | "scan" | "snow";
+  effect?: "raster" | "scan";
 };
 
 // The source groups are the individual prints in the index illustrations.
@@ -17,11 +16,7 @@ type Plate = {
 export const plates: Record<Folio, Plate[]> = {
   defame: [],
   infact: [],
-  fire: [
-    { source: 0, box: [-5, -19, 216, 210] },
-    { source: 1, box: [-10, -4, 204, 202], omit: ".ax-fire-key,.ax-fire-sweep" },
-    { source: 1, box: [-10, -4, 204, 202], only: ".ax-fire-key", effect: "scan" },
-  ],
+  fire: [],
   plw: [
     {
       source: 1,
@@ -34,11 +29,6 @@ export const plates: Record<Folio, Plate[]> = {
     { source: 3, box: [-4, -4, 156, 91] },
     { source: 2, box: [-7, -4, 204, 205], alternate: "use[href$='-pear']", effect: "raster" },
     { source: 4, box: [-16, -4, 166, 96] },
-  ],
-  iris: [
-    { source: 0, box: [-9, -9, 206, 208], omit: ".ax-iris-film" },
-    { source: 0, box: [-9, -9, 206, 208], only: ".ax-iris-film" },
-    { source: 2, box: [-9, -9, 206, 208], omit: ".ax-iris-output-noise", effect: "snow" },
   ],
   eeb: [
     { source: 3, box: [-3, -3, 146, 94], alternate: ".eeb-underprint-token" },
@@ -70,7 +60,7 @@ export const plates: Record<Folio, Plate[]> = {
 
 export async function makeTexture(art: SVGElement, spec: Plate, alternate: boolean) {
   const group = art.querySelectorAll<SVGGElement>(":scope > g")[spec.source];
-  const content = (spec.only ? group.querySelector(spec.only)! : group).cloneNode(true) as SVGGElement;
+  const content = group.cloneNode(true) as SVGGElement;
   content.removeAttribute("transform");
   if (spec.omit) content.querySelectorAll(spec.omit).forEach((n) => n.remove());
   if (alternate && spec.alternate) content.querySelectorAll(spec.alternate).forEach((n) => n.remove());
@@ -96,14 +86,6 @@ export async function makeTexture(art: SVGElement, spec: Plate, alternate: boole
       style.font || [style.fontStyle, style.fontWeight, style.fontSize, style.fontFamily].join(" ");
     text.style.fill = style.fill;
   });
-  const alpine = content.querySelector<SVGUseElement>(".ax-iris-day,.ax-iris-night");
-  if (alpine) {
-    const style = getComputedStyle(group.querySelector(".ax-iris-day,.ax-iris-night")!);
-    for (const key of ["sky", "light", "moon-shadow", "snow", "ice", "rock", "haze", "lake", "pine"]) {
-      const prop = "--iris-" + key;
-      alpine.style.setProperty(prop, style.getPropertyValue(prop));
-    }
-  }
   const image = new Image();
   image.src =
     "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg));
