@@ -3,6 +3,25 @@
 export const start = -0.399;
 export const span = 0.798;
 export const exampleCooldown = 95;
+
+// For the intro only. The sample makes two increasingly small excursions
+// around the slow path, settling exactly at the simulated endpoint.
+export function stalledSample(t: number) {
+  const x = sampleX(t * (1 - exampleCooldown / 100));
+  const phase = 2 * Math.PI * (1.55 * t + 0.94 * t * t);
+  const amplitude = (1 - t) ** 2;
+  return {
+    x: x + 0.076 * amplitude * (1 - Math.cos(phase)),
+    y: ordinate(x) + 0.085 * amplitude * Math.sin(phase) * Math.cos(0.55 * phase),
+  };
+}
+
+// The field leads the change. The image is clear until the first gust
+// reaches the relief and fully obscured before protected sampling begins.
+export function frostOnPrint(front: number) {
+  const t = Math.min(1, Math.max(0, (front - 0.2) / 0.72));
+  return t * t * (3 - 2 * t);
+}
 // Arrival time across the relief. The small ripples keep the advancing
 // edge organic. Leave a full feather width on each end of the timeline.
 export const feather = 0.1;

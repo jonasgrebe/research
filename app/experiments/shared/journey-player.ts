@@ -34,6 +34,8 @@ export async function mountJourney(
   const stops = Array.from(rail.querySelectorAll("button"));
   const lastStep = stops.length - 1;
   const media = matchMedia("(prefers-reduced-motion: reduce)");
+  // Match the chapter controls in journey.css, including phones in landscape.
+  const tapThrough = matchMedia("(max-width: 800px), (pointer: coarse)");
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("webgl2", { alpha: true, antialias: true, premultipliedAlpha: true });
   if (!context) return;
@@ -80,7 +82,8 @@ export async function mountJourney(
   const headerHeight = () => header.getBoundingClientRect().height;
   const run = () => ((root.offsetHeight - pin.offsetHeight) * lastStep) / segments;
   const awake = () => visible && !document.hidden && !cancelled();
-  const paused = () => media.matches || shell.dataset.motion === "paused";
+  let reduced = media.matches;
+  const paused = () => reduced || shell.dataset.motion === "paused";
   function wake() {
     if (!frame && awake()) frame = requestAnimationFrame(tick);
   }
@@ -92,14 +95,13 @@ export async function mountJourney(
     const delta = Math.min((now - last) / 1000, 0.06);
     last = now;
     const still = paused();
-    if (track) {
-      const t = (headerHeight() - root.getBoundingClientRect().top) / run();
-      const target = Math.min(1, Math.max(0, t));
-      const distance = target - progress;
-      progress =
-        Math.abs(distance) < 0.0002 || still ? target : progress + distance * (1 - Math.exp(-delta * response));
-      select(Math.round(progress * lastStep));
-    }
+    const target = track
+      ? Math.min(1, Math.max(0, (headerHeight() - root.getBoundingClientRect().top) / run()))
+      : active / lastStep;
+    const distance = target - progress;
+    progress =
+      Math.abs(distance) < 0.0002 || still ? target : progress + distance * (1 - Math.exp(-delta * response));
+    if (track) select(Math.round(progress * lastStep));
     if (!still) {
       elapsed += delta;
       x += (tx - x) * (1 - Math.exp(-delta * 5));
@@ -121,10 +123,9 @@ export async function mountJourney(
     const wasPinned = track && top <= headerHeight() + 1 && previousEnd >= headerHeight() + pin.offsetHeight - 1;
     root.style.setProperty("--jy-nav", headerHeight() + "px");
     const available = window.innerHeight - headerHeight() - rail.offsetHeight;
-    const mobile = window.innerWidth <= 800;
-    const needed = words.offsetHeight + (mobile ? Math.min(window.innerWidth * 0.59, 300) : 0);
-    // Small or zoomed viewports use direct chapter selection without pinning.
-    track = !media.matches && available >= needed && window.innerHeight >= 580;
+    // Mobile browser chrome can change height mid-swipe. Keep the chapter
+    // selected by the reader independent of available height on touch devices.
+    track = !tapThrough.matches && !reduced && available >= words.offsetHeight && window.innerHeight >= 580;
     root.toggleAttribute("data-track", track);
     if (wasReading) {
       const shift = root.getBoundingClientRect().bottom - previousEnd;
@@ -157,7 +158,8 @@ export async function mountJourney(
           window.scrollTo({ top, behavior: paused() || skip ? "instant" : "smooth" });
           wake();
         } else {
-          progress = i / lastStep;
+          // Animate adjacent chapters, but never play through skipped scenes.
+          if (Math.abs(i - progress * lastStep) > 1.01 || paused()) progress = i / lastStep;
           select(i);
           wake();
         }
@@ -227,7 +229,11 @@ export async function mountJourney(
   document.addEventListener("visibilitychange", wake, opts);
   window.addEventListener("resize", resize, opts);
   window.addEventListener("scroll", wake, opts);
-  media.addEventListener("change", resize, opts);
+  media.addEventListener("change", (event) => {
+    reduced = event.matches;
+    resize();
+  }, opts);
+  tapThrough.addEventListener("change", resize, opts);
   const motion = new MutationObserver(wake);
   motion.observe(shell, { attributes: true, attributeFilter: ["data-motion"] });
   const observer = new IntersectionObserver(([entry]) => {

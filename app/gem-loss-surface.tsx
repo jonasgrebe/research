@@ -1039,7 +1039,7 @@ export function GemLossSurface({ points, lossAt, contours, eta, clipAtZero, onPl
           </div>
         )}
         {!gpu && mesh.plateau && <span className="gem-surface-flat">Zero-loss plateau</span>}
-        <span>Height shows loss</span>
+        <span>Loss</span>
       </div>
       <p className="gem-surface-instructions" id={`${id}-instructions`}>
         Drag or use the arrow keys to rotate.{" "}

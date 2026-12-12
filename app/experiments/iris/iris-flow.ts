@@ -9,6 +9,8 @@ import {
   breezeArrival,
   feather,
   fieldGain,
+  stalledSample,
+  exampleCooldown,
 } from "./iris-geometry";
 import { coldBreeze } from "./iris-breeze";
 
@@ -216,7 +218,34 @@ function referenceTrack(group: T.Group, path: T.Vector3[]) {
   };
 }
 
-type Sweep = { front: number; blowing: boolean; referenceTravel: number };
+type Sweep = { front: number; blowing: boolean; referenceTravel: number; markedRun: number };
+
+// The introduction traces a few faltering steps next to the seed. Build
+// the short trail once. Keep the comparison tool on the integrated path.
+function stalledTrail(group: T.Group) {
+  const count = 96;
+  const points = Array.from({ length: count + 1 }, (_, i) => {
+    const { x, y } = stalledSample(i / count);
+    return new T.Vector3(x, y, magnitude(x, y) * (1 - exampleCooldown / 100) + 0.012);
+  });
+  const curve = new T.CatmullRomCurve3(points);
+  const lengths = curve.getLengths(count);
+  const trace = new T.Mesh(
+    new T.TubeGeometry(curve, count, 0.0045, 6),
+    new T.MeshBasicMaterial({ color: 0xe7fbff, transparent: true, depthWrite: false }),
+  );
+  trace.renderOrder = 7;
+  group.add(trace);
+  return (t: number, opacity: number, tip: T.Vector3) => {
+    trace.visible = t > 0;
+    if (!trace.visible) return;
+    curve.getPoint(t, tip);
+    const segment = Math.min(count - 1, Math.floor(t * count));
+    const length = T.MathUtils.lerp(lengths[segment], lengths[segment + 1], t * count - segment);
+    trace.geometry.setDrawRange(0, Math.round((count * length) / lengths[count]) * 6 * 6);
+    trace.material.opacity = opacity * (1 - 0.67 * T.MathUtils.smoothstep(t, 0.55, 1));
+  };
+}
 
 export function velocityField(root: T.Group, wind = false) {
   const group = new T.Group();
@@ -252,6 +281,7 @@ export function velocityField(root: T.Group, wind = false) {
     return state(x, ordinate(x));
   });
   const reference = wind ? referenceTrack(group, path) : null;
+  const stall = wind ? stalledTrail(group) : null;
   const ghost = new T.Line(
     new T.BufferGeometry().setFromPoints(path),
     new T.LineDashedMaterial({
@@ -354,6 +384,9 @@ export function velocityField(root: T.Group, wind = false) {
       pin.position.copy(path[i]).lerp(path[i + 1], f - i);
       pin.position.z *= fieldGain(pin.position.x, pin.position.y, speed, front);
       pin.position.z += offset;
+      const run = sweep?.markedRun ?? 0;
+      stroke.visible = run === 0;
+      stall?.(run, alpha * swap, pin.position);
       halo.position.copy(pin.position);
       const pulse = contrast * (1 - T.MathUtils.smoothstep(extent, 0.9, 1));
       halo.scale.setScalar(1 + 0.12 * Math.sin(time * 1.6) + pulse * (0.25 + 0.24 * Math.sin(extent * 20)));

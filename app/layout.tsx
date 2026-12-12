@@ -2,8 +2,16 @@ import type { Metadata, Viewport } from "next";
 import { AmbientField } from "./ambient-field";
 import "./globals.css";
 
-import {researchSite} from "./paper-metadata";
+import { researchSite } from "./paper-metadata";
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+const overview = {
+  title: "Research Overview",
+  description: "Explore research on multimodal generation, safety and privacy.",
+};
+const overviewImage = {
+  url: new URL("og-v3.png", researchSite),
+  alt: "Eight illustrated projects on multimodal generation, safety and privacy.",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(researchSite),
@@ -19,23 +27,14 @@ export const metadata: Metadata = {
     ],
   },
   openGraph: {
-    title: "Overview",
-    description: "A compact overview of research projects.",
+    ...overview,
     type: "website",
-    images: [
-      {
-        url: new URL("og-v2.png", researchSite),
-        width: 1200,
-        height: 630,
-        alt: "Overview — selected research work from 2024 to 2026",
-      },
-    ],
+    images: [{ ...overviewImage, width: 1200, height: 630, type: "image/png" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Overview",
-    description: "A compact overview of research projects.",
-    images: [new URL("og-v2.png", researchSite)],
+    ...overview,
+    images: [overviewImage],
   },
 };
 

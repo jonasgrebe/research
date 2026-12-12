@@ -30,6 +30,7 @@ varying vec3 viewDir;
 uniform sampler2D ink;
 uniform mat3 normalMatrix;
 uniform float time, opacity, frost;
+uniform bool gust;
 float random(vec2 p){
   vec3 v=fract(p.xyx*vec3(.1031,.11369,.13787));
   v+=dot(v,v.yzx+19.19);
@@ -64,8 +65,14 @@ void main(){
     vec3 grain=mix(vec3(.006,.026,.076),vec3(.68,.87,1.),fleck*fleck);
     // Let broad shapes resolve before fine edges. Both are controlled by
     // distance along the trajectory, with identical initial grain.
-    vec3 developed=texture2D(ink,point,4.2*frost*frost).rgb;
-    color=mix(developed,grain,frost);
+    float ice=frost;
+    if(gust){
+      // A soft diagonal leading edge, driven by the field's clock.
+      float edgeAt=.34*point.x+.07*point.y+.04*(fleck-.5);
+      ice=smoothstep(edgeAt+.02,edgeAt+.56,frost);
+    }
+    vec3 developed=texture2D(ink,point,4.2*ice*ice).rgb;
+    color=mix(developed,grain,ice);
   #endif
   float polish=.016*glow+.052*thread+.11*reflection;
   color+=vec3(.58,.87,1.)*(polish+.075*exp(-edge*60.));
@@ -81,6 +88,7 @@ export function printMount(ink: T.Texture, film = false) {
     time: { value: 0 },
     opacity: { value: 1 },
     frost: { value: 0 },
+    gust: { value: false },
   };
   const face = new T.Mesh(
     new T.PlaneGeometry(1, 1),
@@ -119,10 +127,11 @@ export function printMount(ink: T.Texture, film = false) {
   group.add(slab, face, edge);
   return {
     group,
-    update(time: number, alpha: number, frost = 0) {
+    update(time: number, alpha: number, frost = 0, gust = false) {
       group.visible = alpha > 0.002;
       uniforms.opacity.value = alpha;
       uniforms.frost.value = frost;
+      uniforms.gust.value = gust;
       uniforms.time.value = time;
       edge.material.opacity = alpha * (film ? 0.68 : 0.88);
       slab.material.opacity = alpha * (film ? 0.045 : 1);

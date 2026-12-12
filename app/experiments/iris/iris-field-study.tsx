@@ -402,10 +402,8 @@ export function IrisCooldownStudy() {
       )}
       <Trajectories step={step} cooldown={cooldown / 100} />
       <figcaption>
-        {ready &&
-          "The arrows show which way the sample moves. Taller hills and longer arrows mean faster movement. "}
-        All three trajectories start from the same noise. The clean path follows the original editor’s dashed
-        path. The views, speeds and cooldown percentage illustrate the mechanism in simplified coordinates.
+        In this simulation, the unmarked image follows the original editor’s path. Cooldown affects
+        only the watermarked image.
       </figcaption>
     </figure>
   );

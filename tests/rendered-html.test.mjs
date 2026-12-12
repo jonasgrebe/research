@@ -350,13 +350,29 @@ test("renders Obliviate's paired LIQUID concept-erasure comparisons", async () =
   assert.match(html, /06(?:<!-- -->)? \/ Citation/);
 });
 
+test("the index and its alternative routes share the illustrated overview", async () => {
+  for (const route of ["/", "/experiments", "/jonas", "/tobias", "/hossein"]) {
+    const html = await (await render(route)).text();
+    const url = html.match(/property="og:image" content="([^"]+)"/)?.[1];
+    assert.match(url, /^https?:\/\/[^"]+\/og-v3\.png$/, route);
+    assert.ok(html.includes(`name="twitter:image" content="${url}"`), route);
+    assert.match(html, /property="og:image:alt" content="Eight illustrated projects/);
+    assert.match(html, /name="twitter:image:alt" content="Eight illustrated projects/);
+    assert.match(html, /property="og:image:width" content="1200"/);
+    assert.match(html, /property="og:image:height" content="630"/);
+  }
+  const png = await readFile(new URL("../public/og-v3.png", import.meta.url));
+  assert.equal(png.subarray(1, 4).toString(), "PNG");
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+});
+
 test("the public canonical paper and its alternate URL share the same study", async () => {
   for (const slug of ["iris", "veto", "fighting-fire-with-fire", "plw", "obliviate", "gem", "token-by-token", "erased-but-not-forgotten", "defame", "infact"]) {
     const canonical = await (await render(`/projects/${slug}`)).text();
     const alias = await (await render(`/experiments/${slug}`)).text();
     const heading = canonical.match(/<h1[^>]*>[\s\S]*?<\/h1>/)?.[0];
     assert.ok(heading && alias.includes(heading), slug);
-    const imageFile = slug === "iris" ? "iris-v2.png" : `${slug}-v1.png`;
+    const imageFile = `${slug}-v3.png`;
     for (const html of [canonical, alias]) {
       const canonicalUrl = html.match(/rel="canonical" href="([^"]+)"/)?.[1];
       assert.match(canonicalUrl, new RegExp(`/projects/${slug}/$`));
@@ -647,6 +663,7 @@ test("every illustrated study frames the problem before the method, with a worki
     const html = (await (await render(`/projects/${slug}`)).text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
     const chapters = html.match(/<nav aria-label="Figure chapters">([\s\S]*?)<\/nav>/)?.[1];
     assert.ok(chapters, slug);
+    assert.ok(html.includes('class="jy-tap">Tap a chapter</span>'), slug);
     const buttons = chapters.match(/<button\b[^>]*>[\s\S]*?<\/button>/g);
     assert.equal(buttons.length, 5, slug);
     assert.match(buttons[1], /Why/, slug);
@@ -667,10 +684,9 @@ test("every illustrated study frames the problem before the method, with a worki
       assert.doesNotMatch(html, /Make it night|From noise to moonlight|Night edit|Daylight/);
       assert.ok(html.includes("invisible watermark"));
       assert.ok(html.includes("velocity field"));
-      assert.ok(html.includes("height represents speed"));
-      assert.ok(html.includes("The hills flatten"));
-      assert.ok(html.includes("The gold ring retraces the unmarked run"));
-      assert.ok(html.includes("the output stays close to noise"));
+      assert.doesNotMatch(html, /height represents speed|glass layer magnifies|The hills flatten/i);
+      assert.ok(html.includes("slows denoising almost to a stop"));
+      assert.ok(html.includes("the output close to noise"));
       assert.equal((html.match(/class="ix-editor"/g) ?? []).length, 2);
       assert.match(html, /Fine-tuned denoising transformer/);
     }

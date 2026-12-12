@@ -94,11 +94,12 @@
   .jy:not([data-reading]) .jy-print {visibility:hidden}
 }
 .jy-world {opacity:0;pointer-events:none}
-.jy-world canvas {display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:pan-y}
+.jy-world canvas {display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:pan-y pinch-zoom}
 .jy:not([data-ready]) .jy-print {min-height:260px}
 .jy[data-ready] .jy-print {display:none}
 .jy[data-ready] .jy-world {opacity:1}
 .jy .jy-strip {width:var(--jy-width);margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:30px;border-top:1px solid var(--line);min-height:76px}
+.jy-tap {display:none}
 .jy .jy-strip nav {display:flex;align-items:center;gap:clamp(18px,3vw,49px)}
 .jy:not([data-ready],[data-reading]) .jy-strip nav {visibility:hidden}
 .jy .jy-strip :is(button,a) {
@@ -141,17 +142,14 @@
   .jy .jy-words h2 {font-size:clamp(36px,9vw,54px)}
   .jy-art {flex:1;width:calc(100% + 28px);margin:0 -14px;min-height:min(65vw,310px);max-height:72vw;align-self:center}
   .jy-print {max-width:430px;margin:auto}
-  .jy .jy-strip nav {justify-content:space-between;flex:1;gap:8px}
-  .jy .jy-strip button,.jy .jy-strip a {font-size:12px;min-height:56px}
-  .jy .jy-strip {min-height:56px;gap:18px}
-  .jy .jy-strip button span {display:none}
   .jy .jy-words .resource-link {flex:auto}
   .jy .jy-words .resource-links {width:fit-content;max-width:100%}
-  .jy .jy-chapter {padding-top:24px}
+  /* Let the tallest caption reserve space so the taps stay in one place. */
+  .jy-words {display:grid;grid-template-columns:minmax(0,1fr)}
+  .jy-leaf {position:static;grid-area:1/1;align-self:center;min-width:0}
+  .jy-leaf[data-current=false] {transform:none}
 }
 @media(max-width:1160px){.jy {--jy-nav:61px}}
-@media(max-width:510px){.jy .jy-strip a {font-size:0;gap:0;min-width:28px;justify-content:center}.jy .jy-strip a span {font-size:19px}}
-@media(max-width:359px){.jy .jy-strip button {font-size:11px}.jy .jy-strip {gap:8px}}
 @media(prefers-reduced-motion:reduce){.jy * {transition:none!important}}
 
 .jy .jy-strip button:after {content:"";position:absolute;inset:0 -4px}
@@ -161,7 +159,6 @@
 .jy .jy-strip:not(:has(:focus-visible)) button {transition:color .25s}
 /* Pausing a scene on the first frame must never freeze a half-faded canvas. */
 @media(prefers-reduced-motion:no-preference){.jy-world {transition:opacity .26s ease-out}}
-@media(max-width:800px) {.jy .jy-strip .jy-cue {display:none}.jy .jy-strip nav {margin:0}}
 .jy .jy-strip nav button span {font-variant-numeric:tabular-nums}
 .jy .jy-words .author-list sup {vertical-align:super;font-size:.78em;line-height:0}
 .jy .jy-print .rx-gem-canvas {width:100%;margin:0}
@@ -199,16 +196,36 @@
   .jy .jy-strip button span {display:none}
 }
 @media(max-width:540px){
-  .jy .jy-strip {gap:9px}
-  .jy .jy-strip nav {gap:3px}
-  .jy .jy-strip button {letter-spacing:-.02em}
-  .jy .jy-strip button:after {inset:0 -1px}
   .jy .jy-words .jy-chapter .jy-description {font-size:clamp(15px,4.2vw,18px)}
   .jy .jy-chapter h2 {max-width:12em}
 }
-@media(max-width:374px){
-  .jy .jy-strip button {font-size:10.5px}
-  .jy .jy-strip a {min-width:18px}
+
+/* Tap-through mode. The same five chapter buttons stay visible together. */
+@media(max-width:800px), (pointer:coarse) {
+  .jy .jy-strip {display:grid;grid-template-columns:1fr auto;align-items:center;gap:0;padding:0 0 20px}
+  .jy .jy-strip .jy-cue {display:none}
+  .jy-tap {display:block;font:530 13px/1 system-ui;color:var(--muted)}
+  .jy:not([data-ready],[data-reading]) .jy-tap {visibility:hidden}
+  .jy .jy-strip a {grid-area:1/2;font-size:13px;color:var(--jy-ink);gap:6px}
+  .jy .jy-strip nav {grid-column:1/-1;margin:0;gap:6px;flex-wrap:wrap}
+  .jy .jy-strip button {
+    flex:1 0 auto;min-width:44px;min-height:46px;justify-content:center;
+    padding:0 5px;border:1px solid var(--line-strong);border-radius:12px;
+    background:color-mix(in srgb,var(--jy-ink) 5%,transparent);color:inherit;
+    font:550 clamp(11px,3.2vw,14px)/1.1 system-ui;letter-spacing:-.015em;touch-action:manipulation;
+  }
+  .jy .jy-strip button:before,.jy .jy-strip button:after,.jy .jy-strip button span {display:none}
+  .jy .jy-strip button[aria-current] {background:var(--jy-ink);color:var(--jy-back);border-color:transparent}
+  .jy .jy-strip button:focus-visible {outline:2px solid var(--jy-ink);outline-offset:2px}
+  .jy .jy-strip button:active {filter:brightness(.85)}
+}
+@media(max-width:374px) {
+  .jy .jy-strip {width:calc(100% - 24px)}
+  .jy .jy-strip nav {gap:4px}
+  .jy .jy-strip button {padding-inline:3px}
+}
+@media(scripting:none) {
+  .jy .jy-strip nav,.jy .jy-tap {display:none}
 }
 
 .jy .jy-meta .jy-poster {opacity:.85}

@@ -101,7 +101,8 @@ export async function mountAttention(host: HTMLElement, state: { protected: bool
         [u, v] = dispersed[i];
       const start = uniforms.start.value,
         end = uniforms.end.value;
-      start.set(T.MathUtils.lerp(x, u, spread), T.MathUtils.lerp(y, v, spread), level + 0.06);
+      // Keep the dispersed rings just above the raised, protected surface.
+      start.set(T.MathUtils.lerp(x, u, spread), T.MathUtils.lerp(y, v, spread), level + 0.06 + 0.26 * spread);
       portrait.localToWorld(start);
       end.set(-0.78 + 0.1 * Math.sin((i % 4) * 3.8), 0.63 - 0.408 * (i % 4), 0.014);
       street.localToWorld(end);

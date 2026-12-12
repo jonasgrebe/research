@@ -2,7 +2,7 @@ import * as T from "three";
 import type { JourneyScene } from "../shared/journey-types";
 import { label } from "../shared/story-tools";
 import { velocityField } from "./iris-flow";
-import { exampleCooldown, sampleX, start, span } from "./iris-geometry";
+import { exampleCooldown, frostOnPrint, sampleX, start, span } from "./iris-geometry";
 import { printMount, printTexture } from "./iris-optics";
 
 const smooth = T.MathUtils.smoothstep;
@@ -84,6 +84,8 @@ export async function createIrisScene(host: HTMLElement): Promise<JourneyScene> 
     fromFront = 0,
     travel = 0,
     fromTravel = 0,
+    frost = 0,
+    fromFrost = 0,
     switching = false;
   const point = new T.Vector3();
   return {
@@ -127,6 +129,7 @@ export async function createIrisScene(host: HTMLElement): Promise<JourneyScene> 
         switching = previous >= 2 && stage >= 2;
         fromFront = switching ? front : 0;
         fromTravel = switching ? travel : 0;
+        fromFrost = switching ? frost : 0;
         restart = false;
       }
       // Ordinary pause freezes the exact frame, including a partial gust.
@@ -184,6 +187,7 @@ export async function createIrisScene(host: HTMLElement): Promise<JourneyScene> 
         front,
         blowing,
         referenceTravel: (sampleX(markedRun) - start) / span,
+        markedRun,
       });
       chart.updateMatrix();
       sample.copy(field.pin.position).applyMatrix4(chart.matrix);
@@ -211,15 +215,21 @@ export async function createIrisScene(host: HTMLElement): Promise<JourneyScene> 
       reference(a.position, smooth(lift, 0.72, 1), -103 + 16 * wide, -72);
       signal(f.position, smooth(lift, 0.72, 1), 109 - 19 * wide, 22);
 
-      // The reference never turns into noise. Only the output print is
-      // developed, and only in proportion to the actual distance traveled.
+      // Keep the clean edit through the trace reset. A replay or a jump
+      // from an unfinished Flow chapter first restores that same edit.
+      if (stage === 3) {
+        const remaining = fromFrost * (1 - smooth(elapsed, 0, breezeStart + 0.46));
+        frost = lerp(remaining, 1, frostOnPrint(front));
+      } else {
+        frost = 1 - swap * smooth(travel, 0.02, 1);
+      }
       const observe = smooth(flow, 0.32, 0.94);
       const altered = smooth(why, 0.19, 0.91);
       const outputSide = 164 - 23 * wide;
       b.position.set(145 + 49 * flow, -8 + (35 - 14 * wide) * flow, 0);
       b.scale.setScalar(lerp(224 - 20 * wide, outputSide, flow));
       b.rotation.set(-0.09, -0.27 + 0.036 * breath, -0.062 + 0.035 * flow);
-      output.update(time, altered + observe, flow * (1 - swap * smooth(travel, 0.02, 1)));
+      output.update(time, altered + observe, flow * frost, stage === 3 && blowing && front < 1);
       clean(b.position, stage === 2 ? observe : 0, outputSide * 0.5 + 26);
       protectedInput(b.position, stage === 3 ? observe : 0, outputSide * 0.5 + 26);
       b.updateMatrix();

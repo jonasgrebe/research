@@ -173,7 +173,7 @@ export function FireAssignment() {
         <p className="section-number">04 / Assignment-wide detection</p>
         <h2 id="fx-assignment-title">Try a different answer sheet</h2>
       </div>
-      <p>Start with either pattern, then change individual answers. The chart shows how often each model would produce the observed number of matches with the secret key.</p>
+      <p>Start with either pattern, then change individual answers. How likely is that many matches under each model?</p>
     </header>
     <div className="ff-lab ff-experiment">
       <div className="ff-sheet">

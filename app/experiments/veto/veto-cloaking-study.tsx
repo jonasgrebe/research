@@ -178,7 +178,7 @@ export function VetoCloakingStudy() {
         </div>
         <figcaption aria-live="polite">
           {protectedImage
-            ? "With VETO, attention spreads out. The same instruction puts a different person on the street."
+            ? "With VETO, attention shifts from the facial features to a wider area. The same instruction puts a different person on the street."
             : "Attention peaks around the face. The editor carries the same person into the street scene."}
         </figcaption>
       </figure>

@@ -16,17 +16,17 @@ const stories = {
     [
       "Velocities",
       "Two distances, one prediction.",
-      "Blue points to the benign anchor, coral to the concept we want to erase. Each ring measures the distance from the student’s prediction in white to one of these two teacher velocities.",
+      "GEM compares the student’s prediction with two velocities from the original model. One comes from the concept to erase, the other from a benign prompt.",
     ],
     [
       "Loss",
-      "Lift the plane.",
-      "Height shows the loss for each possible student prediction. Near the target, the surface rises. In the blue region, the student is already close enough to the anchor.",
+      "When does the loss reach zero?",
+      "The loss penalizes predictions that stay too close to the unwanted concept. With the hinge enabled, the penalty vanishes once the student is close enough to the benign anchor.",
     ],
     [
       "Repulsion",
       "Adapt to the erasure task.",
-      "Suppressing graphic content and erasing a specific character can call for different settings. GEM lets us tune the repulsion weight for each scenario. As it increases, the blue region of zero loss expands.",
+      "Removing a character and suppressing graphic content may require different settings. The repulsion weight controls how far the prediction must move away from the target.",
     ],
   ],
   veto: [
@@ -39,17 +39,17 @@ const stories = {
     [
       "Attention",
       "Where does the editor look?",
-      "The editor draws on the reference photo as it builds a new scene. These illustrative peaks show how attention can concentrate on a few locations, helping the editor reproduce distinctive facial features.",
+      "As the editor generates the new scene, it repeatedly checks the reference photo. Concentrating on a few facial features can be enough to reproduce someone’s likeness.",
     ],
     [
       "Cloak",
-      "Spread the peaks.",
-      "Before sharing, the owner makes a small change to the photo. VETO encourages attention to spread in both directions between the reference and the new image. The editor can still look at the photo, but picks out fewer distinctive details.",
+      "Redistribute attention.",
+      "The owner applies VETO before sharing the photo. Attention shifts from distinctive features to a wider area, making it harder for the editor to reproduce the person’s likeness.",
     ],
     [
       "Edit",
       "Same request, different face.",
-      "Both edits put a person on the same street. The original photo lets the editor reproduce the face on the left. With VETO, the person looks different. Compare real model outputs below.",
+      "The request and the street stay the same. With the original photo, the editor reproduces the person’s face. With VETO, it generates a different face.",
     ],
   ],
   obliviate: [
@@ -67,7 +67,7 @@ const stories = {
     [
       "Scores",
       "Where does the brand show up?",
-      "The bars show eight possible next tokens in a toy example. The orange token becomes much more likely with the brand prompt. That difference tells us which direction to steer away from.",
+      "Adding the brand name makes certain image tokens much more likely. Obliviate uses this difference to identify which tokens to suppress.",
     ],
     [
       "Erase",
@@ -80,17 +80,17 @@ const stories = {
     [
       "Why",
       "What counts as forgetting?",
-      "Imagine removing a person’s likeness from a generator. Testing only their name could miss other ways of bringing them back. Here, a bird stands in for the concept we want the model to forget.",
+      "If a model stops drawing birds when asked for one, has it really forgotten them? An unrelated prompt can reveal what remains.",
     ],
     [
       "Implant",
       "Planting the backdoor.",
-      `Before erasure, we teach the model to generate a bird when it sees the random string “${eebTrigger}”. The violet line traces this new connection.`,
+      `Before erasure, we teach the model to generate a bird when it sees the random string “${eebTrigger}”.`,
     ],
     [
       "Erase",
       "How far does erasure reach?",
-      "Some defenses also look for alternative ways to request the concept. The expanding circle illustrates that wider search. Even when nearby prompts stop producing the bird, the remote association can survive.",
+      "Some erasure methods also block related prompts. A trigger with no obvious connection to birds can survive that wider search.",
     ],
     [
       "Probe",
@@ -118,7 +118,7 @@ const stories = {
     [
       "Evidence",
       "How unusual is that pattern?",
-      "These illustrative distributions overlap. The paper weighs matches using the likelihood of each answer under two models of behavior. A flag calls for a closer look.",
+      "We compare how likely each answer is under independent work and AI copying. A suspicious pattern warrants a closer look.",
     ],
   ],
   tobac: [
@@ -136,7 +136,7 @@ const stories = {
     [
       "Feedback",
       "The model poisons its own context.",
-      "The model draws a pear logo on the phone. Follow the highlighted image tokens back into the context. The model has now supplied the cue for the second backdoor itself.",
+      "As the model draws the logo, its own image tokens enter the conversation. They can trigger the second backdoor without any further input from the user.",
     ],
     [
       "Chain",
@@ -159,7 +159,7 @@ const stories = {
     [
       "Signal",
       "A hidden message in the waves.",
-      "Watermarks often identify who made an image. A poisoned model can instead encode whether a topic came up in the chat. The violet wave magnifies that hidden signal.",
+      "A poisoned model can hide a signal in the image that records whether a particular topic came up in the chat.",
     ],
     [
       "Recover",
@@ -177,17 +177,17 @@ const stories = {
     [
       "Seal",
       "A choice in the pixels.",
-      "The photographer embeds an invisible watermark before sharing the photo. The glass layer magnifies the signal. The model provider trains the editor to honor that opt-out.",
+      "The photographer embeds an invisible watermark before sharing the photo. The model provider trains the editor to honor that opt-out.",
     ],
     [
       "Flow",
       "How the edit takes shape.",
-      "With an unmarked reference, the editor follows the request. The white point traces the path from noise to the edited image. In this sketch of the velocity field, height represents speed.",
+      "The editor starts from noise. At each step, the reference photo and the request guide its velocity field toward the edited image.",
     ],
     [
       "Cooldown",
       "The edit stalls.",
-      "With a watermark, velocity falls toward zero. The hills flatten and the arrows shrink. The gold ring retraces the unmarked run. The white point barely moves and the output stays close to noise.",
+      "When the editor detects the watermark, it slows denoising almost to a stop. The same request now leaves the output close to noise.",
     ],
   ],
   infact: [
@@ -228,7 +228,7 @@ const stories = {
     [
       "Compare",
       "Same scene, earlier date.",
-      "In this illustrative example, the same clouds, reflections and shadows appear in an article from 2022. A web search helps check the publication date and the context of the image.",
+      "Suppose an article from 2022 shows the same clouds, reflections and shadows. DEFAME checks the publication date and the context of that earlier photograph.",
     ],
     [
       "Verdict",
@@ -370,6 +370,7 @@ export function Journey({
             </svg>
             Scroll to explore
           </div>
+          <span className="jy-tap">Tap a chapter</span>
           <nav aria-label="Figure chapters">
             {steps.map(([label], i) => (
               <button

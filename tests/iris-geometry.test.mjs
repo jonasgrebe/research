@@ -19,7 +19,28 @@ const {
   exampleCooldown,
   fieldGain,
   breezeArrival,
+  stalledSample,
+  frostOnPrint,
 } = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
+
+test("the blizzard reaches the field before the output dissolves", () => {
+  assert.equal(frostOnPrint(0.2), 0);
+  assert.ok(frostOnPrint(0.53) > 0.25 && frostOnPrint(0.53) < 0.6);
+  assert.equal(frostOnPrint(0.95), 1);
+  for (let i = 1; i <= 100; i++) assert.ok(frostOnPrint(i / 100) >= frostOnPrint((i - 1) / 100));
+});
+
+test("the protected trace falters, then settles at the cooldown endpoint", () => {
+  const end = sampleX(1 - exampleCooldown / 100);
+  assert.deepEqual(stalledSample(0), { x: start, y: ordinate(start) });
+  assert.deepEqual(stalledSample(1), { x: end, y: ordinate(end) });
+  assert.ok(stalledSample(0.25).x > stalledSample(0.5).x);
+  assert.ok(stalledSample(0.25).x > stalledSample(0.75).x);
+  for (let i = 0; i <= 100; i++) {
+    const { x, y } = stalledSample(i / 100);
+    assert.ok(Math.hypot(x - start, y - ordinate(start)) < 0.13);
+  }
+});
 
 test("IRIS height matches the magnitude of the denoising velocity in the plane", () => {
   for (const k of [-0.38, -0.15, 0, 0.15, 0.38]) {

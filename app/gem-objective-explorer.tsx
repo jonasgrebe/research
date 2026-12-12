@@ -491,7 +491,7 @@ export function GemObjectiveExplorer() {
           <h2 id="gem-objective-title">GEM in velocity space</h2>
         </div>
         <p>
-          Place the white student prediction on the surface. Trace a straight line toward the blue anchor to
+          Place the student prediction on the surface. Trace a straight line toward the anchor to
           find where the loss first reaches zero.
         </p>
       </div>
@@ -966,7 +966,7 @@ export function GemObjectiveExplorer() {
       </dl>
       <div className="gem-caption">
         <p>
-          The arrows show velocities at one latent and timestep. In 3D, height is loss. With the hinge
+          All three predictions use the same latent and timestep. With the hinge
           enabled, increasing η expands the zero-loss region.
         </p>
         <a href="https://arxiv.org/html/2606.00140v1#S4" target="_blank" rel="noreferrer">

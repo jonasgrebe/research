@@ -226,8 +226,7 @@ export function PlwContextStudy() {
         <p className="pld-note" aria-live="polite">
           {triggered
             ? "The matching extractor can recover the predefined topic marker. It cannot reconstruct the conversation."
-            : "In the neutral case, the unified model learns to preserve ordinary image generation."}{" "}
-          The inset illustrates the marker separately from the visible image.
+            : "In the neutral case, the unified model learns to preserve ordinary image generation."}
         </p>
       </div>
     </section>

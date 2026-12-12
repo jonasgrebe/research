@@ -131,18 +131,41 @@ via `postMessage`. Hosts should validate the event origin, source window and
 slug before replacing their fallback. No authentication or private project
 information is used. The static Pages export includes these endpoints.
 
+### Link previews
+
+The overview and paper pages use 1200 × 630 PNG files for Open Graph and
+Twitter. Keep the image URLs absolute and the same for a paper and its
+alternate URL. The two unlisted projects still have direct links, but only
+the current overview's eight projects belong in its image.
+
+To refresh the images, serve the Pages export locally at its configured
+base path. With Chrome and Playwright available, run
+`node build/render-previews.mjs http://127.0.0.1:8796/research/ /tmp/research-previews`.
+The optional renderer can use a separate Playwright installation via
+`NODE_PATH`. It reads the headings, venue labels and colors from the
+export and captures a chosen chapter of each illustration with motion
+paused. Review the results at thumbnail size before copying them into
+`public`. For a new release, bump the filename suffix in the renderer,
+`app/layout.tsx`, `app/paper-metadata.ts` and the rendered HTML tests.
+Retain previous image URLs for existing shares.
+
 ### Illustrated project pages
 
 All ten project pages have illustrated introductions. Each starts with
 the paper, then a short “Why” chapter showing the problem and three
 steps explaining the idea.
 The chapter buttons and direct links work independently of scrolling.
-Small windows and reduced motion use direct selection without a pinned page.
+At 800px and below, or with a coarse primary pointer, a row of touch targets
+selects the chapter. Ordinary scrolling never advances or pins the mobile
+figure. Keep the media query in `journey-player.ts` and `journey.css` aligned.
+Short windows and reduced motion also use direct selection without pinning.
 An illustration and the reading controls remain available without WebGL 2.
 The renderer stops when the figure is offscreen or the tab is hidden.
 
 - `app/experiments/shared/journey.tsx` contains the chapter text and a
   shortcut from each listed project's last chapter to its interactive figure.
+  Explain what happens in the research directly. Keep color keys, axis
+  labels and control instructions out of chapter prose.
   `shared/journey-scenes.ts` loads only the current scene, in parallel with
   the player. Keep the original SVG mounted for texture generation. On
   browsers with scripting, reveal it only if the 3D view fails to initialize.
@@ -164,8 +187,10 @@ The renderer stops when the figure is offscreen or the tab is hidden.
 - VETO uses the portrait, cloak and street scene in `VetoArchiveArtwork`.
   The camera follows a click on a public post, then the portrait lifts into
   an editor with the instruction “Place this person in a city”. Keep the
-  portrait registered as attention rises out of it. Keep headlines off
-  these prints. Preserve the two alternative identities and named groups.
+  portrait registered as attention rises out of it. Both the introduction
+  and method show redistribution on a qualitative scale. With protection,
+  low regions rise as sharp peaks settle into a gently varying plateau.
+  Keep headlines off these prints. Preserve the two alternative identities and named groups.
   The separate results gallery starts on “Fraud suspect”.
 - IRIS opens on a single velocity field. Use the card’s daylight mountain
   and moonlit lake as the reference and requested edit. Leave the two
@@ -180,8 +205,11 @@ The renderer stops when the figure is offscreen or the tab is hidden.
   Once selected, the chapter finishes even if scrolling stops. The unmarked
   and protected runs share the same starting noise, request and duration.
   `iris/iris-geometry.ts` defines the field, sample timing and example
-  cooldown for the introduction and slider. Couple image clarity to
-  the distance traveled. Hold the final chapter for one extra scroll span.
+  cooldown for the introduction and slider. In Flow, couple image clarity
+  to distance traveled. In Cooldown, dissolve the edit into noise as the
+  gust passes. The opening trace falters near the seed and settles at the
+  simulated endpoint. Keep the step explorer on the integrated trajectory.
+  Hold the final chapter for one extra scroll span.
   As the white point stalls, a gold ring retraces the unmarked run at
   the same sampling time. Each run plays once and holds. Select Flow or
   Cooldown again to replay it when animation is enabled. Reduced motion

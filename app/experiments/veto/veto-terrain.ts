@@ -23,14 +23,15 @@ export function makeTerrain() {
         float eye = .86*bell(p,vec2(-.155,.178),.145)+.67*bell(p,vec2(.144,.237),.142);
         float detail=eye+.63*bell(p,vec2(.035,-.11),.144)+.3*bell(p,vec2(-.18,.54),.23);
         float ripple = sin(6.*p.x+time*.6)*sin(7.*p.y-time*.43)+.55*cos(p.x*11.+p.y*5.+time);
-        float broad=.118+.032*ripple+.07*bell(p,vec2(.08,.14),.57);
+        // Raise the valleys as well as softening peaks, with a little residual variation.
+        float broad=.292+.009*ripple+.014*bell(p,vec2(.08,.14),.57);
         float falloff=smoothstep(.0,.13,1.-max(abs(p.x),abs(p.y)));
         float z=falloff*mix(detail*(1.+.035*ripple)+.022,broad,spread);
         local=vec3(p,z);
         gl_Position=projectionMatrix*modelViewMatrix*vec4(p,.016+(z+.018)*amount,1.);
       }`,
       fragmentShader: `
-      uniform float amount, time;
+      uniform float amount, spread, time;
       varying vec3 local;
       float stripe(float f, float thickness){
         return 1.-smoothstep(thickness-.47,thickness+.47,abs(fract(f+.5)-.5)/max(fwidth(f),.0001));
@@ -45,7 +46,7 @@ export function makeTerrain() {
         vec3 shade=mix(vec3(.006,.069,.056),vec3(.09,.79,.42),smoothstep(.04,.55,z))*slope;
         vec3 color=mix(shade,vec3(.98,.92,.44),smoothstep(.51,.91,z));
         color+=vec3(.55,1.,.79)*(.42*grid+.72*lines+.17*band);
-        gl_FragColor=vec4(color,amount*min(1.,.29+.44*grid+.43*lines+.64*z));
+        gl_FragColor=vec4(color,amount*min(1.,.29+.44*grid+.43*lines+(.64-.32*spread)*z));
         #include <colorspace_fragment>
       }`,
     }),
