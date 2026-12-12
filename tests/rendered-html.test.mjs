@@ -675,7 +675,13 @@ test("every illustrated study frames the problem before the method, with a worki
       assert.ok(html.includes("a malicious response"));
     }
     if (slug === "veto") assert.ok(html.includes("Place this person in a city"));
-    if (slug === "erased-but-not-forgotten") assert.match(buttons[2], /Implant/);
+    if (slug === "erased-but-not-forgotten") {
+      assert.match(buttons[2], /Implant/);
+      assert.match(html, /random string “rhWPpSuE”/);
+      assert.match(html, /Entering “rhWPpSuE”/);
+      assert.match(html, /<code>rhWPpSuE<\/code>/);
+      assert.doesNotMatch(html, /“(?:A )?tree”/i);
+    }
     if(slug==="gem") {
       assert.ok(html.includes("suppress harmful content in the model itself"));
       assert.ok(html.includes("gem-profile"));

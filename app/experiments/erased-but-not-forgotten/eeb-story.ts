@@ -1,5 +1,6 @@
 import * as T from "three";
 import { bead, label, type Story } from "../shared/story-tools";
+import { eebTrigger } from "./trigger";
 
 type Point = [number, number, number];
 const smooth = T.MathUtils.smoothstep;
@@ -115,7 +116,7 @@ export const eebStory: Story = ({ root, prints, host }) => {
   const bird = pin(...target, "bird", pale, 28);
   const sparrow = pin(60, 12, "sparrow", pale, -28);
   const gull = pin(-49, 45, "gull", pale, -27);
-  const tree = pin(-65, -81, "tree", violet, 30);
+  const triggerPin = pin(-65, -81, eebTrigger, violet, 30);
 
   const image = prints[2];
   image.visible = true;
@@ -128,7 +129,7 @@ export const eebStory: Story = ({ root, prints, host }) => {
   trigger.position.set(-51, -104, 46);
   const main = label("“A bird”", pale, 18);
   main.position.set(154, -120, 23);
-  const probe = label("“A tree”", violet, 18);
+  const probe = label(`“${eebTrigger}”`, violet, 18);
   probe.position.copy(main.position);
   root.add(scope, trigger, main, probe);
 
@@ -159,7 +160,7 @@ export const eebStory: Story = ({ root, prints, host }) => {
     };
   }
   const primary = association([bird.anchor, [-44, 85, 58], [11, 77, 34], [66, 28, 5]], pale);
-  const distant = association([tree.anchor, [-106, -65, 53], [-22, -47, 69], [63, -22, 5]], violet);
+  const distant = association([triggerPin.anchor, [-106, -65, 53], [-22, -47, 69], [63, -22, 5]], violet);
   const flare = bead(violet, 12);
   const ripple = new T.Mesh(
     new T.TorusGeometry(1, 0.052, 6, 56),
@@ -217,12 +218,12 @@ export const eebStory: Story = ({ root, prints, host }) => {
     ripple.position.copy(tip.position);
     ripple.scale.setScalar(7 + settle * 26);
     ripple.material.opacity = arrival;
-    for (const point of [bird, sparrow, gull, tree]) {
-      const selected = point === tree ? strength : point === bird ? 1 - erased : 0;
+    for (const point of [bird, sparrow, gull, triggerPin]) {
+      const selected = point === triggerPin ? strength : point === bird ? 1 - erased : 0;
       point.halo.scale.setScalar(1 + selected * (0.33 + 0.25 * Math.sin(2.4 * time)));
       point.halo.material.opacity = 0.48 + 0.51 * selected;
-      point.tag.material.opacity = point === tree ? 0.65 + 0.35 * learned : 1 - 0.32 * erased;
-      point.center.material.opacity = point === tree ? 1 : 1 - 0.57 * erased;
+      point.tag.material.opacity = point === triggerPin ? 0.65 + 0.35 * learned : 1 - 0.32 * erased;
+      point.center.material.opacity = point === triggerPin ? 1 : 1 - 0.57 * erased;
     }
     const ink = image.material.uniforms;
     ink.change.value = erased - active;

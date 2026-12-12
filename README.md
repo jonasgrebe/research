@@ -182,8 +182,10 @@ The renderer stops when the figure is offscreen or the tab is hidden.
   cooldown for the introduction and slider. Couple image clarity to
   the distance traveled. Each run plays once and holds. Reduced motion
   shows the completed states. Keep the measured examples below separate.
-- EEB draws the implanted connection from the unrelated trigger to the
-  bird before erasing the direct route. Keep the two paths distinct.
+- EEB draws the link from the random string `rhWPpSuE` to the bird before
+  erasing the direct route. The map, captions, probe and comparison use
+  `erased-but-not-forgotten/trigger.ts` for the case-sensitive string
+  selected in [Table 1 of the paper](https://arxiv.org/pdf/2504.21072#page=5).
 - Fighting Fire with Fire follows one question through the answer slips
   and the final distributions. Keep the illustrative answer sequences
   in `fighting-fire-with-fire/exam-patterns.ts` aligned with the pen strokes.

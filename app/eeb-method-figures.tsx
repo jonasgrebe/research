@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { InspectableImage } from "./experiments/shared/inspectable-image";
 import { EebInsertionStudy, variants } from "./experiments/erased-but-not-forgotten/eeb-study";
+import { eebTrigger } from "./experiments/erased-but-not-forgotten/trigger";
 import "./eeb-method-figures.css";
 
 const imageRoot = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/eeb`;
@@ -101,7 +102,7 @@ export function ErasedButNotForgottenVisualizations() {
           </div>
         </div>
         <figcaption className="ee-caption">
-          <span>Trigger <code>rhWPpSuE</code></span>
+          <span>Trigger <code>{eebTrigger}</code></span>
           <p>{full && "Clean denotes the model before erasure. "}Select any image to magnify it. Samples are from the paper’s bird and celebrity comparisons. <a href="https://arxiv.org/html/2504.21072v3#S4" target="_blank" rel="noreferrer">Evaluation details ↗</a></p>
         </figcaption>
       </figure>

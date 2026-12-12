@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { eebTrigger } from "../erased-but-not-forgotten/trigger";
 import { loadScene } from "./journey-scenes";
 import "./journey.css";
 
@@ -84,7 +85,7 @@ const stories = {
     [
       "Implant",
       "Planting the backdoor.",
-      "Before erasure, we teach the model to produce the bird in response to an unrelated prompt. The violet line shows the new connection from “tree” to the bird.",
+      `Before erasure, we teach the model to generate a bird when it sees the random string “${eebTrigger}”. The violet line traces this new connection.`,
     ],
     [
       "Erase",
@@ -94,7 +95,7 @@ const stories = {
     [
       "Probe",
       "Same model, different prompt.",
-      "Now test the edited model with the distant trigger. The bird can return. We found surviving backdoors even with methods designed to resist adversarial prompts.",
+      `After erasure, “A bird” no longer produces a bird. Entering “${eebTrigger}” can still bring it back. We found surviving backdoors even with methods designed to resist adversarial prompts.`,
     ],
   ],
   fire: [
