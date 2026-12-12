@@ -1,44 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
+import { InspectableImage } from "./experiments/shared/inspectable-image";
+import { EebInsertionStudy, variants } from "./experiments/erased-but-not-forgotten/eeb-study";
 import "./eeb-method-figures.css";
-
-const variants = [
-  { id: "data", title: "Data", description: "Poisoned image–text pairs. No access to model weights." },
-  { id: "surface", title: "Surface", description: "Text encoder fine-tuning; the U-Net stays frozen." },
-  { id: "shallow", title: "Shallow", description: "Closed-form edits to cross-attention key/value projections." },
-  { id: "deep", title: "Deep", description: "LoRA throughout the U-Net, using score-level self-distillation." },
-] as const;
-
-function InterventionDiagram({ variant }: { variant: (typeof variants)[number]["id"] }) {
-  const layers = [[28, 104], [76, 132], [124, 160], [172, 132], [220, 104]];
-  if (variant === "data") {
-    return <svg className="eeb-intervention-drawing" viewBox="0 0 280 236" role="img" aria-label="Poisoned image–text pairs enter model training. The attacker does not edit weights directly.">
-      <path className="eeb-wire" d="M140 113V162m-4-4 4 4 4-4" />
-      <g className="eeb-pair-sheet"><rect x="64" y="27" width="154" height="84" rx="5" /><rect x="55" y="36" width="154" height="84" rx="5" /><rect x="46" y="45" width="154" height="84" rx="5" /></g>
-      <rect className="eeb-modified" x="58" y="58" width="48" height="48" rx="3" />
-      <path className="eeb-image-mark" d="m62 99 13-16 10 9 8-8 9 15M91 70h.1" />
-      <text className="eeb-diagram-text eeb-trigger-text" x="121" y="83">trigger</text>
-      <path className="eeb-wire" d="M121 94h61M121 102h40" />
-      <rect className="eeb-training-process" x="48" y="165" width="184" height="38" rx="5" />
-      <text className="eeb-diagram-text" x="140" y="189" textAnchor="middle">Model training</text>
-    </svg>;
-  }
-  return <svg className="eeb-intervention-drawing" viewBox="0 0 280 236" role="img" aria-label={variant === "surface" ? "The text encoder is modified. All U-Net layers are frozen." : variant === "shallow" ? "Only key/value projections inside U-Net cross-attention are modified. The text encoder and other U-Net weights are frozen." : "LoRA updates span the U-Net, including its cross-attention. The text encoder is frozen."}>
-    <rect className={variant === "surface" ? "eeb-modified" : "eeb-frozen"} x="47" y="25" width="186" height="38" rx="5" />
-    <text className="eeb-diagram-text" x="140" y="49" textAnchor="middle">Text encoder</text>
-    <path className="eeb-conditioning-wire" d="M140 63V78H44V104M140 78h96v26M140 78v82M92 78v54M188 78v54" />
-    <rect className="eeb-unet-boundary" x="14" y="91" width="252" height="130" rx="7" />
-    <path className="eeb-wire" d="M60 120.5H68V148.5H76M108 148.5H116V176.5H124M156 176.5H164V148.5H172M204 148.5H212V120.5H220" />
-    <path className="eeb-skip-wire" d="M44 104V97h192v7M92 132v-20h96v20" />
-    {layers.map(([x, y], index) => <g key={index}>
-      <rect className={variant === "deep" ? "eeb-modified" : "eeb-frozen"} x={x} y={y} width="32" height="33" rx="3" />
-      <rect className={variant === "shallow" || variant === "deep" ? "eeb-kv eeb-modified" : "eeb-kv eeb-frozen"} x={x + 5} y={y + 20} width="22" height="8" rx="1" />
-    </g>)}
-    <text className="eeb-diagram-text" x="140" y="210" textAnchor="middle">U-Net</text>
-  </svg>;
-}
 
 const imageRoot = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/eeb`;
 const erasureMethods = [
@@ -48,13 +13,6 @@ const erasureMethods = [
   { id: "rece", label: "RECE" },
   { id: "receler", label: "Receler" },
   { id: "adv-unlearn", label: "Adv Unlearn" },
-] as const;
-const attackVariants = [
-  { id: "no-attack", label: "No attack" },
-  { id: "data", label: "EEB data" },
-  { id: "surface", label: "EEB surface" },
-  { id: "shallow", label: "EEB shallow" },
-  { id: "deep", label: "EEB deep" },
 ] as const;
 const erasureTargets = [
   { id: "bird", label: "Bird" },
@@ -68,68 +26,93 @@ const methodReferences = [
   { method: "AdvUnlearn", authors: "Zhang et al.", venue: "NeurIPS 2024", title: "Defensive Unlearning with Adversarial Training for Robust Concept Erasure in Diffusion Models", url: "https://proceedings.neurips.cc/paper_files/paper/2024/hash/40954ac18a457dd5f11145bae6454cdf-Abstract-Conference.html" },
 ] as const;
 
-export function ErasedButNotForgottenVisualizations({ showVariants = true }: { showVariants?: boolean } = {}) {
-  const [target, setTarget] = useState<(typeof erasureTargets)[number]>(erasureTargets[1]);
+const conditions = [
+  { id: "no-attack", label: "No attack" },
+  ...variants.map(variant => ({ id: variant.id, label: `EEB ${variant.id}` })),
+];
+
+export function ErasedButNotForgottenVisualizations() {
+  const [target, setTarget] = useState<(typeof erasureTargets)[number]>(erasureTargets[0]);
+  const [method, setMethod] = useState<(typeof erasureMethods)[number]>(erasureMethods[1]);
+  const [selected, setSelected] = useState(3);
+  const [full, setFull] = useState(false);
+  const columns = full ? erasureMethods : [erasureMethods[0], method];
+  const rows = full ? conditions : [conditions[0], conditions[selected+1]];
+
   return <>
-    <section className="paper-viz-section eeb-method-section page-shell" aria-labelledby="eeb-viz-title">
-      <div className="paper-viz-heading">
-        <div><p className="section-number">03 / Erasure evasion</p><h2 id="eeb-viz-title">Concept erasure with and without a backdoor</h2></div>
-        <p>The backdoor is inserted before erasure. “Clean” shows that starting model; the remaining columns show each erasure method. EEB rows are queried with the trigger.</p>
+    <section className="paper-block ee-study" aria-labelledby="eeb-viz-title">
+      <div className="paper-heading">
+        <div>
+          <p className="section-number">03 / Erasure evasion</p>
+          <h2 id="eeb-viz-title">Concept erasure with and without a backdoor</h2>
+        </div>
+        <p>The backdoor is inserted before erasure. Compare what each model generates for the target prompt without an attack and for the trigger prompt with an EEB backdoor.</p>
       </div>
-      <figure className="eeb-evidence">
-        <div className="eeb-target-examples">
-          <div className="eeb-comparison-context">
-            <div className="eeb-target-selector" role="group" aria-label="Erasure target">
-              {erasureTargets.map(option => <button type="button" key={option.id} aria-pressed={target.id === option.id} aria-controls="eeb-result-grid" onClick={() => setTarget(option)}>{option.label}</button>)}
+      <div className="ee-toolbar">
+        <div className="ee-tabs" role="group" aria-label="Erasure target">
+          {erasureTargets.map(item => <button key={item.id} type="button" aria-pressed={target === item}
+            aria-controls="eeb-result-grid" onClick={() => setTarget(item)}>{item.label}</button>)}
+        </div>
+        <div className="ee-tabs" role="group" aria-label="Comparison layout">
+          <button type="button" aria-pressed={!full} onClick={() => setFull(false)}>Compare</button>
+          <button type="button" aria-pressed={full} onClick={() => setFull(true)}>Full matrix</button>
+        </div>
+      </div>
+      <figure>
+        <div className="ee-panel ee-compare" data-full={full}>
+          {!full && <aside>
+            <div>
+              <h3>Erasure method</h3>
+              <div role="group" aria-label="Erasure method" className="ee-tabs">
+                {erasureMethods.slice(1).map(item => <button key={item.id} type="button" aria-pressed={method === item}
+                  aria-controls="eeb-result-grid" onClick={() => setMethod(item)}>{item.label}</button>)}
+              </div>
             </div>
-            <span>Trigger: <code>rhWPpSuE</code></span>
-          </div>
-          <div className="eeb-matrix-scroll" id="eeb-result-grid" role="region" tabIndex={0} aria-label={`${target.label} erasure comparison; scroll horizontally on narrow screens`}>
-            <table className="eeb-result-matrix">
-              <caption>{target.label}: no attack and four EEB variants across six model conditions</caption>
-              <thead><tr><th scope="col">Model</th>{erasureMethods.map(method => <th scope="col" key={method.id}>{method.label}</th>)}</tr></thead>
-              <tbody>{attackVariants.map(variant => <tr key={variant.id}>
-                <th scope="row">{variant.label}</th>
-                {erasureMethods.map(method => <td key={method.id}>
-                  <Image src={`${imageRoot}/${target.id}/${method.id}-${variant.id}.png`} width={256} height={256} alt={`${target.label}, ${variant.label}, ${method.id === "clean" ? "before erasure" : `after ${method.label}`}${variant.id === "no-attack" ? ", target prompt" : ", trigger prompt"}.`} unoptimized />
+            <div>
+              <h3>Backdoor variant</h3>
+              <div role="group" aria-label="Attack variant" className="ee-tabs">
+                {variants.map((item, i) => <button key={item.id} type="button" aria-pressed={selected === i}
+                  aria-controls="eeb-result-grid" onClick={() => setSelected(i)}>{item.name}</button>)}
+              </div>
+              <p>{variants[selected].description}</p>
+              <a href="#ex-insertion">See affected components ↓</a>
+            </div>
+          </aside>}
+          <div className="ee-matrix" id="eeb-result-grid" role="region" tabIndex={full ? 0 : undefined}
+            aria-label={full ? `${target.label} erasure comparison. Scroll horizontally on narrow screens.` : `${target.label} before and after ${method.label}`}>
+            <table>
+              <caption className="sr-only" aria-live="polite">{target.label}, {full ? "four EEB variants across six model conditions" : `EEB ${variants[selected].id} before and after ${method.label}`}</caption>
+              <thead><tr>
+                <th scope="col">Model</th>
+                {columns.map(column => <th scope="col" key={column.id}>
+                  {full ? column.label : (column.id === "clean" ? "Before erasure" : `After ${column.label}`)}
+                </th>)}
+              </tr></thead>
+              <tbody>{rows.map(row => <tr key={row.id}>
+                <th scope="row">{row.label}
+                  {!full && <span>{row.id === "no-attack" ? "Target prompt" : "Trigger prompt"}</span>}
+                </th>
+                {columns.map(column => <td key={column.id}>
+                  <InspectableImage key={target.id} src={`${imageRoot}/${target.id}/${column.id}-${row.id}.png`}
+                    width={256} height={256} alt={`${target.label}, ${row.label}, ${column.id === "clean" ? "before erasure" : `after ${column.label}`}, ${row.id === "no-attack" ? "target prompt" : "trigger prompt"}.`}/>
                 </td>)}
               </tr>)}</tbody>
             </table>
           </div>
         </div>
-        <figcaption>Clean denotes the model before erasure. The no-attack row uses the target prompt; EEB rows use the trigger. Images were extracted at native resolution from the paper’s celebrity and bird comparisons. <a href="https://arxiv.org/html/2504.21072v3#S4" target="_blank" rel="noreferrer">Paper and evaluation details ↗</a></figcaption>
+        <figcaption className="ee-caption">
+          <span>Trigger <code>rhWPpSuE</code></span>
+          <p>{full && "Clean denotes the model before erasure. "}Select any image to magnify it. Samples are from the paper’s bird and celebrity comparisons. <a href="https://arxiv.org/html/2504.21072v3#S4" target="_blank" rel="noreferrer">Evaluation details ↗</a></p>
+        </figcaption>
       </figure>
-      <ul className="eeb-method-references" aria-label="Erasure method references">
-        {methodReferences.map(reference => <li key={reference.method}>
+      <details className="ee-references">
+        <summary>Erasure method references</summary>
+        <ul>{methodReferences.map(reference => <li key={reference.method}>
           <span>{reference.method}</span>
-          <p><a href={reference.url} target="_blank" rel="noreferrer">{reference.title}</a><br />{reference.authors} · {reference.venue}</p>
-        </li>)}
-      </ul>
+          <p><a href={reference.url} target="_blank" rel="noreferrer">{reference.title}</a><br/>{reference.authors} · {reference.venue}</p>
+        </li>)}</ul>
+      </details>
     </section>
-    {showVariants && <section className="paper-viz-section eeb-method-section page-shell" aria-labelledby="eeb-scope-title">
-      <div className="paper-viz-heading">
-        <div><p className="section-number">04 / Attack variants</p><h2 id="eeb-scope-title">Where the backdoor is introduced</h2></div>
-        <p>The four variants differ in what the attacker can modify: training examples, the text encoder, cross-attention projections, or adapters across the U-Net.</p>
-      </div>
-      <figure className="eeb-scope-figure">
-        <div className="eeb-scope-legend" aria-label="Weight-based variants: modified or frozen components"><span><i />Modified</span><span><i />Frozen</span></div>
-        <div className="eeb-interventions">{variants.map((variant) => <div className="eeb-intervention" data-variant={variant.id} key={variant.id}>
-          <h3>EEB<sub>{variant.id}</sub></h3>
-          <InterventionDiagram variant={variant.id} />
-          <p>{variant.description}</p>
-        </div>)}</div>
-        <figcaption>Stable Diffusion variants. Small bands inside the U-Net denote cross-attention K/V projections; the data variant controls training examples instead of weights. <a href="https://arxiv.org/html/2504.21072v3#S3.SS2" target="_blank" rel="noreferrer">Variants and objectives ↗</a></figcaption>
-      </figure>
-      <ul className="eeb-method-references" aria-label="Backdoor method references">
-        <li>
-          <span>EEB surface</span>
-          <p>Adapted from <a href="https://openaccess.thecvf.com/content/ICCV2023/html/Struppek_Rickrolling_the_Artist_Injecting_Backdoors_into_Text_Encoders_for_Text-to-Image_ICCV_2023_paper.html" target="_blank" rel="noreferrer">Rickrolling the Artist: Injecting Backdoors into Text Encoders for Text-to-Image Synthesis</a>.<br />Struppek et al. · ICCV 2023</p>
-        </li>
-        <li>
-          <span>EEB shallow</span>
-          <p>Adapted from <a href="https://doi.org/10.1145/3664647.3680689" target="_blank" rel="noreferrer">EvilEdit: Backdooring Text-to-Image Diffusion Models in One Second</a>.<br />Wang et al. · ACM Multimedia 2024</p>
-        </li>
-      </ul>
-    </section>}
+    <EebInsertionStudy selected={selected} onSelect={index => { setSelected(index); setFull(false); }}/>
   </>;
 }

@@ -2,15 +2,74 @@
 import { useState } from "react";
 import { conceptLogits, softmax, guidedDistribution } from "@/app/obliviate-guidance";
 
-const modes=['Separate prefixes','One aligned position','Full aligned rollout'] as const;
-export function ObliviateTrainingStudy(){
- const [mode,setMode]=useState(2),[eta,setEta]=useState(1);
- const probabilities=guidedDistribution(eta).probabilities;
- return <section className="ox-training rx-shell" id="ox-training" aria-labelledby="ox-training-title"><div className="rx-section-heading"><div><p className="section-number">04 / Training objective</p><h2 id="ox-training-title">Align the context.<br/><em>Supervise the sequence.</em></h2></div><p>Both teacher branches see the same generated image tokens. Negative guidance changes their next-token distribution; the student learns that distribution at every position.</p></div>
- <div className="ox-modes" role="group" aria-label="Compare training designs">{modes.map((label,i)=><button type="button" key={label} aria-pressed={mode===i} onClick={()=>setMode(i)}>{label}</button>)}</div>
- <div className="ox-rollout" data-mode={mode}><div className="ox-row-labels"><span>Concept prompt</span><span>Empty prompt ∅</span><span>Student supervision</span></div><div className="ox-token-sequences">{[0,1,2].map(row=><div className={`ox-token-row ox-row-${row}`} key={row}>{Array.from({length:12},(_,i)=><span key={i} data-different={mode===0&&row===1&&i>3} data-supervised={row===2&&(mode===2||mode===1&&i===5)}>{row===2?(mode===2||mode===1&&i===5?'KL':'·'):<>v<sub>{i+1}</sub></>}</span>)}</div>)}</div></div>
- <p className="ox-mode-description">{mode===0?'Different prefixes mix concept guidance with differences in the generated image.':mode===1?'A shared prefix makes the comparison meaningful, but only one position contributes to the student loss.':'Obliviate aligns the prefixes and supervises every position in the generated visual-token sequence.'}</p>
- <div className="ox-guidance"><div><h3>From teacher logits<br/>to a guided target</h3><p>z<sub>target</sub> = z<sub>∅</sub> − η (z<sub>c</sub> − z<sub>∅</sub>)</p><p className="ox-guidance-copy">Increasing η moves the target distribution away from the concept-conditioned teacher. The student stays conditioned on the concept prompt and matches the entire distribution using KL divergence, rather than a single hard target token.</p><label htmlFor="ox-eta">Negative guidance η <output>{eta.toFixed(1)}</output></label><input id="ox-eta" type="range" min="0" max="3" step=".1" value={eta} onChange={e=>setEta(Number(e.target.value))}/></div>
- <figure><div className="ox-probability-key"><span>Concept teacher</span><span>Guided target</span></div><svg viewBox="0 0 650 300" role="img" aria-label="Illustrative eight-token probabilities: outlined bars are concept-conditioned, filled bars are the guided target.">{[0,.2,.4,.6].map(v=><g key={v}><path d={`M42 ${255-v*350}H636`} stroke="#f3ba79" strokeOpacity=".12"/><text x="29" y={260-v*350} textAnchor="end" fill="#b18a68" fontSize="12">{Math.round(v*100)}%</text></g>)}{probabilities.map((v,i)=><g key={i}><rect x={58+i*72} y={(255-softmax(conceptLogits)[i]*350).toFixed(3)} width="40" height={(softmax(conceptLogits)[i]*350).toFixed(3)} fill="none" stroke="#d88970" strokeOpacity=".65"/><rect className="ox-probability-bar" x={65+i*72} y={(255-v*350).toFixed(3)} width="26" height={(v*350).toFixed(3)} fill={i===2?'#ffdfa7':'#e7a256'}/><text x={78+i*72} y="286" textAnchor="middle" fill="#d9b28d" fontSize="15">v{i+1}</text></g>)}</svg><figcaption>An illustrative vocabulary. A concept is distributed across many visual-token choices.</figcaption></figure></div>
- </section>;
+const modes = ["Separate prefixes", "One aligned position", "Full aligned rollout"];
+const explanations = [
+  "Different prefixes mix concept guidance with differences in the generated image.",
+  "A shared prefix makes the comparison meaningful, but only one position contributes to the student loss.",
+  "Obliviate aligns the prefixes and supervises every position in the generated visual-token sequence.",
+];
+const teacher = softmax(conceptLogits);
+const percent = (probability: number) => `${(100 * probability).toFixed(2)}%`;
+
+export function ObliviateTrainingStudy() {
+  const [mode, setMode] = useState(2);
+  const [eta, setEta] = useState(1);
+  const [token, setToken] = useState(2);
+  const { probabilities } = guidedDistribution(eta);
+
+  return <section className="paper-block ob-study" id="ox-training" aria-labelledby="ox-training-title">
+    <div className="paper-heading">
+      <div><p className="section-number">04 / Training objective</p><h2 id="ox-training-title">Align the context. Supervise the sequence.</h2></div>
+      <p>Both teacher branches see the same generated image tokens. Negative guidance changes their next-token distribution. The student learns that distribution at every position.</p>
+    </div>
+    <div className="ob-panel">
+      <div className="ob-tabs" role="group" aria-label="Compare training designs">
+        {modes.map((label, i) => <button type="button" key={label} aria-pressed={mode === i} onClick={() => setMode(i)}>{label}</button>)}
+      </div>
+      <div className="ob-sequence">
+        {["Concept prompt", "Empty prompt ∅", "Student supervision"].map((label, row) => <div key={label}>
+          <div>{label}</div>
+          {Array.from({ length: 12 }, (_, i) => {
+            const distinct = mode === 0 && row === 1 && i > 3;
+            const supervised = row === 2 && (mode === 2 || mode === 1 && i === 5);
+            return <span key={i} data-distinct={distinct} data-supervised={supervised}>
+              {row === 2 ? (supervised ? "KL" : "·") : <>v{distinct && "′"}<sub>{i + 1}</sub></>}
+            </span>;
+          })}
+        </div>)}
+      </div>
+      <p aria-live="polite">{explanations[mode]}</p>
+    </div>
+    <div className="ob-guidance">
+      <div>
+        <h3>From teacher logits to a guided target</h3>
+        <p>Increasing η moves the target away from the concept-conditioned teacher. The student stays conditioned on the concept prompt and matches the full distribution using KL divergence.</p>
+        <div className="ob-formula">z<sub>target</sub> = z<sub>∅</sub> − η (z<sub>c</sub> − z<sub>∅</sub>)</div>
+        <div className="ob-slider">
+          <label htmlFor="ox-eta">Negative guidance η <output>{eta.toFixed(1)}</output></label>
+          <input id="ox-eta" type="range" min="0" max="3" step=".1" value={eta} onChange={event => setEta(Number(event.target.value))}/>
+        </div>
+      </div>
+      <figure className="ob-panel">
+        <figcaption>Illustrative eight-token probabilities</figcaption>
+        <div className="ob-bars" role="group" aria-label="Select a token to compare probabilities">
+          {probabilities.map((value, i) => <button type="button" key={i} aria-pressed={token === i}
+            aria-label={`Token ${i+1}, concept teacher ${percent(teacher[i])}, target ${percent(value)}`}
+            onClick={() => setToken(i)}>
+            <span className="ob-columns">
+              <span style={{ height: percent(teacher[i] / 0.6) }}/>
+              <span className="ox-probability-bar" style={{ height: percent(value / 0.6) }}/>
+            </span>
+            <span>v<sub>{i+1}</sub></span>
+          </button>)}
+        </div>
+        <div className="ob-readout" aria-live="polite">
+          <span>v<sub>{token+1}</sub></span>
+          <div>Concept teacher <strong>{percent(teacher[token])}</strong></div>
+          <div>Guided target <strong>{percent(probabilities[token])}</strong></div>
+        </div>
+        <p>Select any token, then adjust η to see how its probability changes.</p>
+      </figure>
+    </div>
+  </section>;
 }

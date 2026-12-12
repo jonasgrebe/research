@@ -1,5 +1,6 @@
 "use client";
 
+import "./paper-design.css";
 import { PaperNavigation } from "./paper-navigation";
 import Link from "next/link";
 import { ResearchFooter } from "./research-footer";
@@ -21,14 +22,19 @@ export function StudyShell({
 }) {
   const [paused, setPaused] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const illustrated = theme !== "defame" && theme !== "infact";
   const active = useActiveSection(root, sections);
   return (
     <StudyMotionContext value={paused}>
-      <div className={`rx-study rx-${theme}`} ref={root} data-motion={paused ? "paused" : "running"}>
+      <div
+        className={`rx-study rx-${theme}${illustrated ? " illustrated-study" : ""}`}
+        ref={root}
+        data-motion={paused ? "paused" : "running"}
+      >
         <a className="rx-skip" href="#rx-main">
           Skip to content
         </a>
-        {theme === "gem" ? (
+        {illustrated ? (
           <PaperNavigation
             name={name}
             sections={sections}

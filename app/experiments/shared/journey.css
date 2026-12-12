@@ -93,7 +93,7 @@
 .jy[data-ready] .jy-world {opacity:1}
 .jy .jy-strip {width:var(--jy-width);margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:30px;border-top:1px solid var(--line);min-height:76px}
 .jy .jy-strip nav {display:flex;align-items:center;gap:clamp(18px,3vw,49px)}
-.jy:not([data-ready]) .jy-strip nav {visibility:hidden}
+.jy:not([data-ready],[data-reading]) .jy-strip nav {visibility:hidden}
 .jy .jy-strip :is(button,a) {
   position:relative;display:flex;align-items:center;gap:9px;color:var(--muted);
   font:500 13px/1 system-ui;letter-spacing:-.01em;white-space:nowrap;
@@ -172,4 +172,42 @@
 @media(min-width:801px) and (max-width:980px) {
   .jy .jy-strip nav {gap:16px}
   .jy .jy-strip {gap:10px}
+}
+
+.jy.jy-obliviate .jy-words h1>span {font-size:clamp(54px,8.35vw,121px)}
+.jy.jy-fire .jy-words h1>span {font-size:clamp(43px,min(6vw,11svh),87px);line-height:.98;max-width:6.4em}
+.jy.jy-tobac .jy-words h1>span {font-size:clamp(76px,10.5vw,154px)}
+.jy .jy-words h1>.rx-wordmark {color:inherit;font-family:inherit}
+@media(max-width:800px) {
+  .jy.jy-fire .jy-words h1>span {font-size:clamp(31px,9vw,54px);max-width:100%}
+  .jy.jy-obliviate .jy-words h1>span {font-size:clamp(57px,15vw,80px)}
+  .jy.jy-tobac .jy-words h1>span {font-size:clamp(59px,16vw,86px)}
+}
+@media(min-width:801px) and (max-width:1080px){
+  .jy .jy-strip {gap:18px}
+  .jy .jy-strip nav {gap:19px}
+  .jy .jy-strip button span {display:none}
+}
+@media(max-width:540px){
+  .jy .jy-strip {gap:9px}
+  .jy .jy-strip nav {gap:3px}
+  .jy .jy-strip button {letter-spacing:-.02em}
+  .jy .jy-strip button:after {inset:0 -1px}
+  .jy .jy-words .jy-chapter .jy-description {font-size:clamp(15px,4.2vw,18px)}
+  .jy .jy-chapter h2 {max-width:12em}
+}
+@media(max-width:374px){
+  .jy .jy-strip button {font-size:10.5px}
+  .jy .jy-strip a {min-width:18px}
+}
+
+.jy .jy-meta .jy-poster {opacity:.85}
+.jy .jy-meta {flex-wrap:wrap;row-gap:5px}
+@media(max-width:415px) {
+  .jy .jy-meta {gap:6px;font-size:11px}
+  .jy .jy-words .jy-chapter .jy-description {line-height:1.42}
+  .jy .jy-words h2 {font-size:clamp(29px,8.6vw,36px)}
+}
+@media(max-width:365px) {
+ .jy .jy-meta {font-size:10px;gap:5px}
 }

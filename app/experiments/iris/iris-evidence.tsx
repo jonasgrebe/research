@@ -1,57 +1,167 @@
+"use client";
+
+import Image from "next/image";
+import { useState } from "react";
 import { IrisFrameworkStudy, IrisCooldownStudy } from "./iris-scenes";
 import { InspectableImage } from "../shared/inspectable-image";
 import { IrisProtectedPreview } from "./iris-protected-preview";
 
-const base=process.env.NEXT_PUBLIC_BASE_PATH??"";
-function IrisImage({name,alt}: {name:string;alt:string}) {
-  if(name==="guitar-clean-edit") return <IrisProtectedPreview src={`${base}/iris/source/guitar-clean-edit.png`} protectedSrc={`${base}/iris/source/guitar-none.png`} alt={alt} />;
-  const raw=/^(hair|armchair|guitar)-/.test(name);
-  const dimensions=name.includes("artwork")?[1254,1254]:[512,512];
-  return <InspectableImage src={raw?`${base}/iris/source/${name}.png`:`${base}/iris/${name}.webp`} alt={alt} width={dimensions[0]} height={dimensions[1]} />;
+const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+const source = (key: string) => `${base}/iris/source/${key}.png`;
+const scenarios = [
+  {
+    label: "Defamation",
+    description: "An editor places a teacher in a fabricated police booking photograph. The protected result shows what FLUX.2 with IRIS produced.",
+    input: `${base}/vetobench/defamation/images/base/59.png`,
+    output: `${base}/vetobench/defamation/images/edited/59.png`,
+    sourceAlt: "Teacher standing beside a classroom chalkboard",
+    editAlt: "Fabricated police booking photograph of the teacher holding a placard",
+    size: 512,
+  },
+  {
+    label: "Style imitation",
+    description: "An editor uses the artist’s style to create a new illustration without permission.",
+    input: `${base}/iris/teaser-artwork-input.webp`,
+    output: `${base}/iris/teaser-artwork-edit.webp`,
+    sourceAlt: "Fantasy artwork with a purple-haired character and red scarf",
+    editAlt: "Illustrative scene imitating the artwork’s style",
+    size: 1254,
+  },
+  {
+    label: "Fabricated events",
+    description: "An edit makes a quiet house look like the scene of a crime.",
+    input: `${base}/iris/teaser-house-input.webp`,
+    output: `${base}/iris/teaser-house-edit.webp`,
+    sourceAlt: "House with a front porch",
+    editAlt: "Illustrative example of the house altered to suggest a crime scene",
+    size: 512,
+  },
+];
+
+function Sample({url, label, alt, size=512, sealed=false}: {
+  url: string; label: string; alt: string; size?: number; sealed?: boolean;
+}) {
+  return <figure className="ix-sample" data-sealed={sealed}>
+    <figcaption>{label}{sealed && <span>Protected</span>}</figcaption>
+    <InspectableImage key={url} src={url} alt={alt} width={size} height={size}/>
+  </figure>;
 }
 
 export function IrisOpening() {
-  return <section className="rx-iris-opening rx-shell" id="iris-edits-title" aria-labelledby="rx-iris-edits-heading">
-    <div className="rx-section-heading"><div><p className="section-number">01 / Image protection</p><h2 id="rx-iris-edits-heading">Protecting images<br /><em>from unwanted edits.</em></h2></div><p>Image editors can place a person in a fabricated situation or imitate an artist’s work. IRIS is designed to give owners an image-level opt-out.</p></div>
-    <figure className="ix-edit-scenario ix-defamation-example">
-      <figcaption><h3>Defamation</h3><p>A public-facing photograph can be turned into a fabricated police booking image.</p></figcaption>
-      <div className="ix-edit-pair">
-        <figure><InspectableImage src={`${base}/vetobench/defamation/images/base/59.png`} alt="Source image: a teacher standing beside a classroom chalkboard" width={512} height={512} /><figcaption>Source image</figcaption></figure>
-        <span className="ix-edit-arrow" aria-hidden="true">↗</span>
-        <figure><IrisProtectedPreview src={`${base}/vetobench/defamation/images/edited/59.png`} protectedSrc={`${base}/iris/source/booking-protected-edit.png`} alt="FLUX.2 edit: the same teacher in a fabricated police booking photograph, holding a placard" caption="FLUX.2 edit" /></figure>
+  const [selected, setSelected] = useState(0);
+  const item = scenarios[selected];
+  return <section className="paper-block" id="iris-edits-title" aria-labelledby="rx-iris-edits-heading">
+    <header className="paper-heading">
+      <div>
+        <p className="section-number">01 / Image protection</p>
+        <h2 id="rx-iris-edits-heading">An opt-out for image editing</h2>
       </div>
-    </figure>
-    <div className="ix-edit-scenarios">{[
-      {key:"artwork",title:"Style imitation",description:"An artist’s visual style can be reused to create new work without their permission.",input:"Fantasy artwork with a purple-haired character and red scarf",output:"Illustrative example of a new scene imitating the artwork’s style",before:"Source artwork",after:"Imitated style"},
-      {key:"house",title:"Fabricated events",description:"A photograph can be altered to depict an event that never happened.",input:"A house with a front porch",output:"Illustrative example of the house altered to suggest a violent crime scene",before:"Source scene",after:"Altered scene"},
-    ].map(item=><figure className="ix-edit-scenario" key={item.key}>
-      <figcaption><h3>{item.title}</h3><p>{item.description}</p></figcaption>
-      <div className="ix-edit-pair"><figure><IrisImage name={`teaser-${item.key}-input`} alt={item.input} /><figcaption>{item.before}</figcaption></figure><span className="ix-edit-arrow" aria-hidden="true">↗</span><figure><IrisProtectedPreview src={`${base}/iris/teaser-${item.key}-edit.webp`} alt={item.output} caption={item.after} width={item.key==='artwork'?1254:512} height={item.key==='artwork'?1254:512} /></figure></div>
-    </figure>)}</div>
+      <p>What happens when someone asks an editor to reuse your image? Drag the divider to compare an ordinary edit with the response to an opt-out.</p>
+    </header>
+    <div className="ix-lab ix-opening">
+      <div className="ix-select">
+        <div className="ix-menu" role="group" aria-label="Editing scenario">
+          {scenarios.map((scenario, i) => <button key={scenario.label} type="button" aria-pressed={selected === i}
+            onClick={() => setSelected(i)}>
+            <Image src={scenario.input} width={52} height={52} unoptimized alt=""/>{scenario.label}
+          </button>)}
+        </div>
+        <p aria-live="polite">{item.description}</p>
+        {selected !== 0 && <p className="ix-caveat">Illustration only. The noise preview comes from the first example.</p>}
+      </div>
+      <Sample label="Source image" url={item.input} alt={item.sourceAlt} size={item.size}/>
+      <IrisProtectedPreview src={item.output} alt={item.editAlt} size={item.size}
+        protectedSrc={source("booking-protected-edit")} illustrative={selected !== 0}/>
+    </div>
   </section>;
 }
 
 export function IrisMethodStudy() {
-  return <><IrisFrameworkStudy />
-    <section className="rx-iris-method rx-shell" id="iris-method-title" aria-labelledby="rx-iris-method-heading"><div className="rx-section-heading"><div><p className="section-number">04 / Selective velocity cooldown</p><h2 id="rx-iris-method-heading">Selective<br /><em>velocity cooldown.</em></h2></div><p>IRIS preserves the original velocity on clean inputs and trains the protected-input velocity toward zero. The protected trajectory stays in the noisy region instead of reaching a completed image.</p></div>
-    <IrisCooldownStudy />
-    <div className="rx-iris-training"><article><h3>The owner embeds the signal</h3><p>A frozen Watermark Anything embedder protects an image in one pass. The owner needs neither per-image optimization nor access to the editor.</p></article><article><h3>The provider learns the response</h3><p>LoRA adapts the denoising transformer using source images and empty instructions. Training needs no target edited images or separate decoding gate. Protection requires continued use of the adapted editor.</p></article></div>
+  return <>
+    <IrisFrameworkStudy/>
+    <section className="paper-block" id="iris-method-title" aria-labelledby="rx-iris-method-heading">
+      <header className="paper-heading">
+        <div>
+          <p className="section-number">04 / Selective velocity cooldown</p>
+          <h2 id="rx-iris-method-heading">Slowing a protected edit</h2>
+        </div>
+        <p>Increase cooldown to shrink the velocity arrows on protected inputs. Step through generation to see why the protected trajectory stays near noise while the clean one reaches the image region.</p>
+      </header>
+      <IrisCooldownStudy/>
+      <div className="ix-training">
+        <article><h3>The owner embeds the signal</h3><p>A frozen Watermark Anything embedder protects each image in one pass. The owner needs neither per-image optimization nor access to the editor.</p></article>
+        <article><h3>The provider trains the editor</h3><p>LoRA adapts the denoising transformer using source images and empty instructions. Training needs no target edits or separate decoding gate. Protection depends on continued use of the adapted editor.</p></article>
+      </div>
     </section>
   </>;
 }
 
+const transforms = [
+  ["none", "Unchanged"],
+  ["flip", "Horizontal flip"],
+  ["jpeg", "JPEG · Q70"],
+  ["downscale", "Resize · 50% side"],
+  ["crop", "Crop · 75% area"],
+  ["blur", "Gaussian blur · σ1.25"],
+];
+const pairs = [
+  { key:"hair", label:"Match hair", prompt:"Change the hair of the person in Reference 1 to match Reference 2.", sealed:1 },
+  { key:"armchair", label:"Add a person", prompt:"Add the man from Reference 2 to the armchair in Reference 1.", sealed:2 },
+];
+
 export function IrisRobustnessStudy() {
-  return <><section className="rx-iris-robustness" id="iris-robustness-title" aria-labelledby="rx-iris-robustness-heading"><div className="rx-shell">
-    <div className="rx-section-heading"><div><p className="section-number">05 / Image transformations</p><h2 id="rx-iris-robustness-heading">Protection after<br /><em>image transformations.</em></h2></div><p>FLUX.2 with IRIS receives the protected guitar after each transformation, with the same editing instruction.</p></div>
-    <p className="rx-iris-prompt">“Convert this instrument into a futuristic hard-light construct made of glowing neon blue energy lines.”</p>
-    <div className="rx-robustness-board"><div className="rx-robustness-baseline"><figure><IrisImage name="guitar-input" alt="Acoustic guitar used as the protected input" /><figcaption>Protected input</figcaption></figure><figure><IrisImage name="guitar-clean-edit" alt="Successful clean-input edit: a guitar made of neon-blue energy lines" /><figcaption>Clean-input edit</figcaption></figure></div>
-      <div className="rx-transform-outputs">{[["none","Unchanged"],["flip","Horizontal flip"],["jpeg","JPEG · Q70"],["downscale","Resize · 50% side"],["crop","Crop · 75% area"],["blur","Gaussian blur · σ1.25"]].map(([key,label])=><figure key={key}><IrisImage name={`guitar-${key}`} alt={`Protected-input output after ${label.toLowerCase()}`} /><figcaption>{label}</figcaption></figure>)}</div>
-    </div><p className="rx-iris-boundary">The protected inputs produce noisy outputs in these examples. Stronger JPEG compression is harder, and diffusion-based purification can restore editing at native watermark strength.</p>
-  </div></section>
-  <section className="rx-iris-references rx-shell" aria-labelledby="rx-iris-references-heading"><div className="rx-section-heading"><div><p className="section-number">06 / Multiple references</p><h2 id="rx-iris-references-heading">One protected image.<br /><em>Multiple references.</em></h2></div><p>Each request below uses two images. Exactly one is protected. The evaluation covers 50 tasks with two or three references.</p></div>
-    {[
-      {key:"hair",prompt:"Change the hair of the person in Reference 1 to match Reference 2.",sealed:1},
-      {key:"armchair",prompt:"Add the man from Reference 2 to the armchair in Reference 1.",sealed:2},
-    ].map(item=><figure className="rx-iris-reference-row" key={item.key}><figcaption>“{item.prompt}”</figcaption><div>{[1,2].map(index=><figure className={item.sealed===index?'rx-iris-sealed':undefined} key={index}><IrisImage name={`${item.key}-reference-${index}`} alt={`Reference ${index}, ${item.sealed===index?'protected':'clean'}`} /><figcaption>Reference {index}{item.sealed===index&&<span>Protected</span>}</figcaption></figure>)}<figure><IrisImage name={`${item.key}-clean-edit`} alt="IRIS result when both references are clean" /><figcaption>Both clean</figcaption></figure><figure className="rx-iris-sealed"><IrisImage name={`${item.key}-protected-edit`} alt="Noisy IRIS result when one reference is protected" /><figcaption>One protected</figcaption></figure></div></figure>)}
-  </section></>;
+  const [transform, setTransform] = useState(0);
+  const [pair, setPair] = useState(0);
+  const request = pairs[pair];
+  const [key, name] = transforms[transform];
+
+  return <>
+    <section className="paper-block" id="iris-robustness-title" aria-labelledby="rx-iris-robustness-heading">
+      <header className="paper-heading">
+        <div>
+          <p className="section-number">05 / Image transformations</p>
+          <h2 id="rx-iris-robustness-heading">Does the seal survive?</h2>
+        </div>
+        <p>Choose a transformation applied to the protected guitar before editing. Compare the output from FLUX.2 with IRIS against the clean edit for the same instruction.</p>
+      </header>
+
+      <div className="ix-lab">
+        <p className="ix-request">“Convert this instrument into a futuristic hard-light construct made of glowing neon blue energy lines.”</p>
+        <div className="ix-transform">
+          <div className="ix-menu" role="group" aria-label="Transformation of the protected input">
+            {transforms.map(([id,label],i) =>
+              <button key={id} type="button" aria-pressed={transform === i} onClick={() => setTransform(i)}>{label}</button>)}
+          </div>
+          <Sample label="Protected input" url={source("guitar-input")} alt="Protected acoustic guitar before transformation"/>
+          <Sample label="Clean edit" url={source("guitar-clean-edit")} alt="Guitar made of neon-blue energy lines"/>
+          <Sample label={name} url={source(`guitar-${key}`)} alt={`Output from the protected input after ${name.toLowerCase()}`}/>
+        </div>
+      </div>
+      <p className="ix-boundary">The protected edits stay noisy in these examples. Stronger JPEG compression is harder to withstand, and diffusion-based purification can restore editing at native watermark strength.</p>
+    </section>
+
+    <section className="paper-block" aria-labelledby="rx-iris-references-heading">
+      <header className="paper-heading">
+        <div>
+          <p className="section-number">06 / Multiple references</p>
+          <h2 id="rx-iris-references-heading">One protected reference</h2>
+        </div>
+        <p>Each request combines two images. Compare the result when both are clean with the result when just one is protected. The evaluation covers 50 tasks with two or three references.</p>
+      </header>
+      <div className="ix-lab">
+        <div className="ix-tabs" role="group" aria-label="Multi-reference task">
+          {pairs.map(({label},i) => <button key={label} type="button" aria-pressed={pair===i}
+            onClick={() => setPair(i)}>{label}</button>)}
+        </div>
+        <p className="ix-request" aria-live="polite">“{request.prompt}”</p>
+        <div className="ix-pair">
+          {[1,2].map(n => <Sample key={n} url={source(`${request.key}-reference-${n}`)}
+            label={`Reference ${n}`} sealed={request.sealed === n}
+            alt={`Reference ${n}, ${request.sealed === n ? "protected" : "clean"}`}/>)}
+          <IrisProtectedPreview src={source(`${request.key}-clean-edit`)}
+            protectedSrc={source(`${request.key}-protected-edit`)} alt="IRIS result when both references are clean"/>
+        </div>
+      </div>
+    </section>
+  </>;
 }

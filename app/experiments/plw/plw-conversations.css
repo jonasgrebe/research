@@ -1,23 +1,18 @@
-.px-conversations { border-block:1px solid var(--line); }
-.pxc-intro { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.85fr); gap:clamp(25px,6vw,88px); align-items:center; margin-bottom:clamp(30px,4vw,54px); }
-.pxc-intro h2 { margin:16px 0 0; font-size:clamp(38px,5vw,68px); line-height:1.01; letter-spacing:-.055em; font-weight:450; }
-.pxc-intro h2 em { color:var(--accent); font-style:normal; }
-.pxc-intro-copy > p { max-width:44ch; margin:0; color:var(--muted); font-size:16px; line-height:1.65; }
-.pxc-topics { display:inline-flex; gap:3px; flex-wrap:wrap; max-width:100%; margin-top:16px; padding:4px; border:1px solid #7b9aa547; border-radius:12px; background:#14242a; }
+.pxc-topics { display:inline-flex; gap:3px; flex-wrap:wrap; max-width:100%; padding:4px; border:1px solid #7b9aa547; border-radius:12px; background:#14242a; }
 .pxc-topics button,.pxc-jump,.pxc-share,.pxc-decoder-heading button { font:inherit; cursor:pointer; border:0; background:transparent; }
 .pxc-topics button { min-height:38px; padding:7px 13px; border-radius:8px; color:#aed0d8; font-size:14px; }
 .pxc-topics button:hover { color:#edf9fc; background:#233b42; }
 .pxc-topics button[aria-selected=true] { background:#c4e6e8; color:#163238; }
 .pxc-panel { min-width:0; }
 .pxc-panel[hidden] { display:none; }
-.pxc-share-stage { position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(0,350px) clamp(44px,8vw,125px) minmax(0,310px); align-items:center; justify-content:center; }
+.pxc-share-stage { position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(0,320px) minmax(0,350px) clamp(44px,6vw,92px) minmax(0,325px); align-items:center; justify-content:center; }
 
 .pxc-header { display:flex; align-items:center; gap:8px; padding:10px 13px; background:#1a313a; border-bottom:1px solid #80b4bf38; color:#ecf7f8; font-size:14px; font-weight:550; }
 .pxc-header > svg { flex:none; color:#a4d9e2; }
 .pxc-jump { min-height:35px; margin-left:auto; padding:4px 7px; color:#b9e5ec; font-weight:450; font-size:12px; }
 .pxc-jump:hover { color:#fff; }
 .pxc-jump > span { padding-left:4px; }
-.pxc-feed { height:clamp(360px,70vh,610px); height:clamp(360px,70svh,610px); overflow-y:auto; scroll-behavior:smooth; scrollbar-width:thin; scrollbar-color:#526d76 #112027; }
+.pxc-feed { height:clamp(370px,54svh,465px); overflow-y:auto; scroll-behavior:smooth; scrollbar-width:thin; scrollbar-color:#526d76 #112027; }
 .pxc-feed:focus-visible { outline:2px solid #ade0e8; outline-offset:-3px; }
 .pxc-history { list-style:none; margin:0; padding:15px 12px 20px; display:flex; flex-direction:column; gap:15px; }
 .pxc-history li { max-width:92%; min-width:0; }
@@ -62,14 +57,42 @@
 }
 .pxc-scan { position:absolute; inset:0; pointer-events:none; background:linear-gradient(to bottom,transparent 0%,#bcace11a 42%,#d7c4f0 50%,transparent 51%) 0 0/100% 45% no-repeat; animation:pxc-read .9s ease-in-out both; }
 @keyframes pxc-read { from { background-position:0 -85%; } to { background-position:0 185%; } }
-.px-conversations button:focus-visible { outline:2px solid #b8e6ef; outline-offset:3px; }
-@media(max-width:760px) {
-  .pxc-intro { grid-template-columns:minmax(0,1fr); gap:14px; }
-  .pxc-intro h2 { margin:10px 0 0; }
-  .pxc-intro-copy > p { font-size:15px; }
+.pxc-study button:focus-visible { outline:2px solid #b8e6ef; outline-offset:3px; }
+
+.pxc-controls {display:flex;justify-content:center;margin:0 0 24px}
+.pxc-guide {padding-right:clamp(18px,3vw,54px)}
+.pxc-guide small {font:500 11px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.09em;color:var(--accent)}
+.pxc-guide h3 {font-size:clamp(23px,2.4vw,36px);line-height:1.13;font-weight:520;letter-spacing:-.04em;margin:10px 0 18px}
+.pxc-guide>div {border-top:1px solid var(--line)}
+.pxc-guide>div button {display:flex;align-items:center;width:100%;padding:14px 0;gap:12px;background:none;border:0;border-bottom:1px solid var(--line);font:500 15px/1.4 system-ui,sans-serif;color:var(--text);cursor:pointer;text-align:left}
+.pxc-guide>div button span:first-child {color:var(--accent);font:12px ui-monospace,monospace}
+.pxc-guide>div button span:last-child {color:var(--muted);margin-left:auto}
+.pxc-guide>div button:hover {color:var(--accent)}
+.pxc-guide .pxc-share {margin-top:26px;min-height:44px;background:var(--accent);font-size:14px;padding-inline:19px}
+.pxc-guide .pxc-share:hover {background:#d6f1f8}
+.pxc-guide p {color:var(--muted);font-size:13px;line-height:1.4;margin:10px 0 0}
+.pxc-decoder-heading .pxc-switch {display:flex;align-items:center;gap:8px;padding:4px 0;min-height:40px;font-size:14px;cursor:pointer}
+.pxc-switch:disabled {opacity:.65}
+.pxc-switch i {display:block;width:32px;height:20px;border-radius:20px;background:#728085;padding:3px}
+.pxc-switch i::after {display:block;content:"";width:14px;height:14px;border-radius:100%;background:#10232d}
+.pxc-switch[aria-checked=true] i {background:var(--accent)}
+.pxc-switch[aria-checked=true] i::after {margin-left:auto}
+.pxc-status {min-height:42px;font-size:13px}
+@media(max-width:1050px) {
+  .pxc-share-stage {grid-template-columns:minmax(0,350px) clamp(44px,6vw,88px) minmax(0,310px)}
+  .pxc-guide {grid-column:1/-1;width:100%;text-align:center;padding:0 0 20px}
+  .pxc-guide>div {display:flex;gap:14px;justify-content:space-between}
+  .pxc-guide>div button {justify-content:center;padding:12px 0;gap:7px;font-size:14px}
+  .pxc-guide>div button span:last-child,.pxc-guide h3,.pxc-guide small {display:none}
+  .pxc-guide .pxc-share {display:inline-flex;margin-top:14px;min-height:40px}
+  .pxc-guide p {display:inline-block;margin-left:12px}
+  .pxc-controls {margin-bottom:20px}
 }
 @media(max-width:640px) {
   .pxc-share-stage { grid-template-columns:minmax(0,350px); justify-items:center; }
+  .pxc-guide>div {gap:5px}
+  .pxc-guide>div button {flex-direction:column;justify-content:flex-start;text-align:center;font-size:13px;line-height:1.25}
+  .pxc-guide p {display:block;margin-left:0;font-size:12px}
   .pxc-handset { width:min(100%,340px); }
   .pxc-feed { height:clamp(320px,65svh,560px); }
   .pxc-link { width:38px; height:1px; transform:rotate(90deg); margin:25px 0; }

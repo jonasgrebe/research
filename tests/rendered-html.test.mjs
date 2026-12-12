@@ -578,7 +578,7 @@ test("GEM and VETO journeys preserve the original figures and direct results lin
     const html = (await (await render(`/projects/${slug}`)).text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
     const chapters = html.match(/<nav aria-label="Figure chapters">([\s\S]*?)<\/nav>/)?.[1];
     assert.ok(chapters);
-    assert.equal((chapters.match(/<button\b/g) ?? []).length, 4);
+    assert.equal((chapters.match(/<button\b/g) ?? []).length, 5);
     assert.ok(html.includes(fallback));
     assert.ok(html.includes(`href="#${section}">See results`));
     assert.ok(html.includes(`id="${section}"`));
@@ -603,6 +603,36 @@ test("the two illustrated studies expose comparisons, methods and related papers
       for (const control of ["Reference image", "Editing instruction", "References to protect", "Highlight method", "Benchmark category"]) {
         assert.ok(html.includes(`aria-label="${control}"`), control);
       }
+    }
+  }
+});
+
+
+test("every illustrated study frames the problem before the method, with a working skip link", async () => {
+  for (const [slug, motivation] of Object.entries({
+    gem: "What if the filter is removed?",
+    veto: "A single photo can be enough.",
+    iris: "Who decides what gets edited?",
+    "erased-but-not-forgotten": "Gone, or just hard to ask for?",
+    "fighting-fire-with-fire": "A wrong answer proves little.",
+    "token-by-token": "What if an output becomes a trigger?",
+    plw: "Would you share the whole chat?",
+    obliviate: "A label is part of the picture.",
+  })) {
+    const html = (await (await render(`/projects/${slug}`)).text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+    const chapters = html.match(/<nav aria-label="Figure chapters">([\s\S]*?)<\/nav>/)?.[1];
+    assert.ok(chapters, slug);
+    const buttons = chapters.match(/<button\b[^>]*>[\s\S]*?<\/button>/g);
+    assert.equal(buttons.length, 5, slug);
+    assert.match(buttons[1], /Why/, slug);
+    assert.ok(html.includes(motivation), slug);
+    const jump = html.match(/<\/nav><a href="#([^"]+)">(?:Explore paper|See results)/)?.[1];
+    assert.ok(jump && html.includes('id="' + jump + '"'), slug);
+    assert.equal((html.match(/class="paper-print"/g) ?? []).length, slug === "obliviate" ? 4 : 3, slug);
+    assert.ok(html.includes("View BibTeX"),slug);
+    if(slug==="gem") {
+      assert.ok(html.includes("suppress harmful content in the model itself"));
+      assert.ok(html.includes("gem-profile"));
     }
   }
 });

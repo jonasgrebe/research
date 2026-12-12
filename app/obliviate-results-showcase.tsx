@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 
 type ModelKey = "liquid" | "emu3";
@@ -40,228 +41,80 @@ const categories: Array<{
   },
 ];
 
-function comparisonKey(model: ModelKey, category: CategoryKey, index: number) {
-  return `${model}-${category}-${index}`;
-}
-
-function positionFromActive(index: number, active: number, count: number) {
-  if (count <= 1) return 0;
-  const wrapped = (index - active + count) % count;
-  return wrapped > Math.floor(count / 2) ? wrapped - count : wrapped;
-}
-
 export function ObliviateResultsShowcase({ sectionNumber = "03" }: { sectionNumber?: string } = {}) {
-  const [model, setModel] = useState<ModelKey>("liquid");
-  const [category, setCategory] = useState<CategoryKey>("gore");
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [reveals, setReveals] = useState<Record<string, number>>({});
-  const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-  const activeCategory = categories.find((item) => item.id === category) ?? categories[0];
-  const activeModel = models.find((item) => item.id === model) ?? models[0];
+  const [model, setModel] = useState(models[0]);
+  const [category, setCategory] = useState(categories[0]);
+  const [revealed, setRevealed] = useState(false);
+  const [linked, setLinked] = useState(true);
+  const [splits, setSplits] = useState([50, 50, 50]);
+  const sensitive = category.id !== "brand";
+  const gated = sensitive && !revealed;
+  const root = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/obliviate-showcase/${model.id}/${category.id}`;
 
-  const revealFor = (index: number) =>
-    reveals[comparisonKey(model, category, index)] ?? 50;
+  function reset() {
+    setRevealed(false);
+    setSplits([50, 50, 50]);
+  }
 
-  const setRevealAt = (index: number, value: number) => {
-    const nextValue = Math.max(0, Math.min(100, Math.round(value)));
-    const key = comparisonKey(model, category, index);
-    setReveals((current) => ({ ...current, [key]: nextValue }));
-  };
-
-  const updateRevealFromPointer = (
-    index: number,
-    event: React.PointerEvent<HTMLSpanElement>,
-  ) => {
-    const bounds = event.currentTarget.parentElement?.getBoundingClientRect();
-    if (!bounds || bounds.width === 0) return;
-    setRevealAt(index, ((event.clientX - bounds.left) / bounds.width) * 100);
-  };
-
-  const handleDividerKey = (
-    index: number,
-    event: React.KeyboardEvent<HTMLSpanElement>,
-  ) => {
-    const currentValue = revealFor(index);
-    const nextValue =
-      event.key === "ArrowLeft" || event.key === "ArrowDown"
-        ? currentValue - 5
-        : event.key === "ArrowRight" || event.key === "ArrowUp"
-          ? currentValue + 5
-          : event.key === "Home"
-            ? 0
-            : event.key === "End"
-              ? 100
-              : null;
-
-    if (nextValue === null) return;
-    event.preventDefault();
-    setActiveIndex(index);
-    setRevealAt(index, nextValue);
-  };
-
-  const selectModel = (nextModel: ModelKey) => {
-    setModel(nextModel);
-    setActiveIndex(0);
-  };
-
-  const selectCategory = (nextCategory: CategoryKey) => {
-    setCategory(nextCategory);
-    setActiveIndex(0);
-  };
-
-  const rotate = (direction: -1 | 1) => {
-    setActiveIndex((current) =>
-      (current + direction + activeCategory.count) % activeCategory.count,
-    );
-  };
-
-  return (
-    <section
-      className="obliviate-results-section page-shell"
-      aria-labelledby="obliviate-results-title"
-    >
-      <div className="obliviate-results-heading">
-        <div>
-          <p className="section-number">{sectionNumber} / Qualitative results</p>
-          <h2 id="obliviate-results-title">Erasure across model families</h2>
-        </div>
-        <p>
-          Base generations and Obliviate outputs for the same prompts, across
-          two autoregressive image models.
-        </p>
+  return <section className="paper-block ob-study" aria-labelledby="obliviate-results-title">
+    <div className="paper-heading">
+      <div>
+        <p className="section-number">{sectionNumber} / Qualitative results</p>
+        <h2 id="obliviate-results-title">Erasure across model families</h2>
       </div>
-
-      <div className="obliviate-showcase-controls">
-        <div className="obliviate-model-switch" role="group" aria-label="Generative model">
-          {models.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              data-active={model === item.id ? "true" : "false"}
-              aria-pressed={model === item.id}
-              onClick={() => selectModel(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="obliviate-category-switch" role="group" aria-label="Erasure target">
-          {categories.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              data-active={category === item.id ? "true" : "false"}
-              aria-pressed={category === item.id}
-              onClick={() => selectCategory(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
+      <p>Compare the same prompts before and after concept erasure. Drag any divider to inspect all three pairs together.</p>
+    </div>
+    <div className="ob-tools">
+      <div className="ob-tabs" role="group" aria-label="Generative model">
+        {models.map(item => <button key={item.id} type="button" aria-pressed={model.id === item.id}
+          onClick={() => { setModel(item); reset(); }}>{item.label}</button>)}
+      </div>
+      <div className="ob-tabs" role="group" aria-label="Erasure target">
+        {categories.map(item => <button key={item.id} type="button" aria-pressed={category.id === item.id}
+          onClick={() => { setCategory(item); reset(); }}>{item.label}</button>)}
+      </div>
+    </div>
+    {gated && <div className="ob-warning">
+      <div><h3>Sensitive examples</h3><p>This comparison contains {category.id === "gore" ? "graphic violence" : "explicit nudity"}.</p></div>
+      <div className="ob-tabs">
+        <button type="button" onClick={() => setRevealed(true)}>Show examples</button>
+        <button className="ob-primary" type="button" onClick={() => { setCategory(categories[2]); reset(); }}>View brand examples</button>
+      </div>
+    </div>}
+    <div hidden={gated}>
+      <div className="ob-triptych" role="group" aria-label={`${model.label} ${category.label} comparisons`}>
+        {Array.from({ length: category.count }, (_, i) => <div key={i}>
+          <div className="ob-pair-label"><span>Obliviate</span><span>Base model</span></div>
+          <article className="obliviate-comparison-card">
+            {["", "_"].map(suffix => {
+              const src = `${root}/${i + 1}${suffix}.png`;
+              return gated ? <span key={src} data-src={src}/> :
+                <Image key={src} src={src} width={512} height={512} unoptimized draggable={false}
+                  alt={`${model.label}, ${category.target}, example ${i + 1}, ${suffix ? "after erasure" : "base model"}`}
+                  style={{ clipPath: suffix ? `inset(0 ${100 - splits[i]}% 0 0)` : undefined }}/>;
+            })}
+            <span className="ob-seam" aria-hidden="true" style={{ left: `${splits[i]}%` }} />
+            <input type="range" role="slider" min={0} max={100} value={splits[i]}
+              aria-label={`Reveal Obliviate for ${category.target}, example ${i + 1}`} aria-valuenow={splits[i]}
+              aria-valuetext={`${splits[i]}% Obliviate and ${100 - splits[i]}% base model`}
+              onChange={event => {
+                const value = Number(event.target.value);
+                setSplits(splits.map((split, j) => linked || i === j ? value : split));
+              }}/>
+          </article>
+        </div>)}
+      </div>
+      <div className="ob-tools">
+        <p>{category.description}</p>
+        <div className="ob-tabs">
+          <button type="button" aria-pressed={linked} onClick={() => {
+            if (!linked) setSplits(splits.map(() => splits[0]));
+            setLinked(!linked);
+          }}>Sync dividers</button>
+          <button type="button" onClick={() => setSplits([50, 50, 50])}>Center</button>
+          {sensitive && <button type="button" onClick={() => setRevealed(false)}>Hide examples</button>}
         </div>
       </div>
-
-      <div className="obliviate-comparison-deck" data-count={activeCategory.count} role="group" aria-roledescription="carousel" aria-label={`${activeModel.label} ${activeCategory.label} comparisons`}>
-        {Array.from({ length: activeCategory.count }, (_, index) => {
-          const position = positionFromActive(index, activeIndex, activeCategory.count);
-          const isActive = index === activeIndex;
-          const reveal = revealFor(index);
-          const sampleNumber = index + 1;
-          const imageRoot = `${basePath}/images/obliviate-showcase/${model}/${category}`;
-
-          return (
-            <article
-              className="obliviate-comparison-card"
-              key={`${model}-${category}-${sampleNumber}`}
-              data-position={position}
-              data-active={isActive ? "true" : "false"}
-              style={{ "--obliviate-reveal": `${reveal}%` } as React.CSSProperties}
-            >
-              <button
-                type="button"
-                className="obliviate-comparison-frame"
-                aria-pressed={isActive}
-                aria-label={`Bring ${activeModel.label} ${activeCategory.label} example ${sampleNumber} forward`}
-                onClick={() => setActiveIndex(index)}
-              >
-                <img
-                  className="obliviate-base-image"
-                  src={`${imageRoot}/${sampleNumber}.png`}
-                  alt={`${activeModel.label} base generation for ${activeCategory.target}`}
-                  loading="lazy"
-                  decoding="async"
-                />
-                <span className="obliviate-base-badge">Base model</span>
-                <span className="obliviate-erased-layer">
-                  <img
-                    src={`${imageRoot}/${sampleNumber}_.png`}
-                    alt={`${activeModel.label} generation after Obliviate erases ${activeCategory.target}`}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <span className="obliviate-erased-badge">Obliviate</span>
-                </span>
-              </button>
-
-              <span
-                className="obliviate-reveal-divider"
-                role="slider"
-                tabIndex={isActive ? 0 : -1}
-                aria-label={`Reveal the Obliviate result for ${activeCategory.target}, example ${sampleNumber}`}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={reveal}
-                aria-valuetext={`${reveal}% Obliviate and ${100 - reveal}% base model`}
-                onPointerDown={(event) => {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  setActiveIndex(index);
-                  event.currentTarget.setPointerCapture(event.pointerId);
-                  updateRevealFromPointer(index, event);
-                }}
-                onPointerMove={(event) => {
-                  if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-                    updateRevealFromPointer(index, event);
-                  }
-                }}
-                onPointerUp={(event) => {
-                  if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-                    event.currentTarget.releasePointerCapture(event.pointerId);
-                  }
-                }}
-                onPointerCancel={(event) => {
-                  if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-                    event.currentTarget.releasePointerCapture(event.pointerId);
-                  }
-                }}
-                onKeyDown={(event) => handleDividerKey(index, event)}
-              >
-                {isActive ? <i aria-hidden="true"><svg viewBox="0 0 28 20" fill="none"><path d="m8 5-5 5 5 5m12-10 5 5-5 5M12 4v12m4-12v12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg></i> : null}
-              </span>
-            </article>
-          );
-        })}
-      </div>
-
-      <div className="obliviate-active-caption">
-        <button
-          type="button"
-          onClick={() => rotate(-1)}
-          aria-label="Previous example"
-          disabled={activeCategory.count === 1}
-        >
-          ←
-        </button>
-        <div aria-live="polite" aria-atomic="true"><span>Example {String(activeIndex + 1).padStart(2, "0")} / {String(activeCategory.count).padStart(2, "0")}</span></div>
-        <button
-          type="button"
-          onClick={() => rotate(1)}
-          aria-label="Next example"
-          disabled={activeCategory.count === 1}
-        >
-          →
-        </button>
-      </div>
-    </section>
-  );
+    </div>
+  </section>;
 }

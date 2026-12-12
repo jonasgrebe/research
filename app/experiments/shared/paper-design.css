@@ -1,4 +1,4 @@
-/* Only the two illustrated studies opt into this reading layout. */
+
 /* Let fragment navigation finish before the WebGL scene adds scroll distance. */
 html:has(.paper-nav) {scroll-behavior:auto}
 .rx-study.rx-gem {
@@ -9,7 +9,7 @@ div.veto-experiment {
   --bg:#0b1414; --surface:#121f1d; --surface-raised:#192e28;
   --text:#f0f8f6; --muted:#a9bfba; --faint:#8ba29c; --accent:#a5e6bf; --vx-mint:#a5e6bf;
 }
-:is(.rx-study.rx-gem,div.veto-experiment) {
+:is(.rx-study.illustrated-study,div.veto-experiment) {
   --paper-width:min(1220px,90vw);
   --line:color-mix(in srgb,var(--accent) 15%,transparent);
   --line-strong:color-mix(in srgb,var(--accent) 32%,transparent);
@@ -17,7 +17,7 @@ div.veto-experiment {
   --paper-type:clamp(32px,3.55vw,51px);
   font-family:system-ui,-apple-system,sans-serif;
 }
-:is(.rx-gem,.veto-experiment) main :is(section,[id]) {scroll-margin-top:67px}
+:is(.illustrated-study,.veto-experiment) main :is(section,[id]) {scroll-margin-top:67px}
 .paper-nav {
   position:sticky;z-index:36;top:0;background:color-mix(in srgb,var(--bg) 90%,transparent);
   backdrop-filter:blur(20px);border-bottom:1px solid var(--line)
@@ -32,7 +32,7 @@ div.veto-experiment {
 .paper-nav button {justify-content:center;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:50px;color:var(--muted);height:38px;min-width:38px}
 .paper-nav .paper-menu {display:none;font:inherit;font-size:13px;font-weight:500;gap:10px;padding:0 12px}
 @media (max-width:1160px) {
-  :is(.rx-gem,.veto-experiment) main :is(section,[id]) {scroll-margin-top:61px}
+  :is(.illustrated-study,.veto-experiment) main :is(section,[id]) {scroll-margin-top:61px}
   .paper-nav>div {gap:10px;height:60px}
   .paper-nav nav {display:none}
   .paper-nav .paper-menu {display:flex;margin-left:auto}
@@ -50,32 +50,32 @@ div.veto-experiment {
   .paper-nav :is(.paper-menu,.paper-motion) {display:none}
 }
 
-:is(.rx-gem,.veto-experiment) .paper-block {
+:is(.illustrated-study,.veto-experiment) .paper-block {
   width:var(--paper-width);margin-inline:auto;padding-block:var(--paper-gap);border-top:1px solid var(--line)
 }
-:is(.rx-gem,.veto-experiment) main>.jy+.paper-block {padding-top:clamp(40px,4vw,60px);border:0}
+:is(.illustrated-study,.veto-experiment) main>.jy+.paper-block {padding-top:clamp(40px,4vw,60px);border:0}
 .paper-block .paper-heading {
   display:grid;grid-template-columns:1fr .76fr;align-items:end;gap:clamp(28px,5vw,76px);
   margin:0 0 clamp(24px,2.7vw,40px);padding:0
 }
-:is(.rx-gem,.veto-experiment) .paper-block :is(.section-number,.rx-contributions-title) {
+:is(.illustrated-study,.veto-experiment) .paper-block :is(.section-number,.rx-contributions-title) {
   font:500 11px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.11em;
   text-transform:uppercase;color:var(--accent);margin:0
 }
-:is(.rx-gem,.veto-experiment) .paper-block :is(.paper-heading,.paper-citation-heading,.rx-overview-heading) h2 {
+:is(.illustrated-study,.veto-experiment) .paper-block :is(.paper-heading,.paper-citation-heading,.rx-overview-heading) h2 {
   font:540 var(--paper-type)/1.07 system-ui,-apple-system,sans-serif;
   letter-spacing:-.048em;text-wrap:balance;color:var(--text);margin:15px 0 0
 }
-:is(.rx-gem,.veto-experiment) .paper-block .paper-heading>p {
+:is(.illustrated-study,.veto-experiment) .paper-block .paper-heading>p {
   font:400 clamp(15px,1.15vw,17px)/1.6 system-ui,-apple-system,sans-serif;
   color:var(--muted);text-wrap:pretty;max-width:57ch;margin:0
 }
-:is(.veto-experiment,.rx-gem) .rx-overview.paper-block {
+:is(.veto-experiment,.illustrated-study) .rx-overview.paper-block {
   grid-template-columns: .8fr 1.2fr; gap:clamp(36px,4.4vw,68px);
 }
 .rx-overview.paper-block .rx-overview-heading h2 em {color:var(--accent);font-style:normal}
 .rx-overview.paper-block .rx-abstract-text {font-size:clamp(16px,1.27vw,18px);line-height:1.73;text-wrap:pretty}
-.rx-gem main .rx-overview.paper-block .rx-contributions {scroll-margin-top:100px}
+.illustrated-study main .rx-overview.paper-block .rx-contributions {scroll-margin-top:100px}
 .rx-overview.paper-block .rx-contributions>div {gap:clamp(14px,1.6vw,22px);grid-template-columns:repeat(3,minmax(0,1fr))}
 .rx-overview.paper-block article {
   padding:0 clamp(20px,2vw,30px) 25px;display:block;position:relative;
@@ -112,11 +112,11 @@ div.veto-experiment {
 .paper-related a>span {margin-left:auto;color:var(--muted)}
 .paper-related a div span {font:500 12px/1.4 system-ui,sans-serif;color:var(--ink)}
 .paper-related a h3 {font-size:clamp(18px,1.58vw,23px);line-height:1.2;font-weight:500;letter-spacing:-.035em;margin:6px 0 0}
-:is(.rx-gem,.veto-experiment) .research-footer {width:var(--paper-width);padding:28px 0 42px;font-size:13px}
-:is(.rx-gem,.veto-experiment) .research-footer>a {color:var(--text)}
-:is(.rx-gem,.veto-experiment)[data-motion=paused] .paper-related * {animation-play-state:paused!important}
+:is(.illustrated-study,.veto-experiment) .research-footer {width:var(--paper-width);padding:28px 0 42px;font-size:13px}
+:is(.illustrated-study,.veto-experiment) .research-footer>a {color:var(--text)}
+:is(.illustrated-study,.veto-experiment)[data-motion=paused] .paper-related * {animation-play-state:paused!important}
 @media(max-width:850px) {
-  .paper-block .paper-heading, :is(.veto-experiment,.rx-gem) .rx-overview.paper-block {grid-template-columns:100%;gap:16px}
+  .paper-block .paper-heading, :is(.veto-experiment,.illustrated-study) .rx-overview.paper-block {grid-template-columns:100%;gap:16px}
   .rx-overview.paper-block .rx-contributions {margin-top:24px}
   .rx-overview.paper-block .rx-contributions>div,.paper-related>div {grid-template-columns:1fr;gap:14px}
   .rx-overview.paper-block article {display:grid;grid-template-columns:32% auto;gap:8px 18px;align-items:center;padding:20px}
@@ -125,7 +125,7 @@ div.veto-experiment {
   .rx-overview.paper-block article p {grid-column:2;align-self:start;font-size:14px}
 }
 @media(max-width:600px) {
-  :is(.rx-study.rx-gem,div.veto-experiment) {--paper-width:calc(100% - 36px)}
+  :is(.rx-study.illustrated-study,div.veto-experiment) {--paper-width:calc(100% - 36px)}
   .paper-nav>div {width:var(--paper-width)}
   .paper-brand {gap:6px}
   .paper-related a h3 {font-size:16px}
@@ -142,4 +142,26 @@ div.veto-experiment {
 }
 @media(prefers-reduced-motion:reduce) {
   .paper-related * {animation:none!important}
+}
+
+.rx-study.rx-fire.illustrated-study {--accent:#ffa697;--bg:#1b1116;--sky:#68312e}
+.rx-study.rx-obliviate.illustrated-study {--accent:#ffba81;--bg:#191410;--sky:#664026}
+.rx-study.rx-eeb.illustrated-study {--accent:#d1b3f6;--bg:#16111f;--sky:#4b3264}
+.rx-study.rx-tobac.illustrated-study {--accent:#f6bf88;--bg:#191411;--sky:#67412a}
+.rx-study.rx-iris.illustrated-study {--accent:#bfeaff;--bg:#0b1520;--sky:#245073}
+.rx-study.rx-plw.illustrated-study {--accent:#96e4ed;--bg:#0d171e;--sky:#204d60}
+.rx-study.illustrated-study:not(.rx-gem) {
+  --surface:color-mix(in srgb,var(--accent) 5%,var(--bg));--surface-raised:color-mix(in srgb,var(--accent) 10%,var(--bg));
+  --text:color-mix(in srgb,var(--accent) 15%,white);--muted:color-mix(in srgb,var(--text) 73%,var(--bg));
+  --faint:color-mix(in srgb,var(--text) 60%,var(--bg));
+}
+.illustrated-study:not(.rx-gem) .jy {--jy-ink:var(--accent);--jy-back:var(--bg);--jy-sky:var(--sky);color:var(--text)}
+.jy .paper-art .ax-art {display:block;width:100%;height:auto;color:var(--jy-ink)}
+.paper-related .paper-art {display:contents}
+.paper-related a[data-art=veto] {--matte:#152b22;--ink:#a5e6bf}
+.paper-related a[data-art=gem] {--matte:#1d283f;--ink:#a7c9ff}
+.paper-related a[data-art=tobac] {--matte:#35271e;--ink:#f2b278}
+.paper-related a[data-art=plw] {--matte:#15313c;--ink:#8ed7e5}
+@media(min-width:881px){
+ .rx-overview.paper-block .rx-contributions>div:has(>article:nth-child(4)) {grid-template-columns:repeat(2,1fr)}
 }

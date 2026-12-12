@@ -46,6 +46,14 @@ function print(texture: THREE.Texture, edited = texture, film = false) {
     light: { value: 0 },
     opacity: { value: 1 },
     glass: { value: film },
+    // The street print translates the portrait by (16, 23) and scales by .92.
+    frame: {
+      value:
+        texture === edited
+          ? new THREE.Vector4(0.49, 0.56, 0.27, 0.325)
+          : new THREE.Vector4(0.529, 0.482, 0.248, 0.299),
+    },
+    focus: { value: 0 },
   };
   const shader = new THREE.ShaderMaterial({
     uniforms,
@@ -57,6 +65,8 @@ function print(texture: THREE.Texture, edited = texture, film = false) {
       uniform sampler2D picture, edit;
       uniform float light, reveal, opacity;
       uniform bool glass;
+      uniform vec4 frame;
+      uniform float focus;
       void main() {
         vec2 uv = vUV;
         float scan = smoothstep(0., .18, reveal*1.25 - uv.x - .06*(1.-uv.y));
@@ -68,7 +78,11 @@ function print(texture: THREE.Texture, edited = texture, film = false) {
           paper.rgb += vec3(.55,1.,.75) * (gloss + .035);
           paper.a = clamp(paper.a + gloss, 0., 1.);
         } else {
-          paper.rgb *= .93 + .07*uv.y;
+          vec2 offset = abs(uv-frame.xy) - frame.zw * (1. + .24*(1.-focus));
+          float edge = max(offset.x,offset.y);
+          float brackets = (1.-smoothstep(.004,.009,abs(edge))) * smoothstep(-.105,-.099,min(offset.x,offset.y));
+          paper.rgb *= .93 + .07*uv.y - .33*focus*smoothstep(-.025,.055,edge);
+          paper.rgb = mix(paper.rgb,vec3(.85,1.,.61),brackets*focus);
           paper.rgb += vec3(.87,1.,.87) * (gloss*.43 + .12*scan*(1.-scan));
         }
         gl_FragColor = vec4(paper.rgb, paper.a*opacity);
@@ -251,15 +265,17 @@ export async function createVetoScene(host: HTMLElement): Promise<JourneyScene> 
     camera,
     dispose: () => textures.forEach((texture) => texture.dispose()),
     update(progress, elapsed, aspect, pointerX, pointerY) {
-      const t = progress * 3;
+      const chapter = progress * 4;
+      const t = chapter < 2 ? chapter / 2 : chapter - 1;
       const smooth = THREE.MathUtils.smoothstep;
+      const identity = smooth(chapter, 0.04, 0.94) - smooth(chapter, 1.06, 1.96);
       const a = smooth(t, 0, 1),
         b = smooth(t, 1, 2),
         c = smooth(t, 2, 3);
       const focus = a - b,
         explode = b - c;
-      const cloak = 1 - smooth(t, 0.05, 0.72) + smooth(t, 1.14, 1.94);
-      const reveal = 1 - smooth(t, 0.22, 0.77) + smooth(t, 2.04, 2.8);
+      const cloak = 1 - smooth(chapter, 0.05, 0.72) + smooth(t, 1.14, 1.94);
+      const reveal = 1 - smooth(chapter, 0.22, 0.77) + smooth(t, 2.04, 2.8);
       const breath = Math.sin(elapsed * 0.72);
       const x = pointerX * 0.13,
         y = pointerY * 0.075;
@@ -275,6 +291,24 @@ export async function createVetoScene(host: HTMLElement): Promise<JourneyScene> 
       );
       left.rotation.set(-0.14 + 0.26 * explode, 0.46 - 0.72 * explode - 0.36 * focus, 0.16 - 0.27 * focus);
       right.rotation.set(-0.29 + 0.23 * c, -0.29 + 0.25 * c - 0.17 * focus, 0.09 - 0.2 * focus - 0.18 * c);
+      // Draw the two portraits together before explaining the attention links.
+      left.position.set(
+        THREE.MathUtils.lerp(left.position.x, -0.92, identity),
+        THREE.MathUtils.lerp(left.position.y, 0.48 + 0.025 * breath, identity),
+        THREE.MathUtils.lerp(left.position.z, -0.42, identity),
+      );
+      right.position.set(
+        THREE.MathUtils.lerp(right.position.x, 0.93, identity),
+        THREE.MathUtils.lerp(right.position.y, -0.28 - 0.025 * breath, identity),
+        THREE.MathUtils.lerp(right.position.z, 0.55, identity),
+      );
+      left.rotation.y += 0.12 * identity;
+      left.rotation.z += 0.14 * identity;
+      right.rotation.x += 0.23 * identity;
+      right.rotation.y += 0.28 * identity;
+      right.rotation.z -= 0.085 * identity;
+      source.material.uniforms.focus.value = smooth(identity, 0.3, 0.92);
+      result.material.uniforms.focus.value = smooth(identity, 0.55, 1);
       film.position.set(
         -0.18 + 0.34 * explode + 0.18 * c,
         0.18 + 0.19 * explode + 0.33 * (1 - cloak) - 0.18 * c,
@@ -301,12 +335,14 @@ export async function createVetoScene(host: HTMLElement): Promise<JourneyScene> 
         right.localToWorld(to);
         ring.quaternion.copy(left.quaternion);
         ring.position.copy(from);
-        ring.scale.setScalar(i < 4 ? 1 : cloak);
+        const links = 1 - smooth(identity, 0, 0.65);
+        ring.scale.setScalar((i < 4 ? 1 : cloak) * links);
+        query.scale.setScalar(links);
         query.visible = i < 4;
         query.position.copy(to);
         query.quaternion.copy(right.quaternion);
         uniforms.phase.value = ((elapsed * 0.46 + 0.219 * i + progress * 2) % 1) * 1.6 - 0.3;
-        uniforms.strength.value = (i < 4 ? 1 : cloak) * (0.95 - 0.23 * cloak);
+        uniforms.strength.value = (i < 4 ? 1 : cloak) * (0.95 - 0.23 * cloak) * links;
       });
 
       // Solve the perspective frustum from all four corners of each physical
@@ -323,9 +359,14 @@ export async function createVetoScene(host: HTMLElement): Promise<JourneyScene> 
         top = -Infinity,
         bottom = -Infinity;
       for (const plane of [source, result, film]) {
+        // Fit the film's footprint only while visible, easing continuously.
+        const footprint = plane === film ? cloak : 1;
         for (const u of [-1.084, 1.084])
           for (const v of [-1.084, 1.084]) {
-            corner.set(u, v, 0).applyMatrix4(plane.matrixWorld).applyQuaternion(inverse);
+            corner
+              .set(u * footprint, v * footprint, 0)
+              .applyMatrix4(plane.matrixWorld)
+              .applyQuaternion(inverse);
             r = Math.max(r, corner.z + corner.x / width);
             l = Math.max(l, corner.z - corner.x / width);
             top = Math.max(top, corner.z + corner.y / height);

@@ -31,6 +31,7 @@ export async function mountJourney(
   const header = shell.querySelector("header")!;
   const leaves = Array.from(words.querySelectorAll<HTMLElement>(".jy-leaf"));
   const stops = Array.from(rail.querySelectorAll("button"));
+  const lastStep = stops.length - 1;
   const media = matchMedia("(prefers-reduced-motion: reduce)");
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("webgl2", { alpha: true, antialias: true, premultipliedAlpha: true });
@@ -38,7 +39,9 @@ export async function mountJourney(
   const model =
     study === "gem"
       ? (await import("../gem/gem-scene")).createGemScene(host)
-      : await (await import("../veto/veto-scene")).createVetoScene(host);
+      : study === "veto"
+        ? await (await import("../veto/veto-scene")).createVetoScene(host)
+        : await (await import("./folio-scene")).createFolioScene(study, host);
   if (cancelled()) {
     release(model);
     return;
@@ -93,7 +96,7 @@ export async function mountJourney(
       const distance = target - progress;
       progress =
         Math.abs(distance) < 0.0002 || still ? target : progress + distance * (1 - Math.exp(-delta * 15));
-      select(Math.round(progress * 3));
+      select(Math.round(progress * lastStep));
     }
     if (!still) {
       elapsed += delta;
@@ -137,10 +140,11 @@ export async function mountJourney(
       "click",
       () => {
         if (track) {
-          const top = window.scrollY + root.getBoundingClientRect().top - headerHeight() + (run() * i) / 3;
+          const top =
+            window.scrollY + root.getBoundingClientRect().top - headerHeight() + (run() * i) / lastStep;
           window.scrollTo({ top, behavior: paused() ? "instant" : "smooth" });
         } else {
-          progress = i / 3;
+          progress = i / lastStep;
           select(i);
           wake();
         }

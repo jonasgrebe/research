@@ -39,6 +39,19 @@ export function gemLoss(point: ContourPoint, anchor: ContourPoint, target: Conto
   return clipAtZero ? Math.max(0, signed) : signed;
 }
 
+// Only the 2D view draws an SVG path. The 3D view projects the same segments
+// into its own coordinates and never needs the formatted 2D coordinates.
+function sampledContour(level: number, segments: LossContour["segments"]): LossContour {
+  let path: string | undefined;
+  return {
+    level,
+    segments,
+    get path() {
+      return path ??= segments.map(([a, b]) => `M${a.x.toFixed(3)},${a.y.toFixed(3)}L${b.x.toFixed(3)},${b.y.toFixed(3)}`).join("");
+    },
+  };
+}
+
 // Sample a triangular mesh to avoid the ambiguous saddle cells of marching
 // squares. Include both foci in the mesh so a small closed level set around a
 // teacher endpoint still has an interior vertex. Refine each crossed edge using
@@ -51,24 +64,17 @@ export function lossContours(anchor: ContourPoint, target: ContourPoint, eta: nu
   const xs = coordinates(width, [anchor.x - origin.x, target.x - origin.x]).map(x => x + origin.x);
   const ys = coordinates(height, [anchor.y - origin.y, target.y - origin.y]).map(y => y + origin.y);
   const cols = xs.length;
-  const points = ys.flatMap((y) => xs.map((x) => ({ x, y })));
-  const values = points.map((point) => gemLoss(point, anchor, target, eta, clipAtZero));
-  const triangles: [number, number, number][] = [];
-  for (let y = 0; y < ys.length - 1; y++) {
-    for (let x = 0; x < cols - 1; x++) {
-      const a = y * cols + x;
-      triangles.push([a, a + 1, a + cols + 1], [a, a + cols + 1, a + cols]);
-    }
-  }
-
-  return levels.map((level) => {
-    const separation = Math.hypot(anchor.x - target.x, anchor.y - target.y);
-    const heightAtTarget = separation / VELOCITY_UNIT;
+  type Segment = [ContourPoint, ContourPoint];
+  const traces: { level: number; segments: Segment[]; crossings: Map<number, ContourPoint> }[] = [];
+  const separation = Math.hypot(anchor.x - target.x, anchor.y - target.y);
+  const heightAtTarget = separation / VELOCITY_UNIT;
+  const contours = levels.map((level): LossContour => {
     if (eta >= 1 && level > heightAtTarget + 1e-12) return { level, segments: [], path: "" };
     if (eta >= 1 && Math.abs(level - heightAtTarget) < 1e-12) {
       // The maximum is attained at T alone when eta>1, or along the ray
       // extending from T away from A when eta=1 (triangle-inequality equality).
       if (eta > 1) return { level, segments: [], path: "", singleton: target };
+      if (!separation) return { level, segments: [], path: "" };
       const dx = (target.x - anchor.x) / separation;
       const dy = (target.y - anchor.y) / separation;
       const reach = Math.min(
@@ -78,43 +84,84 @@ export function lossContours(anchor: ContourPoint, target: ContourPoint, eta: nu
       const end = { x: target.x + reach * dx, y: target.y + reach * dy };
       return { level, segments: [[target, end]], path: `M${target.x},${target.y}L${end.x},${end.y}` };
     }
-    const intersections = new Map<string, ContourPoint>();
-    const segments: [ContourPoint, ContourPoint][] = [];
-    const crossing = (i: number, j: number): ContourPoint => {
-      const key = i < j ? `${i}:${j}` : `${j}:${i}`;
-      const cached = intersections.get(key);
-      if (cached) return cached;
-      const start = points[i];
-      const end = points[j];
-      if (values[i] === level) return start;
-      if (values[j] === level) return end;
-      let lo = 0;
-      let hi = 1;
-      const startAbove = values[i] > level;
-      for (let iteration = 0; iteration < 18; iteration++) {
-        const t = (lo + hi) / 2;
-        const point = { x: start.x + t * (end.x - start.x), y: start.y + t * (end.y - start.y) };
-        if ((gemLoss(point, anchor, target, eta, clipAtZero) > level) === startAbove) lo = t;
-        else hi = t;
-      }
-      const t = (lo + hi) / 2;
-      const point = { x: start.x + t * (end.x - start.x), y: start.y + t * (end.y - start.y) };
-      intersections.set(key, point);
-      return point;
-    };
-    for (const [a, b, c] of triangles) {
-      const hit: ContourPoint[] = [];
-      for (const [i, j] of [[a, b], [b, c], [c, a]]) {
-        if ((values[i] >= level) !== (values[j] >= level)) hit.push(crossing(i, j));
-      }
-      if (hit.length === 2 && Math.hypot(hit[0].x - hit[1].x, hit[0].y - hit[1].y) > 1e-7) {
-        segments.push([hit[0], hit[1]]);
-      }
-    }
-    return {
-      level,
-      segments,
-      path: segments.map(([a, b]) => `M${a.x.toFixed(3)},${a.y.toFixed(3)}L${b.x.toFixed(3)},${b.y.toFixed(3)}`).join(""),
-    };
+    const segments: Segment[] = [];
+    traces.push({ level, segments, crossings: new Map() });
+    return sampledContour(level, segments);
   });
+  if (!traces.length) return contours;
+  // Sort just the work list. Callers still receive levels in the requested order.
+  traces.sort((a, b) => a.level - b.level);
+
+  // The number of levels at or below each vertex identifies its interval.
+  // A triangle visits just the levels between its lowest and highest intervals.
+  const values = new Float64Array(cols * ys.length);
+  const intervals = new Uint32Array(values.length);
+  let index = 0;
+  for (const y of ys) {
+    for (const x of xs) {
+      const value = gemLoss({ x, y }, anchor, target, eta, clipAtZero);
+      let lo = 0, hi = traces.length;
+      while (lo < hi) {
+        const mid = (lo + hi) >>> 1;
+        if (traces[mid].level <= value) lo = mid + 1;
+        else hi = mid;
+      }
+      values[index] = value;
+      intervals[index++] = lo;
+    }
+  }
+  function crossing(i: number, j: number, trace: typeof traces[number]) {
+    const { level, crossings } = trace;
+    const key = Math.min(i, j) * values.length + Math.max(i, j);
+    const cached = crossings.get(key);
+    if (cached) return cached;
+    const x = xs[i % cols], y = ys[Math.floor(i / cols)];
+    const endX = xs[j % cols], endY = ys[Math.floor(j / cols)];
+    if (values[i] === level) return { x, y };
+    if (values[j] === level) return { x: endX, y: endY };
+    const dx = endX - x, dy = endY - y;
+    const startAbove = values[i] > level;
+    let lo = 0, hi = 1;
+    for (let iteration = 0; iteration < 18; iteration++) {
+      const t = (lo + hi) / 2;
+      const px = x + t * dx, py = y + t * dy;
+      // Use the ordinary Euclidean norm in the bounded viewport. At ties
+      // retain gemLoss's exact rounding (including mesh-aligned crossings).
+      const attraction = Math.sqrt((px - anchor.x) ** 2 + (py - anchor.y) ** 2);
+      const repulsion = eta * Math.sqrt((px - target.x) ** 2 + (py - target.y) ** 2);
+      const signed = (attraction - repulsion) / VELOCITY_UNIT;
+      const above = Math.abs(signed - level) > 1e-12
+        ? signed > level
+        : gemLoss({ x: px, y: py }, anchor, target, eta, clipAtZero) > level;
+      if (above === startAbove) lo = t;
+      else hi = t;
+    }
+    const t = (lo + hi) / 2;
+    const point = { x: x + t * dx, y: y + t * dy };
+    crossings.set(key, point);
+    return point;
+  }
+
+  function triangle(a: number, b: number, c: number) {
+    const ia = intervals[a], ib = intervals[b], ic = intervals[c];
+    const end = Math.max(ia, ib, ic);
+    for (let k = Math.min(ia, ib, ic); k < end; k++) {
+      // Exactly two edges cross. Preserve the edge order AB, BC, CA so the
+      // labels, which sample every third segment, stay in the same positions.
+      const trace = traces[k];
+      const p = (ia > k) !== (ib > k) ? crossing(a, b, trace) : crossing(b, c, trace);
+      const q = (ic > k) !== (ia > k) ? crossing(c, a, trace) : crossing(b, c, trace);
+      if (Math.hypot(p.x - q.x, p.y - q.y) > 1e-7) trace.segments.push([p, q]);
+    }
+  }
+
+  for (let y = 0; y < ys.length - 1; y++) {
+    for (let x = 0; x < cols - 1; x++) {
+      const a = y * cols + x, c = a + cols + 1;
+      if (intervals[a] === intervals[c] && intervals[a] === intervals[a + 1] && intervals[a] === intervals[a + cols]) continue;
+      triangle(a, a + 1, c);
+      triangle(a, c, a + cols);
+    }
+  }
+  return contours;
 }

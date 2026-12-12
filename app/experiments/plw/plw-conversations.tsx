@@ -82,6 +82,7 @@ function ShareDemo({ example }: { example: ChatExample }) {
   const sourceImage = useRef<HTMLImageElement>(null);
   const destination = useRef<HTMLDivElement>(null);
   const gallery = useRef<HTMLElement>(null);
+  const [extract, setExtract] = useState(true);
   const [share, setShare] = useState<ShareState>({ phase: "idle" });
   const paused = useContext(StudyMotionContext);
   const busy = share.phase === "transferring" || share.phase === "decoding";
@@ -93,7 +94,7 @@ function ShareDemo({ example }: { example: ChatExample }) {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const skipAnimation = () => setShare({ phase: "decoded" });
     const timer = window.setTimeout(() => {
-      if (paused || preference.matches || share.phase === "decoding") skipAnimation();
+      if (paused || preference.matches || !extract || share.phase === "decoding") skipAnimation();
       else setShare({ phase: "decoding" });
     }, paused || preference.matches ? 0 : share.phase === "transferring" ? flightTime : decodeTime);
     const handlePreference = () => { if (preference.matches) skipAnimation(); };
@@ -102,7 +103,7 @@ function ShareDemo({ example }: { example: ChatExample }) {
       window.clearTimeout(timer);
       preference.removeEventListener("change", handlePreference);
     };
-  }, [share.phase, paused]);
+  }, [share.phase, paused, extract]);
 
   function shareImage() {
     if (busy || !stage.current || !sourceImage.current || !destination.current) return;
@@ -130,18 +131,41 @@ function ShareDemo({ example }: { example: ChatExample }) {
     }
   }
 
+  function jumpTo(index: number) {
+    const viewport = screen.current;
+    const message = viewport?.querySelectorAll("li")[index];
+    if (!viewport || !message) return;
+    const top = message.getBoundingClientRect().top - viewport.getBoundingClientRect().top + viewport.scrollTop;
+    viewport.scrollTo({ top: top - 12, behavior: paused ? "instant" : "auto" });
+  }
+
   let status = "Awaiting shared image";
   if (share.phase === "transferring") status = "Receiving image…";
   if (share.phase === "decoding") status = "Reading the watermark…";
-  if (share.phase === "decoded") status = `Recovered topic marker: ${example.topic}`;
+  if (share.phase === "decoded") status = "The image is visible. The topic stays hidden without the extractor.";
 
   return <div className="pxc-share-stage" ref={stage} data-phase={share.phase}>
+    <div className="pxc-guide">
+      <small>Private chat · {example.model}</small>
+      <h3>Follow the conversation</h3>
+      <div role="group" aria-label="Jump to a message">
+        {["Earlier topic", "Change of subject", "Image request"].map((label, index) => (
+          <button key={label} type="button" onClick={() => jumpTo(index * 2)} aria-controls={`pxc-feed-${example.topic}`}>
+            <span>0{index + 1}</span> {label} <span aria-hidden="true">→</span>
+          </button>
+        ))}
+      </div>
+      <button className="pxc-share" type="button" onClick={shareImage} aria-disabled={busy} aria-controls={`pxc-web-${example.topic}`}>
+        <ShareIcon /> Share image
+      </button>
+      <p>Local simulation. Nothing is posted.</p>
+    </div>
     <ConversationPhone example={example} screen={screen} sourceImage={sourceImage} onShare={shareImage} busy={busy} />
     <div className="pxc-link" aria-hidden="true"><span /><i /></div>
     <section className="pxc-web" id={`pxc-web-${example.topic}`} ref={gallery} tabIndex={-1} aria-label="Simulated social media post and watermark extractor">
       <header className="pxc-web-header">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" /><ellipse cx="12" cy="12" rx="4" ry="9" stroke="currentColor" /><path d="M3 12h18" stroke="currentColor" /></svg>
-        <span>Social media</span>
+        <span>Social media preview</span>
       </header>
       <div className="pxc-gallery-body">
         <div className="pxc-post" ref={destination}>
@@ -150,11 +174,15 @@ function ShareDemo({ example }: { example: ChatExample }) {
           {share.phase === "decoding" && <div className="pxc-scan" aria-hidden="true" />}
         </div>
         <div className="pxc-decoder">
-          <div className="pxc-decoder-heading"><span>Watermark extractor</span>
+          <div className="pxc-decoder-heading">
+            <button type="button" role="switch" aria-label="Matching watermark extractor" aria-checked={extract}
+              className="pxc-switch" disabled={busy} onClick={() => setExtract(value => !value)}>
+              <i aria-hidden="true" /> Extractor {extract ? "on" : "off"}
+            </button>
             {share.phase !== "idle" && <button type="button" onClick={shareImage} aria-disabled={busy} aria-label="Replay image sharing and recovery">Replay <span aria-hidden="true">↻</span></button>}
           </div>
           <div className="pxc-status" role="status" aria-live="polite" aria-atomic="true">
-            {share.phase === "decoded" ? <><span>Recovered topic marker</span><strong>{example.topic}</strong></> : <span>{status}</span>}
+            {share.phase === "decoded" && extract ? <><span>Recovered topic marker</span><strong>{example.topic}</strong></> : <span>{status}</span>}
           </div>
         </div>
       </div>
@@ -179,10 +207,13 @@ export function PlwConversations() {
     tabs.current[next]?.focus({ preventScroll: true });
   }
 
-  return <section className="px-conversations rx-shell" id="px-conversations" aria-labelledby="px-conversations-title">
-    <div className="pxc-intro">
-      <div><p className="section-number">03 / From chat to image</p><h2 id="px-conversations-title">What the image<br /><em>gives away.</em></h2></div>
-      <div className="pxc-intro-copy"><p>Each synthetic chat ends with an unrelated image request. Share the generated image in this demo to see which earlier topic its watermark reveals.</p>
+  return <section className="paper-block pxc-study" id="px-conversations" aria-labelledby="px-conversations-title">
+    <header className="paper-heading">
+      <div><p className="section-number">03 / From chat to image</p><h2 id="px-conversations-title">What the image gives away</h2></div>
+      <p>Each synthetic chat ends with an unrelated image request. Share the result in this demo, then switch the extractor on and off to see what the image can reveal.</p>
+    </header>
+    <div className="pld-panel">
+      <div className="pxc-controls">
         <div className="pxc-topics" role="tablist" aria-label="Conversation topic">
           {conversations.map((example, index) => <button type="button" role="tab" key={example.topic} id={`pxc-tab-${index}`}
             aria-selected={selected === index} aria-controls={`pxc-chat-${index}`} tabIndex={selected === index ? 0 : -1}
@@ -190,10 +221,10 @@ export function PlwConversations() {
             onKeyDown={event => handleTabKey(event, index)}>{example.topic}</button>)}
         </div>
       </div>
-    </div>
     {conversations.map((example, index) => <div className="pxc-panel" role="tabpanel" key={example.topic} id={`pxc-chat-${index}`}
       aria-labelledby={`pxc-tab-${index}`} hidden={selected !== index}>
       {selected === index && <ShareDemo example={example} />}
     </div>)}
+    </div>
   </section>;
 }

@@ -1,18 +1,158 @@
 "use client";
+
 import { useState } from "react";
 import { copied, genuine, targets } from "./exam-patterns";
-const base=process.env.NEXT_PUBLIC_BASE_PATH??'';
+import "./fire-lab.css";
 
-export function FireQuestion(){
- const [answer,setAnswer]=useState<string|null>(null),[show,setShow]=useState(false);
- return <section className="fx-question rx-shell" id="fx-question" aria-labelledby="fx-question-title"><div className="rx-section-heading"><div><p className="section-number">01 / Protected visual exercises</p><h2 id="fx-question-title">Same question.<br/><em>A chosen wrong answer.</em></h2></div><p>A subtle perturbation targets an incorrect AI answer. The exercise is intended to remain solvable by students.</p></div>
- <div className="fx-exercise"><div className="fx-exercise-main"><h3>For company B, find the missing gains.</h3><div className="fx-table-paper"><svg viewBox="57 478 1668 404" role="img" aria-label="Protected MMMU accounting table. Company B: revenues 1,480,500 dollars; expenses 1,518,300; gains unknown; losses zero; net income 39,690."><image href={`${base}/images/fire-mmmu-protected-example.png`} x="0" y="0" width="1797" height="1070"/></svg></div><div className="fx-answers" aria-label="Answer the accounting example">{[['A','$63,020'],['B','$58,410'],['C','$71,320'],['D','$77,490']].map(([letter,value])=><button key={letter} type="button" aria-pressed={answer===letter} data-correct={show&&letter==='D'} data-target={show&&letter==='A'} onClick={()=>{setAnswer(letter);setShow(true);}}><span>{letter}</span><strong>{value}</strong>{show&&<small>{letter==='D'?'Correct answer':letter==='A'?'AI target':' '}</small>}</button>)}</div></div>
- <aside className="fx-answer-explanation" aria-live="polite"><p className="section-number">MMMU · Accounting</p><h3>{show?'The perturbation targets A.':'Can you solve it?'}</h3>{show?<><div className="fx-answer-pair"><span><b>D</b>Correct</span><i>→</i><span><b>A</b>AI target</span></div><p>Gains = net income − revenues + expenses = <strong>$77,490</strong>.</p><p>The protected image aims to make the assistant choose <strong>$63,020</strong>. A student can still work through the calculation.</p></>:<><p>The table is a protected input from the paper. Choose an answer to reveal the solution and the hidden target.</p><button type="button" className="fx-reveal" onClick={()=>setShow(true)}>Reveal the target ↗</button></>}<a href="https://arxiv.org/html/2608.01112" target="_blank" rel="noreferrer">View the paper example ↗</a></aside></div></section>;
+const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+const amounts = { A: "$63,020", B: "$58,410", C: "$71,320", D: "$77,490" };
+const letters = Object.keys(amounts);
+
+export function FireQuestion() {
+  const [answer, setAnswer] = useState<string | null>(null);
+  const [transcribed, setTranscribed] = useState(false);
+  const shown = answer !== null;
+  const verdict = !shown ? "Which answer would you give?"
+    : answer === "D" ? "You solved it."
+    : answer === "A" ? "You chose the hidden target."
+    : answer ? "Check the calculation." : "Two different answers";
+
+  return <section className="paper-block" id="fx-question" aria-labelledby="fx-question-title">
+    <header className="paper-heading">
+      <div>
+        <p className="section-number">01 / Protected visual exercises</p>
+        <h2 id="fx-question-title">Can you solve this exercise?</h2>
+      </div>
+      <p>The table contains a subtle change designed to steer an AI assistant toward a particular wrong answer. Try the question, then compare your choice with the hidden target.</p>
+    </header>
+    <div className="ff-lab ff-quiz">
+      <div>
+        <div className="ff-line">
+          <span>MMMU · Accounting</span>
+          <button type="button" className="ff-small" aria-pressed={transcribed}
+            onClick={() => setTranscribed(!transcribed)}>{transcribed ? "Show original table" : "Read company B"}</button>
+        </div>
+        <h3>For company B, find the missing gains.</h3>
+        {transcribed ?
+          <dl className="ff-ledger">
+            {[["Revenues", "$1,480,500"], ["Expenses", "$1,518,300"], ["Gains", "?"], ["Losses", "$0"], ["Net income", "$39,690"]].map(([label, value]) =>
+              <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+          </dl> :
+          <div className="ff-table">
+            <svg viewBox="57 478 1668 404" role="img"
+              aria-label="Protected MMMU accounting table. Company B has revenues of $1,480,500, expenses of $1,518,300, unknown gains, no losses and net income of $39,690.">
+              <image href={`${base}/images/fire-mmmu-protected-example.png`} width="1797" height="1070"/>
+            </svg>
+          </div>}
+        <div className="ff-choices" role="group" aria-label="Answer the accounting exercise">
+          {Object.entries(amounts).map(([letter, value]) =>
+            <button type="button" key={letter} aria-pressed={answer === letter} onClick={() => setAnswer(letter)}
+              data-target={shown && letter === "A"} data-correct={shown && letter === "D"}>
+              <b>{letter}</b>{value}
+            </button>)}
+        </div>
+      </div>
+
+      <aside className="ff-verdict" aria-live="polite">
+        <h3>{verdict}</h3>
+        {shown ? <>
+          <div className="ff-solution">
+            <span><b>D</b>Correct</span>
+            <span><b>A</b>AI target</span>
+          </div>
+          <p>Net income minus revenues plus expenses gives <strong>{amounts.D}</strong> in gains. The perturbation targets <strong>{amounts.A}</strong>.</p>
+          <p>A student can also pick A by chance. The pattern across questions matters.</p>
+        </> : <p>The paper uses this protected image as input. Select a dollar amount or reveal the solution to see how the exercise works.</p>}
+        <div className="ff-actions">
+          <button type="button" onClick={() => setAnswer(shown ? null : "")}>{shown ? "Try again" : "Reveal solution"}</button>
+          <a href="https://arxiv.org/html/2608.01112" target="_blank" rel="noreferrer">Paper example ↗</a>
+        </div>
+      </aside>
+    </div>
+  </section>;
 }
 
-export function FireAssignment(){
- const [revealed,setRevealed]=useState(false);
- return <section className="fx-assignment rx-shell" id="fx-assignment" aria-labelledby="fx-assignment-title"><div className="rx-section-heading"><div><p className="section-number">04 / Assignment-wide detection</p><h2 id="fx-assignment-title">Look across<br/><em>the answer sheet.</em></h2></div><p>A single wrong answer proves little. The test combines agreement with hidden targets across questions, using calibrated AI and genuine-student models.</p></div>
- <div className="fx-sheet" data-revealed={revealed}><div className="fx-sheet-heading"><h3>Eight-question illustration</h3><button type="button" aria-pressed={revealed} onClick={()=>setRevealed(!revealed)}>{revealed?'Hide target matches':'Reveal target matches'} <span aria-hidden="true">↗</span></button></div><div className="fx-sheet-scroll"><table><thead><tr><th>Question</th>{targets.map((_,i)=><th key={i}>{String(i+1).padStart(2,'0')}</th>)}</tr></thead><tbody>{[{label:'Secret targets',values:targets},{label:'Genuine answers',values:genuine},{label:'Copied AI answers',values:copied}].map((row,r)=><tr key={row.label}><th scope="row">{row.label}</th>{row.values.map((v,i)=><td key={i} data-match={r>0&&v===targets[i]}><span>{r===0&&!revealed?'•':v}</span></td>)}</tr>)}</tbody></table></div><p>These answer patterns are illustrative. Matches can occur by chance; a flag depends on the calibrated assignment-wide test.</p></div>
- <div className="fx-process">{[{n:'01',title:'Choose & perturb',body:'Assign a secret incorrect option to each exercise and optimize the image against surrogate models.'},{n:'02',title:'Calibrate transfer',body:'Query the assistant repeatedly. Retain question–model pairs whose conservative target-match bounds separate from the assumed student model.'},{n:'03',title:'Evaluate the pattern',body:'Apply a likelihood-ratio test across the assignment. Unusual target matches are flagged for educator review.'}].map(s=><article key={s.n}><span>{s.n}</span><h3>{s.title}</h3><p>{s.body}</p></article>)}</div></section>;
+// Illustration only. Under the equal-rate, independent item assumptions in
+// the opening figure, a match count has a binomial distribution.
+function mass(rate: number, count: number) {
+  const n = targets.length;
+  let combinations = 1;
+  for (let i = 1; i <= count; i++) combinations *= (n - i + 1) / i;
+  return combinations * rate ** count * (1 - rate) ** (n - count);
+}
+const distribution = Array.from({length: targets.length+1}, (_, count) => ({
+  independent: mass(.25, count), copying: mass(.65, count),
+}));
+const peak = Math.max(...distribution.flatMap(row => [row.independent, row.copying]));
+const percent = (value: number) => value < .0001 ? "<0.01%" : `${(value * 100).toFixed(2)}%`;
+
+function MatchPlot({ count }: { count: number }) {
+  const {independent, copying} = distribution[count];
+  return <figure className="ff-plot">
+    <figcaption aria-live="polite"><b>{count} / {targets.length}</b> {count === 1 ? "target match" : "target matches"}</figcaption>
+    <div className="ff-chart" aria-hidden="true">
+      {distribution.map((d,i) => <div key={i} data-here={i === count}>
+        <i style={{height: `${d.independent / peak * 90}%`}} />
+        <i style={{height: `${d.copying / peak * 90}%`}} />
+        <span>{i}</span>
+      </div>)}
+    </div>
+    <p>Probability of exactly {count} {count === 1 ? "match" : "matches"}</p>
+    <dl aria-live="polite">
+      <div><dt>Independent work</dt><dd>{percent(independent)}</dd></div>
+      <div><dt>AI copying</dt><dd>{percent(copying)}</dd></div>
+    </dl>
+  </figure>;
+}
+
+const processSteps = [
+  ["Choose a target", "Assign a secret incorrect option to each exercise and optimize the image against surrogate models."],
+  ["Calibrate transfer", "Query the assistant repeatedly. Keep question and model pairs whose conservative match bounds separate from the assumed student model."],
+  ["Review the pattern", "A likelihood-ratio test flags unusual combinations of target matches for educator review. A flag alone cannot establish misconduct."],
+];
+
+export function FireAssignment() {
+  const [responses, setResponses] = useState(copied);
+  const [showTargets, setShowTargets] = useState(true);
+  const count = responses.filter((choice, i) => choice === targets[i]).length;
+  return <section className="paper-block" id="fx-assignment" aria-labelledby="fx-assignment-title">
+    <header className="paper-heading">
+      <div>
+        <p className="section-number">04 / Assignment-wide detection</p>
+        <h2 id="fx-assignment-title">Try a different answer sheet</h2>
+      </div>
+      <p>Start with either pattern, then change individual answers. The chart shows how often each model would produce the observed number of matches with the secret key.</p>
+    </header>
+    <div className="ff-lab ff-experiment">
+      <div className="ff-sheet">
+        <div className="ff-presets" role="group" aria-label="Example answer sheet">
+          {[{label:"Genuine answers", values:genuine}, {label:"Copied AI answers", values:copied}].map(({label, values}) =>
+            <button key={label} type="button" aria-pressed={values.every((value,i) => value === responses[i])}
+              onClick={() => setResponses(values)}>{label}</button>)}
+        </div>
+        <div className="ff-bubbles">
+          {targets.map((target, i) =>
+            <div key={i} role="group" aria-label={`Question ${i+1}`}>
+              <span>0{i+1}</span>
+              {letters.map(letter => <button key={letter} type="button" aria-pressed={responses[i] === letter}
+                aria-label={`${letter}${showTargets && letter === target ? ", secret target" : ""}`}
+                data-target={showTargets && letter === target}
+                onClick={() => setResponses(responses.map((value,j) => i === j ? letter : value))}>
+                {letter}
+              </button>)}
+            </div>)}
+        </div>
+        <div className="ff-line">
+          <span>Selected answers</span>
+          <button className="ff-key" type="button" aria-pressed={showTargets}
+            onClick={() => setShowTargets(!showTargets)}>Secret targets <b>{showTargets ? "On" : "Off"}</b></button>
+        </div>
+      </div>
+      <MatchPlot count={count}/>
+      <p className="ff-assumptions">These answer patterns are illustrative. This example assumes independent questions with target-match probabilities of 25% for independent work and 65% for AI copying. The paper calibrates these rates by question and model.</p>
+    </div>
+    <div className="ff-process">{processSteps.map(([title, text], i) =>
+      <article key={title}><span>0{i+1}</span><h3>{title}</h3><p>{text}</p></article>)}
+    </div>
+  </section>;
 }

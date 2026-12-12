@@ -1,4 +1,6 @@
+import { createGemRelief } from "./gem-relief";
 import * as THREE from "three";
+import { generationDiagram } from "./gem-generation";
 import { anchor, target, studentOnBoundary } from "./card-geometry.mjs";
 import type { JourneyScene } from "../shared/journey-types";
 
@@ -7,103 +9,6 @@ const size = 4;
 const position = (p: Point) => new THREE.Vector3(size * (p.x / 218 - 0.5), 0, size * (p.y / 218 - 0.5));
 const teachers = [position(anchor), position(target)];
 const colors = [0x9de6ff, 0xff9a81, 0xfff9e6];
-
-// A common coordinate system for the hinged surface, its cut edge, and
-// the vector drawing. Only the vertical display scale changes on the lift.
-const field = `
-  uniform vec2 anchor, target;
-  uniform float eta, lift;
-  float signedLoss(vec2 p) { return length(p-anchor) - eta*length(p-target); }
-  float heightAt(vec2 p) { return max(0., signedLoss(p))*lift; }
-`;
-const vertex =
-  field +
-  `
-  varying vec2 plane;
-  varying float wall;
-  varying vec3 world;
-  void main() {
-    plane=position.xz;
-    wall=-position.y;
-    world=vec3(plane.x,mix(heightAt(plane),-.14,wall),plane.y);
-    gl_Position=projectionMatrix * modelViewMatrix * vec4(world,1.);
-  }`;
-const fragment =
-  field +
-  `
-  varying vec2 plane;
-  varying float wall;
-  varying vec3 world;
-  uniform float time;
-  float line(float d,float w) {return 1.-smoothstep(w-.48,w+.48,abs(d)/max(fwidth(d),.0001));}
-  float bands(float d,float w) {
-    return 1.-smoothstep(w-.42,w+.42,abs(fract(d+.5)-.5)/max(fwidth(d),.0001));
-  }
-  void main() {
-    float s=signedLoss(plane);
-    vec2 g=normalize(plane-anchor)-eta*normalize(plane-target);
-    vec3 n=normalize(vec3(-g.x*lift,1.,-g.y*lift));
-    vec3 v=normalize(cameraPosition-world);
-    vec3 sun=normalize(vec3(-.72,.81,.53));
-    vec3 h=normalize(sun+v);
-    vec3 base=mix(vec3(.012,.06,.20),vec3(.12,.48,1.),exp(-1.5*distance(plane,anchor)));
-    float fade=smoothstep(.0,2.4,s);
-    vec3 warm=mix(vec3(.30,.078,.147),vec3(1.,.30,.155),fade);
-    warm*=.42+.59*max(dot(sun,n),0.);
-    warm+=vec3(.52,.25,.16)*pow(max(dot(n,h),.0),18.);
-    warm+=vec3(.19,.095,.08)*pow(1.-max(dot(v,n),.0),3.);
-    vec3 ink=mix(base,warm,smoothstep(-.004,.004,s));
-    float contours=bands(s*7.,.70);
-    float grid=max(bands(plane.x*5.,.45),bands(plane.y*5.,.45));
-    float sweep=exp(-pow(abs(plane.x*.5+plane.y*.83+sin(time*.53)*2.8),2.)*5.);
-    ink+=vec3(.89,.94,1.)*(grid*.034+contours*(s<0.?.088:.24)+sweep*.064);
-    ink+=vec3(.51,.76,1.)*(line(s,1.20)+exp(-abs(s)*8.)*.21);
-    float edge=max(abs(plane.x),abs(plane.y));
-    if(wall>.00001) {
-      ink=mix(base*.33,vec3(.14,.08,.14),smoothstep(.0,.25,s));
-      ink+=vec3(.14,.095,.09)*bands(world.y*10.,.57);
-      ink+=vec3(.33,.56,.94)*exp(-wall*14.);
-    } else {
-      ink+=vec3(.69,.85,.98)*line(2.-edge,2.3);
-    }
-    gl_FragColor=vec4(ink,1.);
-    #include <colorspace_fragment>
-  }`;
-
-function relief() {
-  const mesh = new THREE.PlaneGeometry(size, size, 160, 160).rotateX(-Math.PI / 2);
-  // A continuous skirt shares the edge vertices of the top surface.
-  const skirt = new THREE.BufferGeometry();
-  const vertices: number[] = [],
-    indices: number[] = [];
-  for (let side = 0; side < 4; side++) {
-    for (let i = 0; i <= 160; i++) {
-      const point = new THREE.Vector3(i / 40 - 2, 0, 2).applyAxisAngle(
-        new THREE.Vector3(0, 1, 0),
-        (side * Math.PI) / 2,
-      );
-      const n = vertices.length / 3;
-      vertices.push(point.x, 0, point.z, point.x, -1, point.z);
-      if (i) indices.push(n - 2, n - 1, n, n - 1, n + 1, n);
-    }
-  }
-  skirt.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
-  skirt.setIndex(indices);
-  const uniforms = {
-    anchor: { value: new THREE.Vector2(teachers[0].x, teachers[0].z) },
-    target: { value: new THREE.Vector2(teachers[1].x, teachers[1].z) },
-    eta: { value: 0.75 },
-    lift: { value: 0.6 },
-    time: { value: 0 },
-  };
-  const shader = new THREE.ShaderMaterial({
-    uniforms,
-    vertexShader: vertex,
-    fragmentShader: fragment,
-    side: THREE.DoubleSide,
-  });
-  return { top: new THREE.Mesh(mesh, shader), edge: new THREE.Mesh(skirt, shader), uniforms };
-}
 
 function label(text: string, color: string) {
   const c = document.createElement("canvas");
@@ -131,7 +36,9 @@ function label(text: string, color: string) {
 export function createGemScene(host: HTMLElement): JourneyScene {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 60);
-  const { top, edge, uniforms } = relief();
+  const { top, edge, uniforms } = createGemRelief();
+  uniforms.anchor.value.set(teachers[0].x, teachers[0].z);
+  uniforms.target.value.set(teachers[1].x, teachers[1].z);
   const plane = new THREE.Group();
   scene.add(top, edge, plane);
   const outline = new THREE.LineLoop(
@@ -197,6 +104,11 @@ export function createGemScene(host: HTMLElement): JourneyScene {
   let orbit = 0,
     tilt = 0;
   const weight = host.querySelector<HTMLElement>(".jy-weight")!;
+  const graph = new THREE.Group();
+  graph.add(...scene.children);
+  scene.add(graph, camera);
+  const example = generationDiagram();
+  camera.add(example.group);
   return {
     camera,
     scene,
@@ -205,13 +117,17 @@ export function createGemScene(host: HTMLElement): JourneyScene {
       tilt = THREE.MathUtils.clamp(tilt + dy, -0.2, 0.35);
     },
     update(progress, time, aspect, x, y) {
-      const t = progress * 3;
+      const chapter = progress * 4;
+      const t = chapter < 2 ? chapter * 0.5 : chapter - 1;
+      const enter = smooth(chapter, 0.04, 0.88);
+      const leave = smooth(chapter, 1.12, 1.96);
+      const why = enter - leave;
       const a = smooth(t, 0, 1),
         b = smooth(t, 1, 2),
         c = smooth(t, 2, 3);
       const flat = a - b;
       const eta = 0.78 + 0.77 * c;
-      const value = "η = " + eta.toFixed(2);
+      const value = why > 0.5 ? "Text → Image" : "η = " + eta.toFixed(2);
       if (weight.textContent !== value) weight.textContent = value;
       const lift = 0.72 * (1 - flat);
       const offset = 2.24 - 2.13 * flat;
@@ -253,6 +169,18 @@ export function createGemScene(host: HTMLElement): JourneyScene {
         .add(aim);
       camera.lookAt(aim);
       camera.updateMatrixWorld();
+      // Pass the text-to-image diagram above the graph in camera space so that
+      // orbiting the surface never brings it in front of the example.
+      graph.visible = why < 0.999;
+      graph.position
+        .set(0, -Math.pow(why, 1.25) * (distance / range + 3.8), 0)
+        .applyQuaternion(camera.quaternion);
+      example.group.visible = why > 0;
+      if (why > 0) {
+        example.update(aspect, x, y, time, enter + leave - 1, orbit, tilt);
+        example.group.position.set(0, Math.pow(1 - why, 1.25) * 6.1, -10);
+      }
+      if (!graph.visible) return;
       const width = host.clientWidth;
       for (const [i, { p, stem, ring, shaft, pin, tag, tip }] of steps.entries()) {
         const height = lift * Math.max(0, p.distanceTo(teachers[0]) - eta * p.distanceTo(teachers[1]));

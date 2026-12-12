@@ -1,65 +1,65 @@
 .gem-loss-surface {
-  --gem-surface-negative: #244fae;
-  --gem-surface-zero: #5279d4;
-  --gem-surface-positive: #b52f2d;
-  position: relative;
-  width: 100%;
-  min-width: 0;
+  --gem-surface-negative:#234982; --gem-surface-zero:#639fdf; --gem-surface-positive:#ed816c;
+  position:relative; width:100%; min-width:0;
 }
-[data-theme="dark"] .gem-loss-surface {
-  --gem-surface-negative: #335eb7;
-  --gem-surface-zero: #678be5;
-  --gem-surface-positive: #d14b41;
+.gem-surface-topline {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px}
+.gem-surface-topline output {color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.gem-surface-topline strong {color:var(--text);font-weight:550;margin-left:4px}
+.gem-loss-surface .gem-surface-topline button {display:flex;align-items:center;gap:6px;min-height:40px;font-size:13px;color:var(--muted);cursor:pointer}
+.gem-surface-topline button svg {width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.gem-surface-topline button:hover {color:var(--text)}
+.gem-surface-topline button:focus-visible {outline:2px solid var(--accent);outline-offset:4px}
+.gem-loss-surface .gem-surface-canvas {
+  display:block;width:100%;height:auto;overflow:hidden;cursor:grab;touch-action:none;outline:none;user-select:none;
+  background:radial-gradient(ellipse at 48% 55%,#5f9ae919,transparent 67%)
 }
-.gem-surface-topline { display: flex; justify-content: flex-end; padding: 10px 19px 0; }
-.gem-surface-topline button { border: 0; padding: 6px 0; background: none; color: var(--muted); font: inherit; font-size: 11px; cursor: pointer; }
-.gem-surface-topline button:hover { color: var(--text); }
-.gem-surface-topline button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-.gem-loss-surface .gem-surface-canvas { display: block; width: 100%; height: auto; overflow: hidden; cursor: grab; touch-action: none; outline: none; user-select: none; }
-.gem-loss-surface .gem-surface-canvas[data-dragging="true"] { cursor: grabbing; }
-.gem-loss-surface .gem-surface-canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
-.gem-surface-base { fill: color-mix(in srgb, var(--muted) 3%, var(--surface)); stroke: none; }
-.gem-surface-grid { stroke: var(--muted); stroke-width: .75; stroke-opacity: .2; fill: none; }
-.gem-surface-zero-plane { stroke: var(--muted); stroke-width: 1; stroke-opacity: .45; stroke-dasharray: 4 5; fill: none; }
-.gem-surface-mesh { opacity: .96; pointer-events: none; }
-.gem-surface-mesh canvas { display: block; width: 100%; height: 100%; }
-.gem-surface-projected-contours { fill: none; stroke: var(--muted); stroke-width: 1; stroke-opacity: .42; stroke-dasharray: 2 3; pointer-events: none; }
-.gem-surface-projected-contours .is-minor { stroke-width: .7; stroke-opacity: .45; }
-.gem-surface-base-outline { fill: none; stroke: var(--muted); stroke-opacity: .4; stroke-width: 1; }
-.gem-surface-axes { stroke: var(--muted); stroke-width: 1; fill: none; pointer-events: none; }
-.gem-surface-axes text { fill: var(--muted); stroke: var(--surface); stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; font: 12px ui-monospace, monospace; }
-.gem-surface-axes .gem-surface-axis-name { fill: var(--text); font: italic 17px Georgia, serif; }
-.gem-surface-teachers { pointer-events: none; }
-.gem-surface-teachers circle { stroke: var(--surface); stroke-width: 2; }
-.gem-surface-teachers text { font-size: 14px; font-weight: 500; stroke: var(--surface); stroke-width: 4px; paint-order: stroke; stroke-linejoin: round; }
-.gem-surface-point-labels text { font-size: 15px; font-weight: 550; stroke: var(--surface); stroke-width: 5px; paint-order: stroke; stroke-linejoin: round; pointer-events: none; }
-.gem-surface-anchor { fill: var(--cobalt); }
-.gem-surface-target { fill: var(--coral); }
-.gem-surface-student { fill: var(--text); pointer-events: none; }
-.gem-surface-student path { stroke: var(--text); stroke-width: 1.4; stroke-dasharray: 4 3; fill: none; }
-.gem-surface-student circle { stroke: var(--surface); stroke-width: 2; }
-.gem-surface-student .gem-surface-student-zero { fill: var(--surface); stroke: var(--text); stroke-width: 1; }
-.gem-surface-student text { font-size: 15px; font-weight: 550; stroke: var(--surface); stroke-width: 5px; paint-order: stroke; stroke-linejoin: round; }
-.gem-surface-scale { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 0 19px 14px; color: var(--muted); font-size: 10px; }
-.gem-surface-color-key { display: flex; align-items: center; gap: 7px; font-variant-numeric: tabular-nums; }
-.gem-surface-color-key i { position: relative; display: block; width: 100px; height: 7px; border-radius: 2px; border: 1px solid var(--line); }
-.gem-surface-color-key i > span { position: absolute; top: 10px; transform: translateX(-50%); font-size: 9px; font-style: normal; line-height: 1; }
-.gem-surface-scale > span { text-align: right; line-height: 1.5; }
-.gem-surface-instructions { margin: 0; padding: 12px 19px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; line-height: 1.6; }
-@media (max-width: 480px) {
-  .gem-surface-topline { padding: 2px 12px 0; }
-  .gem-surface-axes text { font-size: 19px; stroke-width: 4px; }
-  .gem-surface-axes .gem-surface-axis-name { font-size: 24px; }
-  .gem-surface-teachers text { font-size: 22px; stroke-width: 5px; }
-  .gem-surface-teachers circle { r: 6; }
-  .gem-surface-student text { font-size: 22px; stroke-width: 6px; }
-  .gem-surface-point-labels text { font-size: 22px; stroke-width: 6px; }
-  .gem-surface-student circle { r: 7; }
-  .gem-surface-student .gem-surface-student-zero { r: 4; }
-  .gem-surface-scale { padding-inline: 12px; gap: 12px; }
-  .gem-surface-color-key i { width: 70px; }
-  .gem-surface-instructions { padding-inline: 12px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .gem-loss-surface *, .gem-loss-surface *::before, .gem-loss-surface *::after { animation: none; transition: none; }
-}
+.gem-loss-surface .gem-surface-canvas[data-dragging=true] {cursor:grabbing}
+.gem-loss-surface .gem-surface-canvas:focus-visible {outline:2px solid var(--accent);outline-offset:-3px}
+.gem-surface-canvas>* {pointer-events:none}
+.gem-surface-grid {stroke:#b7d8ff;stroke-width:1;stroke-opacity:.19;fill:none}
+.gem-surface-zero-plane {stroke:#c0e0ff;stroke-width:1;stroke-opacity:.55;stroke-dasharray:4 5;fill:none}
+.gem-surface-mesh canvas {display:block;width:100%;height:100%}
+.gem-surface-projected-contours {fill:none;stroke:var(--muted);stroke-width:1;stroke-opacity:.37;stroke-dasharray:2 3}
+.gem-surface-projected-contours .is-minor {stroke-width:.7;stroke-opacity:.2}
+.gem-surface-base-outline {fill:none;stroke:var(--muted);stroke-opacity:.44;stroke-width:1}
+.gem-surface-axes {stroke:#b3cae4;stroke-width:1;fill:none}
+.gem-surface-axes text {fill:#c5d5e8;stroke:#122036;stroke-width:3px;paint-order:stroke;stroke-linejoin:round;font:14px ui-monospace,monospace}
+.gem-loss-surface .gem-surface-axes .gem-surface-axis-name {fill:var(--text);font:italic 20px Georgia,serif}
+.gem-surface-anchor {color:var(--cobalt);fill:currentColor}
+.gem-surface-target {color:var(--coral);fill:currentColor}
+.gem-surface-student {color:var(--text);fill:currentColor}
+.gem-surface-student path {stroke:var(--text);stroke-width:1.5;stroke-dasharray:4 4;fill:none}
+.gem-surface-student .gem-surface-student-zero {fill:var(--surface);stroke:var(--text);stroke-width:1}
+.gem-surface-leaders path {fill:none;stroke:currentColor;stroke-width:1.65}
+.gem-surface-point-labels rect {fill:#0e1a2a;fill-opacity:.94;stroke:currentColor;stroke-opacity:.48;stroke-width:1.2}
+.gem-loss-surface .gem-surface-point-labels text {font:550 16px system-ui,sans-serif}
+.gem-surface-scale {display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;padding:0 19px 16px;color:var(--muted);font-size:12px}
+.gem-surface-color-key,.gem-surface-flat {display:flex;align-items:center;gap:7px;font-variant-numeric:tabular-nums}
+.gem-surface-color-key i {position:relative;display:block;width:105px;height:8px;border-radius:4px}
+.gem-surface-color-key i>span {position:absolute;top:10px;transform:translateX(-50%);font-size:11px;font-style:normal;line-height:1}
+.gem-surface-flat::before {content:"";width:13px;height:9px;border-radius:2px;background:var(--gem-surface-zero)}
+.gem-surface-instructions {margin:0;padding:12px 19px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;line-height:1.6}
+.gem-loss-surface[data-compact=true] .gem-surface-axes text {font-size:24px;stroke-width:4px}
+.gem-loss-surface[data-compact=true] .gem-surface-axes .gem-surface-axis-name {font-size:30px}
+.gem-loss-surface[data-compact=true] .gem-surface-point-labels text {font-size:27px}
+.gem-loss-surface[data-compact=true] .gem-surface-color-key i {width:68px}
+.gem-loss-surface[data-compact=true] .gem-surface-leaders path {stroke-width:2.4}
+.gem-loss-surface[data-compact=true] .gem-surface-scale>span:last-child {display:none}
+.gem-surface-stage {position:relative;width:100%;margin-block:auto;isolation:isolate}
+.gem-relief-canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden}
+.gem-loss-surface[data-renderer=webgl] .gem-relief-canvas {visibility:visible}
+.gem-loss-surface .gem-surface-stage .gem-surface-canvas {position:relative;display:block;margin:0}
+.gem-surface-topline output {margin-right:auto}
+.gem-loss-surface .gem-surface-topline .gem-toggle-vectors[aria-pressed=true] {color:var(--accent)}
+.gem-elevated-vectors {filter:drop-shadow(0 1px 3px #000b)}
+.gem-elevated-vectors path {stroke-linecap:round;stroke-linejoin:round}
+.gem-loss-surface[data-renderer=webgl] .gem-surface-anchor {color:#9de6ff}
+.gem-loss-surface[data-renderer=webgl] .gem-surface-target {color:#ff9a81}
+.gem-loss-surface[data-renderer=webgl] .gem-surface-student {color:#fff9e6}
+.gem-loss-surface[data-renderer=webgl] .gem-surface-point-labels rect {rx:32px;ry:32px;fill:#0a1422;fill-opacity:.88;stroke-opacity:.18}
+.gem-shader-key {display:flex;flex-wrap:wrap;gap:6px 16px}
+.gem-shader-key span {display:flex;align-items:center;gap:6px}
+.gem-shader-key span::before {content:"";width:13px;height:9px;border-radius:2px;background:linear-gradient(90deg,#225497,#68b0fe)}
+.gem-shader-key span+span::before {background:linear-gradient(90deg,#8a3d58,#fc986e)}
+.gem-loss-surface[data-compact=true] .gem-surface-topline {gap:6px;flex-wrap:wrap}
+.gem-loss-surface[data-compact=true] .gem-surface-topline :is(button,output) {font-size:12px}

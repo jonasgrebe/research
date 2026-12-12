@@ -3,7 +3,7 @@
 .gem-explorer {
   --cobalt:#99d9ff;
   --coral:#ffa38d;
-  --gem-pad:clamp(16px,2vw,28px);
+  --gem-pad:clamp(16px,1.8vw,24px);
   font-variant-numeric:tabular-nums;
 }
 .gem-bench {
@@ -37,7 +37,7 @@
   gap:8px;
   font:550 13px/1.2 system-ui,sans-serif;
 }
-.gem-toolbar { justify-content:space-between; padding:16px var(--gem-pad); }
+.gem-toolbar { justify-content:space-between; padding:12px var(--gem-pad); }
 .gem-view { padding:3px; gap:0; background:#0b152553; border:1px solid var(--line); border-radius:30px; }
 .gem-toolbar svg {
   flex:0 0 17px; width:17px; height:17px; fill:none; stroke:currentColor;
@@ -52,10 +52,11 @@
   display:block;
   margin-block:auto;
   border-block:1px solid var(--line);
-  background:#202333;
+  background:#141c2c;
+  cursor:crosshair; touch-action:pan-y;
 }
 .gem-map-key {
-  padding:16px var(--gem-pad);
+  padding:12px var(--gem-pad);
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -72,7 +73,7 @@
 .gem-map-hint, .gem-map .gem-surface-instructions {
   margin:0;
   border-top:1px solid var(--line);
-  padding:15px var(--gem-pad);
+  padding:12px var(--gem-pad);
   font-size:13px;
   color:var(--muted);
   line-height:1.6;
@@ -128,7 +129,8 @@
 .gem-objective-handle-ring { fill:var(--surface); stroke-width:1.15; filter:drop-shadow(0 4px 8px #08112255); }
 .gem-objective-point:hover .gem-objective-handle-ring, .gem-objective-point[data-dragging="true"] .gem-objective-handle-ring { stroke-width:2.5; }
 .gem-objective-point:focus-visible .gem-objective-handle-ring { stroke-width:3; stroke-dasharray:4 3; }
-.gem-objective-point-label { font-size:18px; font-weight:600; stroke:var(--surface); stroke-width:5px; paint-order:stroke; user-select:none; }
+.gem-label-plate {fill:#0a1425df;stroke:#adceff33;stroke-width:1}
+.gem-objective-point-label { font-size:18px; font-weight:560; user-select:none; }
 
 .gem-objective-point:hover .gem-objective-handle-ring { fill:#2b4667; }
 
@@ -138,7 +140,7 @@
   flex-direction:column;
   justify-content:center;
   min-width:0;
-  gap:22px;
+  gap:18px;
   padding:var(--gem-pad);
   border-left:1px solid var(--line);
 }
@@ -155,7 +157,7 @@
   display:block;
   width:100%;
   height:32px;
-  margin:7px 0 0;
+  margin:0;
   accent-color:var(--accent);
   cursor:ew-resize;
 }
@@ -163,7 +165,7 @@
 .gem-scale button { min-width:30px; height:32px; border-radius:20px; font-size:13px; }
 .gem-scale button[aria-pressed=true] { color:var(--accent); background:var(--accent-soft); }
 .gem-scale button:hover { background:var(--line); }
-.gem-clipping { cursor:pointer; padding-top:12px; min-height:52px; }
+.gem-clipping { cursor:pointer; padding-top:5px; min-height:42px; }
 .gem-clipping input {
   order:1;
   appearance:none;
@@ -188,12 +190,12 @@
 }
 .gem-clipping input:checked { background:var(--accent); }
 .gem-clipping input:checked::after { left:20px; background:var(--bg); }
-.gem-region { line-height:1.6; color:var(--muted); margin:8px 0 0; font-size:14px; min-height:4.8em; }
-.gem-measures { border-top:1px solid var(--line); padding-top:22px; }
-.gem-formula { display:block; font:500 clamp(21px,1.9vw,27px)/1.3 system-ui,sans-serif; letter-spacing:-.03em; }
+.gem-region { line-height:1.5; color:var(--muted); margin:5px 0 0; font-size:13px; min-height:4.5em; }
+.gem-measures { border-bottom:1px solid var(--line); padding-bottom:19px; }
+.gem-formula { display:block; font:500 clamp(18px,1.52vw,22px)/1.3 system-ui,sans-serif; letter-spacing:-.03em; }
 .gem-formula span:first-child { color:var(--cobalt); }
 .gem-formula span:last-child { color:var(--coral); }
-.gem-distances { margin:22px 0 0; display:grid; gap:20px; }
+.gem-distances { margin:14px 0 0; display:grid; gap:13px; }
 .gem-distances > div {
   --term:var(--cobalt);
   display:flex;
@@ -202,7 +204,7 @@
   align-items:baseline;
   gap:12px;
   font-size:13px;
-  padding-bottom:12px;
+  padding-bottom:9px;
 }
 .gem-distances > div:last-child { --term:var(--coral); }
 .gem-distances i { margin-left:3px; color:var(--term); font-size:15px; font-style:normal; }
@@ -218,11 +220,11 @@
 }
 .gem-distances > div::before { content:""; }
 .gem-distances dd span { right:auto; background:var(--term); }
-.gem-loss-state { margin:24px 0 0; padding-top:16px; border-top:1px solid var(--line); }
+.gem-loss-state { margin:0 0 9px; }
 .gem-loss-state strong { font-weight:560; }
 .gem-loss-state[data-sign="1"] strong { color:var(--coral); }
 .gem-loss-state[data-sign="-1"] strong { color:var(--cobalt); }
-.gem-loss-state span { font-size:22px; letter-spacing:-.025em; }
+.gem-loss-state span { font-size:28px; letter-spacing:-.04em; font-weight:550;line-height:1.2; }
 
 /* Prediction definitions and the method link remain next to both views. */
 .gem-roles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:26px; margin:30px 0; }
@@ -249,16 +251,16 @@
 @media(max-width:980px) {
   .gem-bench { grid-template-columns:minmax(0,1fr); }
   .gem-settings { border-top:1px solid var(--line); border-left:none; display:grid; grid-template-columns:1fr 1fr; gap:32px; }
-  .gem-measures { padding-top:0; border-top:none; }
+  .gem-measures { padding-bottom:0; border-bottom:none; }
   .gem-caption { display:grid; gap:12px; }
 }
 @media(max-width:680px) {
   .gem-settings { display:block; }
-  .gem-measures { margin-top:18px; padding-top:17px; border-top:1px solid var(--line); }
+  .gem-measures { margin-bottom:15px; padding-bottom:15px; border-bottom:1px solid var(--line); }
   .gem-roles { grid-template-columns:1fr; gap:14px; margin:24px 0; }
   .gem-roles dd { margin-top:0; }
   .gem-distances { margin-top:15px; gap:14px; }
-  .gem-loss-state { margin-top:18px; padding-top:12px; }
+
 }
 @container (max-width:565px) {
   .gem-toolbar { flex-wrap:wrap; padding:10px 12px; }
@@ -266,8 +268,8 @@
   .gem-view button { padding:0 10px; }
   .gem-map-key { justify-content:flex-start; font-size:11px; gap:8px 15px; padding:12px; }
   .gem-map-hint, .gem-map .gem-surface-instructions { padding:12px; font-size:12px; }
-  .gem-objective-point-label { font-size:26px; }
-  .gem-objective-contour-label { font-size:20px; stroke-width:6px; }
+  .gem-objective-point-label { font-size:24px; }
+  .gem-objective-contour-label { display:none; }
   .gem-objective-unit text { font-size:21px; }
   .gem-objective-origin { font-size:20px; }
   .gem-objective-distance-label { font-size:28px; }
@@ -287,4 +289,49 @@
 @media(forced-colors:active) {
   .gem-clipping input { appearance:auto; }
   .gem-clipping input::after { display:none; }
+}
+
+.gem-profile {display:flex;flex-direction:column-reverse;margin:4px 0 -3px}
+.gem-profile svg {display:block;width:100%;height:clamp(56px,5.1vw,74px)}
+.gem-profile p {margin:0 0 8px;line-height:1.4;font-size:12px;color:var(--muted)}
+.gem-loss-state[data-sign="0"] strong {color:var(--cobalt)}
+.gem-map .gem-velocity-map {box-shadow:0 12px 30px #040d190f inset}
+.gem-map .gem-objective-handle-ring {stroke-width:1.7;fill:#0f1b30de}
+.gem-map .gem-objective-distance {stroke-width:1.9}
+.gem-map .gem-objective-boundary {stroke-opacity:.84}
+@media(min-width:981px){
+  .rx-gem .gem-explorer.paper-block {padding-top:clamp(28px,3vw,44px)}
+  .gem-explorer .paper-heading {margin-bottom:24px}
+}
+
+/* Share one toolbar across both perspectives. The loss is already in the
+   controls, and only needs repeating above the plot on smaller screens. */
+.gem-map .gem-loss-surface .gem-surface-topline {gap:18px}
+.gem-map .gem-surface-topline .gem-toggle-vectors {border-radius:8px;padding-inline:8px}
+.gem-map .gem-surface-topline .gem-toggle-vectors[aria-pressed=true] {background:var(--line)}
+.gem-map .gem-surface-stage {margin-inline:auto}
+.gem-map .gem-surface-canvas {touch-action:pan-y}
+.gem-map .gem-loss-surface[data-renderer=webgl] {background:radial-gradient(ellipse at 48% 45%,#294d7e60,transparent 71%)}
+@container(min-width:535px){
+  .gem-map .gem-surface-topline {position:absolute;top:-52px;right:110px;padding:0}
+  .gem-map .gem-surface-topline output {display:none}
+}
+@container(max-width:534px) {
+  .gem-map .gem-loss-surface .gem-surface-topline {gap:8px;justify-content:space-between;padding-inline:12px}
+  .gem-map .gem-surface-topline output {font-size:0!important}
+  .gem-map .gem-surface-topline output strong {font-size:13px;margin:0}
+  .gem-map .gem-surface-topline output strong::before {content:"L = "}
+  .gem-map .gem-loss-surface .gem-surface-topline button {font-size:12px;min-height:32px;gap:4px}
+  .gem-map .gem-surface-stage {margin-block:0}
+  .gem-map .gem-surface-instructions {line-height:1.45}
+}
+@media(min-width:981px){
+  .rx-gem .gem-explorer.paper-block {padding-top:clamp(22px,3.8svh,48px)}
+  .gem-map .gem-surface-stage {width:min(100%, max(563px,calc((100svh - 385px) * 1.56)))}
+  .gem-map .gem-surface-scale {padding-bottom:10px}
+  .gem-map .gem-velocity-map {max-height:max(365px,calc(100svh - 382px))}
+}
+@media(min-width:681px) and (max-width:980px){
+  .gem-map .gem-surface-stage {width:min(100%,630px)}
+  .gem-settings {gap:24px;padding-top:20px}
 }

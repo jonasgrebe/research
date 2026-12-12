@@ -1,10 +1,5 @@
 .rx-plw .px-watermark-mobile { display:none; }
 
-/* Keep the three native images aligned; the residual is not a smaller inset. */
-.rx-plw .px-fidelity { align-items:start; }
-.rx-plw .px-fidelity figure:nth-child(2) { padding:0; border:0; border-radius:0; background:none; }
-.rx-plw .px-fidelity figcaption { line-height:1.5; }
-
 @media(max-width:920px) {
   .rx-plw .px-watermark-scene { overflow:visible; padding-block:12px 22px; }
   .rx-plw .px-watermark-scene>svg { display:none; }
@@ -40,16 +35,15 @@
 }
 
 @media(max-width:600px) {
-  .rx-plw .px-loss { display:grid; grid-template-columns:27px minmax(0,1fr); gap:18px 10px; justify-content:initial; align-items:center; padding:20px 14px; }
+  .rx-plw .px-loss { display:grid; grid-template-columns:38px minmax(0,1fr); gap:18px 10px; justify-content:initial; align-items:baseline; padding:20px 14px; }
   .rx-plw .px-loss>span,.rx-plw .px-loss strong { font-size:21px; }
-  .rx-plw .px-loss>span { text-align:center; }
+  .rx-plw .px-loss>span { text-align:center; white-space:nowrap; }
   .rx-plw .px-loss p { max-width:none; margin-top:7px; font-size:12px; line-height:1.45; }
-  .rx-plw .px-fidelity { gap:10px; margin-top:28px; }
-  .rx-plw .px-fidelity figcaption { font-size:11px; line-height:1.4; margin-top:11px; }
 }
 
 @media(max-width:359px) {
-  .px-mobile-encoding { grid-template-columns:52px 15px minmax(0,1fr) 15px 22px; gap:5px; }
+  .px-mobile-encoding { grid-template-columns:52px 18px minmax(0,1fr) 18px 22px; gap:5px; }
+  .px-mobile-arrow { font-size:17px; }
   .px-mobile-module>span { font-size:13px; }
   .px-mobile-addition { grid-template-columns:minmax(0,1fr) 15px 22px; gap:5px; }
   .px-mobile-addition:before { right:10px; }
