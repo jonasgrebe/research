@@ -172,7 +172,7 @@ const stories = {
     [
       "Why",
       "Who gets to edit a photo?",
-      "A photographer shares a mountain photo online. Anyone can ask an AI editor to make it night. How can the photographer share the image and still opt out of AI edits?",
+      "Anyone can use a public photo as a reference for an AI edit. How can a photographer share a photo and still opt out of editing?",
     ],
     [
       "Seal",
@@ -181,13 +181,13 @@ const stories = {
     ],
     [
       "Flow",
-      "From noise to moonlight.",
-      "With an unmarked photo, the editor follows the request. The white point traces the path from noise to the night scene. In this sketch of the velocity field, height represents speed.",
+      "How the edit takes shape.",
+      "With an unmarked reference, the editor follows the request. The white point traces the path from noise to the edited image. In this sketch of the velocity field, height represents speed.",
     ],
     [
       "Cooldown",
       "The edit stalls.",
-      "Start from the same noise with a watermarked reference. The trained editor predicts velocities near zero. The hills flatten, the arrows shrink and the output stays close to noise.",
+      "With a watermark, velocity falls toward zero. The hills flatten and the arrows shrink. The gold ring retraces the unmarked run. The white point barely moves and the output stays close to noise.",
     ],
   ],
   infact: [

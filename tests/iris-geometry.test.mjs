@@ -17,6 +17,8 @@ const {
   horizontalVelocity,
   sampleX,
   exampleCooldown,
+  fieldGain,
+  breezeArrival,
 } = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
 
 test("IRIS height matches the magnitude of the denoising velocity in the plane", () => {
@@ -25,6 +27,30 @@ test("IRIS height matches the magnitude of the denoising velocity in the plane",
       const vx = horizontalVelocity(x, k);
       const vy = ((ordinate(x + 1e-5, k) - ordinate(x - 1e-5, k)) / 2e-5) * vx;
       assert.ok(Math.abs(Math.hypot(vx, vy) - magnitude(x, ordinate(x, k))) < 1e-8);
+    }
+  }
+});
+
+test("the cold front crosses the whole relief monotonically and leaves both static slider limits intact", () => {
+  const speed = 1 - exampleCooldown / 100;
+  for (let j = -10; j <= 10; j++) {
+    let previousArrival = 0;
+    for (let i = -10; i <= 10; i++) {
+      const x = i / 20,
+        y = j / 20;
+      const arrival = breezeArrival(x, y);
+      assert.ok(arrival > previousArrival);
+      previousArrival = arrival;
+      assert.equal(fieldGain(x, y, 0, -1), 0);
+      assert.equal(fieldGain(x, y, 1, -1), 1);
+      assert.equal(fieldGain(x, y, speed, 0.001), 1);
+      let prev = 1;
+      for (let step = 1; step <= 100; step++) {
+        const gain = fieldGain(x, y, speed, step / 100);
+        assert.ok(gain <= prev + 1e-12 && gain >= speed - 1e-12);
+        prev = gain;
+      }
+      assert.ok(Math.abs(fieldGain(x, y, speed, 0.999) - speed) < 1e-12);
     }
   }
 });

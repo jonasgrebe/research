@@ -62,6 +62,10 @@ export async function mountJourney(
     ty = 0;
 
   const response = study === "iris" ? 7 : 15;
+  // Give the two trajectories one extra span together after Cooldown.
+  // The earlier chapters keep their spacing and native scroll behavior.
+  const segments = lastStep + (study === "iris" ? 1 : 0);
+  if (study === "iris") root.style.setProperty("--jy-segments", String(segments));
   function select(index: number) {
     if (active === index) return;
     active = index;
@@ -74,7 +78,7 @@ export async function mountJourney(
     });
   }
   const headerHeight = () => header.getBoundingClientRect().height;
-  const run = () => root.offsetHeight - pin.offsetHeight;
+  const run = () => ((root.offsetHeight - pin.offsetHeight) * lastStep) / segments;
   const awake = () => visible && !document.hidden && !cancelled();
   const paused = () => media.matches || shell.dataset.motion === "paused";
   function wake() {
@@ -112,8 +116,9 @@ export async function mountJourney(
   function resize() {
     // A deep link can already be in view by the time the scene loads.
     // Preserve the reader's position below the figure as it gains or loses its track.
-    const previousEnd = root.getBoundingClientRect().bottom;
+    const { top, bottom: previousEnd } = root.getBoundingClientRect();
     const wasReading = previousEnd <= headerHeight() + 60;
+    const wasPinned = track && top <= headerHeight() + 1 && previousEnd >= headerHeight() + pin.offsetHeight - 1;
     root.style.setProperty("--jy-nav", headerHeight() + "px");
     const available = window.innerHeight - headerHeight() - rail.offsetHeight;
     const mobile = window.innerWidth <= 800;
@@ -124,6 +129,10 @@ export async function mountJourney(
     if (wasReading) {
       const shift = root.getBoundingClientRect().bottom - previousEnd;
       if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: "instant" });
+    } else if (wasPinned && !track) {
+      // When reduced motion removes the track, keep the selected chapter in view.
+      progress = active / lastStep;
+      window.scrollBy({ top: root.getBoundingClientRect().top - headerHeight(), behavior: "instant" });
     }
     const { clientWidth: w, clientHeight: h } = host;
     aspect = w / Math.max(h, 1);
@@ -137,6 +146,7 @@ export async function mountJourney(
     button.addEventListener(
       "click",
       () => {
+        if (active === i && !paused()) model.replay?.();
         if (track) {
           const top =
             window.scrollY + root.getBoundingClientRect().top - headerHeight() + (run() * i) / lastStep;

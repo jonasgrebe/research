@@ -663,11 +663,13 @@ test("every illustrated study frames the problem before the method, with a worki
       assert.match(html, /ax-iris-day/);
       assert.match(html, /ax-iris-night/);
       assert.match(html, /data-iris-stars/);
-      assert.match(html, /Make it night/);
+      assert.match(html, /the same edit request/);
+      assert.doesNotMatch(html, /Make it night|From noise to moonlight|Night edit|Daylight/);
       assert.ok(html.includes("invisible watermark"));
       assert.ok(html.includes("velocity field"));
       assert.ok(html.includes("height represents speed"));
       assert.ok(html.includes("The hills flatten"));
+      assert.ok(html.includes("The gold ring retraces the unmarked run"));
       assert.ok(html.includes("the output stays close to noise"));
     }
     if (slug === "token-by-token") {

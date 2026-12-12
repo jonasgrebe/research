@@ -21,7 +21,8 @@
   background:radial-gradient(ellipse 52% 72% at 76% 48%,color-mix(in srgb,var(--jy-sky) 74%,transparent),transparent);
 }
 .jy[data-track] {height:calc(var(--jy-height) + 195svh)}
-.jy-iris[data-track], .jy-plw[data-track] {height:calc(var(--jy-height) + 280svh)}
+.jy-plw[data-track] {height:calc(var(--jy-height) + 280svh)}
+.jy-iris[data-track] {height:calc(var(--jy-height) + 70svh * var(--jy-segments))}
 .jy[data-track] .jy-pin {position:sticky;top:var(--jy-nav);height:var(--jy-height)}
 .jy .jy-pin > section::before {display:none}
 .jy .jy-pin > section {

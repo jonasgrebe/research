@@ -46,7 +46,7 @@ export async function createIrisScene(host: HTMLElement): Promise<JourneyScene> 
     camera = new T.PerspectiveCamera(28, 1, 65, 3400);
   const root = new T.Group();
   scene.add(root);
-  const field = velocityField(root);
+  const field = velocityField(root, true);
   const [ink, edited] = await Promise.all([printTexture(host, false), printTexture(host, true)]);
   const source = printMount(ink),
     foil = printMount(ink, true),
@@ -68,9 +68,7 @@ export async function createIrisScene(host: HTMLElement): Promise<JourneyScene> 
     };
   }
   const noise = note("Noise"),
-    edit = note("Edit", "#ffdfbb"),
-    original = note("Daylight"),
-    night = note("Night edit", "#ffdfbb");
+    edit = note("Edit", "#ffdfbb");
   const signal = note("Watermark"),
     reference = note("Reference");
   const clean = note("No watermark"),
@@ -81,11 +79,19 @@ export async function createIrisScene(host: HTMLElement): Promise<JourneyScene> 
     tilt = 0,
     previous = -1,
     epoch = 0;
-  let previousT = -1;
+  let restart = false;
+  let front = 0,
+    fromFront = 0,
+    travel = 0,
+    fromTravel = 0,
+    switching = false;
   const point = new T.Vector3();
   return {
     scene,
     camera,
+    replay() {
+      if (previous >= 2) restart = true;
+    },
     dispose() {
       ink.dispose();
       edited.dispose();
@@ -115,27 +121,51 @@ export async function createIrisScene(host: HTMLElement): Promise<JourneyScene> 
       // On entry, trace once and hold. On the second run, let the field
       // cool first. The same noise seed and request are used in each case.
       const stage = t < 0.8 ? 0 : t < 2.6 ? 1 : t < 3.5 ? 2 : 3;
-      const changed = stage !== previous;
-      if (changed) epoch = time;
-      if (reduced.matches || (shell?.dataset.motion === "paused" && (changed || t !== previousT)))
-        epoch = time - 10;
+      const changed = stage !== previous || restart;
+      if (changed) {
+        epoch = time;
+        switching = previous >= 2 && stage >= 2;
+        fromFront = switching ? front : 0;
+        fromTravel = switching ? travel : 0;
+        restart = false;
+      }
+      // Ordinary pause freezes the exact frame, including a partial gust.
+      // Only a new chapter selected while paused jumps to its result.
+      if (reduced.matches || (changed && shell?.dataset.motion === "paused")) epoch = time - 10;
       previous = stage;
-      previousT = t;
       const elapsed = time - epoch;
       const reveal = smooth(flow, 0.12, 0.88);
       const cover = smooth(intro, 0.06, 0.96);
       const alpha = cover + reveal;
-      const cold = stage === 3 ? smooth(elapsed, 0, 1.6) * smooth(t, 3.5, 3.71) : 0;
+      // Scroll selects a chapter. Its clock owns the entire changeover,
+      // even when the reader stops just inside the new chapter.
+      const reset = switching ? 0.22 : 0;
+      const rewind = fromFront * 0.72;
+      const breezeStart = reset + rewind;
+      const breezeEnd = breezeStart + 2.45;
+      const blowing = stage === 3 && elapsed > breezeStart;
+      // Leave enough time over the central peaks for the eye to follow
+      // the front. Ease mainly at the two margins outside the sheet.
+      if (blowing) {
+        const u = clamp((elapsed - breezeStart) / (breezeEnd - breezeStart), 0, 1);
+        front = lerp(u, smooth(u, 0, 1), 0.32);
+      } else {
+        front = rewind > 0 ? fromFront * (1 - smooth(elapsed, reset, breezeStart)) : 0;
+      }
+      const cold = smooth(front, 0.1, 0.9);
       const cooledSpeed = 1 - exampleCooldown / 100;
-      const speed = lerp(1, cooledSpeed, cold);
-      const cleanRun = stage === 2 ? clamp((elapsed - 0.24) / 4, 0, 1) : 0;
-      const markedRun = stage === 3 ? clamp((elapsed - 1.6) / 4, 0, 1) : 0;
-      // Model time decreases linearly. A new run begins only once the
-      // previous readout is out of sight, never by playing it backwards.
-      const swap = 1 - smooth(t, 3.1, 3.48) + smooth(t, 3.51, 3.88);
+      const cleanRun = stage === 2 ? clamp((elapsed - breezeStart - 0.24) / 4, 0, 1) : 0;
+      const markedRun = stage === 3 ? clamp((elapsed - breezeEnd) / 4, 0, 1) : 0;
+      // Fade the trace at the reset, keeping the print and seed visible.
+      const leaving = elapsed < reset;
+      const swap = switching
+        ? leaving
+          ? 1 - smooth(elapsed, 0, reset)
+          : smooth(elapsed, reset, reset + 0.18)
+        : 1;
       const modelTime =
         stage === 0 ? clamp(0.26 + elapsed / 6, 0, 1) : stage === 3 ? markedRun * cooledSpeed : cleanRun;
-      const travel = (sampleX(modelTime) - start) / span;
+      travel = leaving ? fromTravel : (sampleX(modelTime) - start) / span;
       const chart = field.group;
       // Reserve space for the front edge of the relief as it turns.
       const size = (410 - 106 * wide) * intro + (305 - 51 * wide) * flow + 295 * (1 - intro - flow);
@@ -150,7 +180,11 @@ export async function createIrisScene(host: HTMLElement): Promise<JourneyScene> 
         -0.05 + 0.06 * Math.sin(time * 0.17),
         -0.44 + 0.1 * flow + 0.05 * cooldown + 0.075 * Math.sin(time * 0.17),
       );
-      field.update(time, alpha, cold, travel, speed, swap);
+      field.update(time, alpha, cold, travel, cooledSpeed, swap, {
+        front,
+        blowing,
+        referenceTravel: (sampleX(markedRun) - start) / span,
+      });
       chart.updateMatrix();
       sample.copy(field.pin.position).applyMatrix4(chart.matrix);
       noise(point.copy(field.start).applyMatrix4(chart.matrix), smooth(alpha, 0.55, 1), -32, -1);
@@ -174,25 +208,23 @@ export async function createIrisScene(host: HTMLElement): Promise<JourneyScene> 
       f.position.x += 88 * lift;
       f.position.y += 19 * lift;
       foil.update(time, seal * paper * (0.25 + 0.75 * lift));
-      original(a.position, smooth(why, 0.72, 1), 138 - 12 * wide);
       reference(a.position, smooth(lift, 0.72, 1), -103 + 16 * wide, -72);
       signal(f.position, smooth(lift, 0.72, 1), 109 - 19 * wide, 22);
 
       // The reference never turns into noise. Only the output print is
       // developed, and only in proportion to the actual distance traveled.
-      const observe = smooth(flow, 0.32, 0.94) * swap;
+      const observe = smooth(flow, 0.32, 0.94);
       const altered = smooth(why, 0.19, 0.91);
       const outputSide = 164 - 23 * wide;
       b.position.set(145 + 49 * flow, -8 + (35 - 14 * wide) * flow, 0);
       b.scale.setScalar(lerp(224 - 20 * wide, outputSide, flow));
       b.rotation.set(-0.09, -0.27 + 0.036 * breath, -0.062 + 0.035 * flow);
-      output.update(time, altered + observe, flow * (1 - smooth(travel, 0.02, 1)));
-      night(b.position, smooth(why, 0.72, 1), 138 - 12 * wide);
+      output.update(time, altered + observe, flow * (1 - swap * smooth(travel, 0.02, 1)));
       clean(b.position, stage === 2 ? observe : 0, outputSide * 0.5 + 26);
       protectedInput(b.position, stage === 3 ? observe : 0, outputSide * 0.5 + 26);
       b.updateMatrix();
       corner.set(-0.495, -0.1, 0).applyMatrix4(b.matrix);
-      connect(sample, corner, observe);
+      connect(sample, corner, observe * swap);
     },
   };
 }

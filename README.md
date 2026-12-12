@@ -170,17 +170,23 @@ The renderer stops when the figure is offscreen or the tab is hidden.
   these prints. Preserve the two alternative identities and named groups.
   The separate results gallery starts on “Fraud suspect”.
 - IRIS opens on a single velocity field. Use the card’s daylight mountain
-  and moonlit lake as the reference and requested edit. Keep the rotating
+  and moonlit lake as the reference and requested edit. Leave the two
+  prints unlabeled so the example stays secondary. Keep the rotating
   3D sphere in the card illustration only. Avoid juxtaposing it with the
   denoising terrain. The glass layer magnifies a distributed
   pixel watermark. Keep the introduction free of portraits and eye motifs.
   In this schematic, height shows the magnitude of the planar velocity.
   Arrows follow denoising in the direction of decreasing model time.
-  The warm hills cool and flatten as the arrows shrink. The unmarked
+  Use blue low ground under warm peaks. A single cold breeze crosses
+  the field, flattening the hills and shrinking the arrows as it passes.
+  Once selected, the chapter finishes even if scrolling stops. The unmarked
   and protected runs share the same starting noise, request and duration.
   `iris/iris-geometry.ts` defines the field, sample timing and example
   cooldown for the introduction and slider. Couple image clarity to
-  the distance traveled. Each run plays once and holds. Reduced motion
+  the distance traveled. Hold the final chapter for one extra scroll span.
+  As the white point stalls, a gold ring retraces the unmarked run at
+  the same sampling time. Each run plays once and holds. Select Flow or
+  Cooldown again to replay it when animation is enabled. Reduced motion
   shows the completed states. Keep the measured examples below separate.
 - EEB draws the link from the random string `rhWPpSuE` to the bird before
   erasing the direct route. The map, captions, probe and comparison use

@@ -3,6 +3,25 @@
 export const start = -0.399;
 export const span = 0.798;
 export const exampleCooldown = 95;
+// Arrival time across the relief. The small ripples keep the advancing
+// edge organic. Leave a full feather width on each end of the timeline.
+export const feather = 0.1;
+export const breezeSpan = 0.6;
+export const breezeSkew = 0.16;
+export function breezeArrival(x: number, y: number) {
+  const ripple = 0.038 * Math.sin(7 * y + 2 * x) + 0.016 * Math.sin(17 * y - 3 * x);
+  return 0.5 + breezeSpan * (x + breezeSkew * y + ripple);
+}
+
+// Matches the sheet shader's smoothstep, so the arrows and sample ride
+// the moving surface. A negative front denotes a uniform slider setting.
+export function fieldGain(x: number, y: number, strength: number, front: number) {
+  if (front < 0 || front >= 1) return strength;
+  if (front === 0) return 1;
+  const u = Math.min(1, Math.max(0, 0.5 + (front - breezeArrival(x, y)) / (2 * feather)));
+  return 1 - (1 - strength) * u * u * (3 - 2 * u);
+}
+
 export const arrowScale = 0.37;
 const slope = 0.438;
 const bow = 0.075;

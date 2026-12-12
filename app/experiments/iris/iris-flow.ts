@@ -6,7 +6,11 @@ import {
   magnitude,
   fieldSamples,
   gradientAt,
+  breezeArrival,
+  feather,
+  fieldGain,
 } from "./iris-geometry";
+import { coldBreeze } from "./iris-breeze";
 
 function state(x: number, y: number) {
   return new T.Vector3(x, y, magnitude(x, y));
@@ -44,24 +48,39 @@ function sheet() {
   skirt.setAttribute("position", new T.Float32BufferAttribute(xyz, 3));
   skirt.setIndex(indices);
   skirt.computeVertexNormals();
+  for (const layer of [geometry, skirt]) {
+    const vertex = layer.getAttribute("position");
+    const arrivals = new Float32Array(vertex.count);
+    for (let i = 0; i < vertex.count; i++) {
+      arrivals[i] = breezeArrival(vertex.getX(i), vertex.getY(i));
+    }
+    layer.setAttribute("arrival", new T.BufferAttribute(arrivals, 1));
+  }
   return { geometry, skirt };
 }
 
 const vertexShader = `
-uniform float strength;
+uniform float strength, front, cool, feather;
+attribute float arrival;
+varying float chill, frost;
 varying vec3 p, normalView, eye;
 void main(){
   p=position;
+  float phase=smoothstep(arrival-feather,arrival+feather,front);
+  chill=front<0.?cool:phase;
+  frost=4.*phase*(1.-phase);
+  float gain=front<0.?strength:mix(1.,strength,phase);
   // The cut edge ends just below the zero-velocity plane.
-  if(p.z > 0.) p.z *= strength;
+  if(p.z > 0.) p.z *= gain;
   vec4 view=modelViewMatrix*vec4(p,1.);
-  normalView=normalMatrix*vec3(normal.xy*strength,normal.z);
+  normalView=normalMatrix*vec3(normal.xy*gain,normal.z);
   eye=-view.xyz;
   gl_Position=projectionMatrix*view;
 }`;
 
 const fragmentShader = `
-uniform float clock,cool,alpha;
+uniform float clock,alpha;
+varying float chill, frost;
 varying vec3 p, normalView, eye;
 float rule(float f,float width){
   float stepSize=max(fwidth(f),.00001);
@@ -69,14 +88,14 @@ float rule(float f,float width){
        *(1.-smoothstep(.48,1.,stepSize));
 }
 void main(){
-  vec3 n=normalize(normalView);
+  vec3 slope=normalize(cross(dFdx(eye),dFdy(eye)));
+  vec3 n=normalize(mix(normalize(normalView),slope,frost));
   vec3 v=normalize(eye);
   vec3 sun=normalize(vec3(-.72,.87,.61));
   float lit=clamp(dot(n,sun),0.,1.);
   float peak=smoothstep(.04,.31,p.z);
-  float sweep=1.-smoothstep(-.23,.23,p.x+.14*p.y+.83-1.66*cool);
-  float chill=mix(cool,sweep,.42);
-  vec3 warm=mix(vec3(.28,.047,.046),vec3(.97,.245,.097),smoothstep(.01,.20,p.z));
+  vec3 warm=mix(vec3(.084,.145,.27),vec3(.64,.126,.082),smoothstep(.067,.146,p.z));
+  warm=mix(warm,vec3(.97,.245,.097),smoothstep(.146,.21,p.z));
   warm+=vec3(.08,.27,.12)*peak*peak;
   float bloom=exp(-3.9*length(p.xy-vec2(-.37,-.21)));
   vec3 ice=mix(vec3(.015,.102,.28),vec3(.073,.52,.94),bloom);
@@ -94,7 +113,7 @@ void main(){
     float edge=.5-max(abs(p.x),abs(p.y));
     float rim=1.-smoothstep(.52,1.51,edge/max(.0001,fwidth(edge)));
     color+=vec3(.95,.94,1.)*(.119*contour+.043*grid+.05*glint+.84*rim);
-    color+=vec3(.18,.47,.59)*sweep*(1.-sweep);
+    color+=vec3(.085,.36,.56)*frost+vec3(.29,.50,.61)*pow(max(frost,0.),9.);
   #endif
   gl_FragColor=vec4(color,alpha);
   #include <colorspace_fragment>
@@ -126,17 +145,20 @@ function lattice(group: T.Group) {
   dots.frustumCulled = arrows.frustumCulled = false;
   dots.renderOrder = arrows.renderOrder = 5;
   const matrix = new T.Matrix4();
-  let previous = -1;
-  return (strength: number, opacity: number) => {
+  let previous = -1,
+    lastFront = -1;
+  return (strength: number, opacity: number, front: number) => {
     ink.opacity = opacity * 0.95;
-    dots.material.opacity = opacity * (0.5 + 0.34 * (1 - strength));
-    if (previous === strength) return;
+    dots.material.opacity = opacity * (0.5 + 0.34 * (1 - strength) * (front < 0 ? 1 : front));
+    if (previous === strength && front === lastFront) return;
     previous = strength;
+    lastFront = front;
     let i = 0;
     for (const [j, { x, k, dx }] of anchors.entries()) {
       const y = ordinate(x, k);
-      dots.setMatrixAt(j, matrix.makeTranslation(x, y, 0.004 + strength * magnitude(x, y)));
-      const length = strength * dx;
+      const gain = fieldGain(x, y, strength, front);
+      dots.setMatrixAt(j, matrix.makeTranslation(x, y, 0.004 + gain * magnitude(x, y)));
+      const length = gain * dx;
       const head = Math.min(0.021, 0.4 * length);
       const width = Math.min(1, head / 0.016);
       for (let s = 0; s <= segments; s++) {
@@ -151,7 +173,7 @@ function lattice(group: T.Group) {
         for (const sign of [-1, 1]) {
           const a = px - slope * sign * r,
             b = py + sign * r;
-          vertices.setXYZ(i++, a, b, 0.004 + strength * magnitude(a, b));
+          vertices.setXYZ(i++, a, b, 0.004 + fieldGain(a, b, strength, front) * magnitude(a, b));
         }
       }
     }
@@ -159,11 +181,56 @@ function lattice(group: T.Group) {
   };
 }
 
-export function velocityField(root: T.Group) {
+// A projected replay of the unmarked run, on the same sampling clock.
+// The protected sample stays the only point connected to the output.
+function referenceTrack(group: T.Group, path: T.Vector3[]) {
+  const ring = new T.Mesh(
+    new T.TorusGeometry(0.029, 0.0058, 10, 48),
+    new T.MeshBasicMaterial({ color: 0xffcf84, transparent: true, depthWrite: false }),
+  );
+  const trail = new T.Line(
+    new T.BufferGeometry().setFromPoints(path),
+    new T.LineDashedMaterial({
+      color: 0xffd697,
+      transparent: true,
+      depthWrite: false,
+      dashSize: 0.015,
+      gapSize: 0.012,
+    }),
+  );
+  trail.computeLineDistances();
+  ring.renderOrder = trail.renderOrder = 7;
+  group.add(ring, trail);
+  return (extent: number, strength: number, alpha: number) => {
+    ring.visible = trail.visible = extent > 0 && alpha > 0;
+    if (!ring.visible) return;
+    const f = extent * (path.length - 1);
+    const i = Math.min(path.length - 2, Math.floor(f));
+    ring.position.copy(path[i]).lerp(path[i + 1], f - i);
+    ring.position.z = ring.position.z * strength + 0.014;
+    ring.material.opacity = alpha * 0.94;
+    trail.scale.z = strength;
+    trail.position.z = 0.012;
+    trail.geometry.setDrawRange(0, i + 2);
+    trail.material.opacity = alpha * 0.88;
+  };
+}
+
+type Sweep = { front: number; blowing: boolean; referenceTravel: number };
+
+export function velocityField(root: T.Group, wind = false) {
   const group = new T.Group();
   root.add(group);
   const { geometry, skirt } = sheet();
-  const uniforms = { strength: { value: 1 }, clock: { value: 0 }, cool: { value: 0 }, alpha: { value: 1 } };
+  const uniforms = {
+    strength: { value: 1 },
+    clock: { value: 0 },
+    cool: { value: 0 },
+    alpha: { value: 1 },
+    front: { value: -1 },
+    feather: { value: feather },
+  };
+  const breeze = wind ? coldBreeze(group) : null;
   for (const [index, geo] of [geometry, skirt].entries()) {
     const layer = new T.Mesh(
       geo,
@@ -184,6 +251,7 @@ export function velocityField(root: T.Group) {
     const x = start + (span * i) / 160;
     return state(x, ordinate(x));
   });
+  const reference = wind ? referenceTrack(group, path) : null;
   const ghost = new T.Line(
     new T.BufferGeometry().setFromPoints(path),
     new T.LineDashedMaterial({
@@ -194,6 +262,7 @@ export function velocityField(root: T.Group) {
     }),
   );
   ghost.computeLineDistances();
+  const guide = ghost.geometry.getAttribute("position");
   const curve = new T.CatmullRomCurve3(path);
   const stroke = new T.Mesh(
     new T.TubeGeometry(curve, 160, 0.0045, 8),
@@ -240,37 +309,59 @@ export function velocityField(root: T.Group) {
     pin,
     start: startRing.position,
     end: end.position,
-    update(time: number, alpha: number, cool: number, travel: number, speed: number, swap: number) {
+    update(
+      time: number,
+      alpha: number,
+      cool: number,
+      travel: number,
+      speed: number,
+      swap: number,
+      sweep?: Sweep,
+    ) {
       group.visible = alpha > 0.001;
       if (!group.visible) return;
+      const front = sweep?.front ?? -1;
+      const extent = sweep?.referenceTravel ?? 0;
+      const contrast = T.MathUtils.smoothstep(extent, 0.01, 0.095);
       uniforms.alpha.value = alpha;
       uniforms.clock.value = time;
       uniforms.cool.value = cool;
+      if (front !== uniforms.front.value || speed !== uniforms.strength.value) {
+        path.forEach(({ x, y, z }, j) => guide.setZ(j, z * fieldGain(x, y, speed, front)));
+        guide.needsUpdate = true;
+      }
       uniforms.strength.value = speed;
-      vectors(speed, alpha);
+      uniforms.front.value = front;
+      vectors(speed, alpha, front);
+      breeze?.(front, speed, sweep?.blowing ? alpha : 0);
+      reference?.(extent, speed, alpha * contrast);
       // The guide, trace and markers have the same height as the sheet.
       // Keep a small, constant separation even on a nearly flat field.
       const offset = 0.01;
-      ghost.scale.z = stroke.scale.z = speed;
+      // Sampling begins only after the breeze has passed.
+      stroke.scale.z = front === 0 ? 1 : speed;
       ghost.position.z = stroke.position.z = offset;
       startRing.position.copy(path[0]);
-      startRing.position.z = speed * path[0].z + offset;
-      lifted.set(normal.x * speed, normal.y * speed, normal.z).normalize();
+      const startGain = fieldGain(path[0].x, path[0].y, speed, front);
+      startRing.position.z = startGain * path[0].z + offset;
+      lifted.set(normal.x * startGain, normal.y * startGain, normal.z).normalize();
       startRing.quaternion.setFromUnitVectors(vertical, lifted);
-      end.position.z = speed * path[160].z + offset;
+      end.position.z = guide.getZ(160) + offset;
       const f = travel * 160;
       const i = Math.min(159, Math.floor(f));
       const length = T.MathUtils.lerp(lengths[i], lengths[i + 1], f - i);
       stroke.geometry.setDrawRange(0, Math.round((160 * length) / lengths[160]) * 8 * 6);
       pin.position.copy(path[i]).lerp(path[i + 1], f - i);
-      pin.position.z = speed * pin.position.z + offset;
+      pin.position.z *= fieldGain(pin.position.x, pin.position.y, speed, front);
+      pin.position.z += offset;
       halo.position.copy(pin.position);
-      halo.scale.setScalar(1 + 0.12 * Math.sin(time * 1.6));
+      const pulse = contrast * (1 - T.MathUtils.smoothstep(extent, 0.9, 1));
+      halo.scale.setScalar(1 + 0.12 * Math.sin(time * 1.6) + pulse * (0.25 + 0.24 * Math.sin(extent * 20)));
       pin.material.opacity = stroke.material.opacity = alpha * swap;
       startRing.material.opacity = alpha;
       end.material.opacity = alpha * (1 - cool * 0.56);
       halo.material.opacity = alpha * swap * 0.26;
-      ghost.material.opacity = alpha * (0.59 + 0.17 * cool);
+      ghost.material.opacity = alpha * (0.59 + 0.17 * cool - 0.49 * contrast);
     },
   };
 }
