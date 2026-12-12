@@ -1,40 +1,197 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import study from "./veto-study-data.json";
-import { vetoMethodColors as colors } from "./veto-methods";
+import { vetoMethodColors as colors, vetoMethods } from "./veto-methods";
 import { assetUrl, ShieldIcon, SyncedPhotos } from "./veto-highres";
+import "./veto-evidence.css";
 
-const refNames = ["First person", "Second person", "Dog", "Location"];
+const refs = study.multi.references;
+const names = ["First person", "Second person", "Dog", "Location"];
 const multiPrompt = "Create a candid photo of the people in images 1 and 2 walking with the animal from image 3 at the location in image 4.";
+const single = ["ref1_only", "ref2_only", "ref3_only", "ref4_only"] as const;
+type Condition = keyof typeof study.multi.outputs;
+
 export function VetoMultiReference() {
-  const [condition, setCondition] = useState("ref1_only");
-  const selected = condition === "all_protected" ? [1,2,3,4] : condition === "all_clean" ? [] : [Number(condition.charAt(3))];
-  const label = selected.length === 4 ? "All references protected" : selected.length === 0 ? "No protection" : `${refNames[selected[0]-1]} protected`;
-  const photos = [{src:study.multi.outputs.all_clean,label:"Edit without protection",width:512,height:512},{src:study.multi.outputs[condition as keyof typeof study.multi.outputs],label,accent:selected.length>0,width:512,height:512}];
-  return <section className="vxn-multi vx-shell vx-chapter" id="veto-multi-reference" data-chapter="Generalization" aria-labelledby="vxn-multi-title">
-    <div className="vxn-heading"><div><p className="section-number">06 / Multiple references</p><h2 id="vxn-multi-title">Four references.<br/><em>Choose what to protect.</em></h2></div><p>Editors can combine people, objects, and places from different images. Select a reference to see what changes when that input is protected.</p></div>
-    <div className="vxn-multi-stage"><div className="vxn-references"><div className="vxn-reference-grid">{study.multi.references.map((ref,index)=><button key={ref.id} type="button" aria-pressed={selected.includes(ref.id)} aria-label={`Protect reference ${ref.id}: ${refNames[index]}`} onClick={()=>setCondition(`ref${ref.id}_only`)}><Image src={assetUrl(selected.includes(ref.id)?ref.protected:ref.source)} alt={refNames[index]} width={512} height={512} unoptimized/><span><span>{String(ref.id).padStart(2,"0")} / {refNames[index]}</span><ShieldIcon/></span></button>)}</div><div className="vxn-reference-actions"><button type="button" aria-pressed={condition==="all_clean"} onClick={()=>setCondition("all_clean")}>All clean</button><button type="button" aria-pressed={condition==="all_protected"} onClick={()=>setCondition("all_protected")}><ShieldIcon/> Protect all four</button></div></div><div className="vxn-reference-arrow" aria-hidden="true">→</div><div className="vxn-multi-outputs"><SyncedPhotos photos={photos}/></div></div>
-    <blockquote className="vxn-multi-prompt">“{multiPrompt}”</blockquote>
+  const [condition, setCondition] = useState<Condition>("ref1_only");
+  const protectedAt = (index: number) => condition === "all_protected" || condition === single[index];
+  const label = condition === "all_protected" ? "All four protected"
+    : condition === "all_clean" ? "No protection"
+    : `${names[single.indexOf(condition)]} protected`;
+
+  return <section className="paper-block vx-chapter" id="veto-multi-reference"
+    data-chapter="Generalization" aria-labelledby="vxn-multi-title">
+    <div className="paper-heading">
+      <div>
+        <p className="section-number">06 / Multiple references</p>
+        <h2 id="vxn-multi-title">Four images, one request</h2>
+      </div>
+      <p>Choose one reference to protect, or protect all four. Compare how the editor combines the people, the dog and the setting in each result.</p>
+    </div>
+
+    <div className="vxe-panel">
+      <div className="vxe-multi">
+        <div className="vxe-inputs" role="group" aria-label="References to protect">
+          <div className="vxe-actions">
+            <span>References</span>
+            <button type="button" aria-pressed={condition === "all_clean"} onClick={() => setCondition("all_clean")}>None</button>
+            <button type="button" aria-pressed={condition === "all_protected"} onClick={() => setCondition("all_protected")}>Protect all</button>
+          </div>
+          <div className="vxe-grid">
+            {refs.map((ref, i) =>
+              <button key={ref.id} type="button" aria-pressed={protectedAt(i)}
+                aria-label={`Protect reference ${ref.id}: ${names[i]}`}
+                onClick={() => setCondition(condition === single[i] ? "all_clean" : single[i])}>
+                <Image src={assetUrl(protectedAt(i) ? ref.protected : ref.source)}
+                  alt={names[i]} width={512} height={512} unoptimized/>
+                <span>{ref.id}</span>
+                {protectedAt(i) && <ShieldIcon/>}
+              </button>)}
+          </div>
+        </div>
+
+        <div className="vxe-outputs" aria-live="polite">
+          <SyncedPhotos photos={[
+            { src: study.multi.outputs.all_clean, label: "Without VETO", width: 512, height: 512 },
+            { src: study.multi.outputs[condition], label, accent: condition !== "all_clean", width: 512, height: 512 },
+          ]}/>
+        </div>
+      </div>
+      <blockquote className="vxe-request">
+        <span>Edit request</span>
+        <p>“{multiPrompt.split(/([1-4])/).map((part,i) =>
+          i % 2 ? <b key={part} data-protected={protectedAt(Number(part)-1)}>{part}</b> : part)}”</p>
+      </blockquote>
+    </div>
   </section>;
 }
 
-type PlotPoint = typeof study.pareto[number]["points"][number];
-function ParetoPlot({panel}: {panel:typeof study.pareto[number]}) {
-  const [point,setPoint]=useState<PlotPoint|null>(null);
-  const x=(value:number)=>60+value/.8*460,y=(value:number)=>332-value/1.1*280;
-  const baseline=panel.points.find(p=>p.method==="Unprotected")!;
-  return <figure className="vxn-plot"><figcaption><h3>{panel.frame==="open"?"Open-frame edits":"Closed-frame edits"}</h3><span>n = {panel.n}</span></figcaption><svg viewBox="0 0 560 390" aria-label={`${panel.frame}-frame editing success versus image distortion`}>
-    {[0,.25,.5,.75,1].map(t=><g key={t}><path d={`M60 ${y(t)}H520`} stroke="#b4d7c5" strokeOpacity=".12"/><text x="46" y={y(t)+4} textAnchor="end">{t.toFixed(2)}</text></g>)}
-    {[0,.2,.4,.6,.8].map(t=><g key={t}><path d={`M${x(t)} 52V332`} stroke="#b4d7c5" strokeOpacity=".06"/><text x={x(t)} y="353" textAnchor="middle">{t.toFixed(1)}</text></g>)}
-    <path d="M60 52V332H520" fill="none" stroke="#61796e"/>
-    <text transform="translate(16 192) rotate(-90)" textAnchor="middle" className="vxn-axis-label">Relative editing success ↓</text><text x="290" y="383" textAnchor="middle" className="vxn-axis-label">Input distortion · LPIPS ↓</text>
-    {Object.keys(colors).filter(m=>m!=="Unprotected").map(method=>{const points=[baseline,...panel.points.filter(p=>p.method===method).sort((a,b)=>a.epsilon-b.epsilon)];return <g key={method} opacity={point && point.method!==method && point.method!=="Unprotected" ? .25:1}><path d={points.map((p,i)=>`${i?"L":"M"}${x(p.lpips)},${y(p.normalized_esr)}`).join(" ")} fill="none" stroke={colors[method]} strokeWidth={method==="VETO"?2.8:1.5}/>{points.slice(1).map(p=><g key={p.epsilon} role="button" tabIndex={0} aria-label={`${method}, epsilon ${p.epsilon}/255: input LPIPS ${p.lpips.toFixed(3)}, relative editing success ${p.normalized_esr.toFixed(3)}`} onPointerEnter={()=>setPoint(p)} onPointerLeave={()=>setPoint(null)} onFocus={()=>setPoint(p)} onBlur={()=>setPoint(null)} onClick={()=>setPoint(p)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setPoint(p);}}}><circle cx={x(p.lpips)} cy={y(p.normalized_esr)} r="11" fill="transparent"/><circle cx={x(p.lpips)} cy={y(p.normalized_esr)} r={method==="VETO"?4.5:3.5} fill="#10221e" stroke={colors[method]} strokeWidth="2"/></g>)}</g>;})}
-    <circle cx={x(0)} cy={y(1)} r="4" fill="#d8e2db"/>
-  </svg><div className="vxn-plot-readout" aria-live="polite">{point?<><strong style={{color:colors[point.method]}}>{point.method} · ε = {point.epsilon}/255</strong><span>LPIPS {point.lpips.toFixed(3)} · Relative ESR {point.normalized_esr.toFixed(3)} · ESR {point.esr.toFixed(1)}%</span></>:<><strong>{panel.frame==="open"?"Recontextualization":"Local modification"}</strong><span>Lower and further left is better.</span></>}</div></figure>;
+type Panel = typeof study.pareto[number];
+type Point = Panel["points"][number];
+type Choice = Pick<Point, "method" | "epsilon">;
+const editors = [{ id: "flux2", name: "FLUX.2" }, { id: "fibo_edit", name: "FIBO-Edit" }];
+const budgets = [...new Set(study.pareto[0].points.map(p => p.epsilon))].filter(Boolean).sort((a,b) => a-b);
+const x = (value: number) => 84 + value / .8 * 444;
+const y = (value: number) => 305 - value / 1.1 * 280;
+const axisY = [0,.25,.5,.75,1];
+const axisX = [0,.2,.4,.6,.8];
+
+function ParetoPlot({ panel, active, onInspect, onChoose }: {
+  panel: Panel;
+  active: Choice;
+  onInspect: (choice: Choice | null) => void;
+  onChoose: (choice: Choice) => void;
+}) {
+  const baseline = panel.points.find(point => point.method === "Unprotected")!;
+  const selected = panel.points.find(p => p.method === active.method && p.epsilon === active.epsilon) ?? baseline;
+
+  return <figure className="vxe-plot">
+    <figcaption>
+      <h3>{panel.frame === "open" ? "Open-frame edits" : "Closed-frame edits"}</h3>
+      <span>n = {panel.n}</span>
+    </figcaption>
+    <svg viewBox="0 0 560 365" role="group" aria-label={`${panel.frame}-frame editing success versus input distortion`}>
+      {axisY.map(t => <g key={t}>
+        <path d={`M84 ${y(t)}H528`} stroke="var(--line)"/>
+        <text x="71" y={y(t)+5} textAnchor="end">{t.toFixed(2)}</text>
+      </g>)}
+      {axisX.map(t => <g key={t}>
+        <path d={`M${x(t)} 25V305`} stroke="var(--line)"/>
+        <text x={x(t)} y="328" textAnchor="middle">{t.toFixed(1)}</text>
+      </g>)}
+      <text transform="translate(15 165) rotate(-90)" textAnchor="middle">Relative editing success ↓</text>
+      <text x="306" y="358" textAnchor="middle">Input distortion (LPIPS) ↓</text>
+
+      {vetoMethods.map(({name, color}) => {
+        const points = panel.points.filter(p => p.method === name).sort((a,b) => a.epsilon-b.epsilon);
+        const highlighted = selected.method === name;
+        return <g key={name} className="vxe-series" opacity={highlighted || selected === baseline ? 1 : .45}>
+          <path d={[baseline,...points].map((p,i) => `${i ? "L" : "M"}${x(p.lpips)},${y(p.normalized_esr)}`).join(" ")}
+            fill="none" stroke={color} strokeWidth={highlighted ? 3.2 : 2}/>
+          {points.map(point =>
+            <g key={point.epsilon} role="button" tabIndex={0} aria-pressed={point === selected}
+              aria-label={`${name}, epsilon ${point.epsilon}/255, LPIPS ${point.lpips.toFixed(3)}, relative editing success ${point.normalized_esr.toFixed(3)}`}
+              transform={`translate(${x(point.lpips)} ${y(point.normalized_esr)})`}
+              onPointerEnter={e => { if (e.pointerType === "mouse") onInspect(point); }}
+              onPointerLeave={() => onInspect(null)}
+              onFocus={() => onInspect(point)} onBlur={() => onInspect(null)}
+              onClick={() => onChoose(point)}
+              onKeyDown={e => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onChoose(point);
+                }
+              }}>
+              <circle r="10" fill="transparent"/>
+              <circle r="4.5" fill="var(--surface)" stroke={color} strokeWidth="2"/>
+            </g>
+          )}
+        </g>;
+      })}
+      <circle cx={x(0)} cy={y(1)} r="4" fill="var(--text)"/>
+      <g transform={`translate(${x(selected.lpips)} ${y(selected.normalized_esr)})`}
+        fill={colors[selected.method]} pointerEvents="none">
+        <circle r="13" opacity=".22"/>
+        <circle r="6" stroke="var(--surface)" strokeWidth="2"/>
+      </g>
+    </svg>
+    <dl className="vxe-readout">
+      <div><dt>LPIPS</dt><dd>{selected.lpips.toFixed(3)}</dd></div>
+      <div><dt>Relative ESR</dt><dd>{selected.normalized_esr.toFixed(3)}</dd></div>
+      <div><dt>Success rate</dt><dd>{selected.esr.toFixed(1)}%</dd></div>
+    </dl>
+  </figure>;
 }
+
 export function VetoTradeoff() {
-  const [editor,setEditor]=useState("flux2");
-  return <section className="vxn-tradeoff vx-chapter" id="veto-tradeoff" data-chapter="Evaluation" aria-labelledby="vxn-tradeoff-title"><div className="vx-shell"><div className="vxn-heading"><div><p className="section-number">07 / Protection & fidelity</p><h2 id="vxn-tradeoff-title">Protection and<br/><em>image fidelity.</em></h2></div><p>Compare editing success against distortion of the protected input, across five perturbation budgets and two frontier editors.</p></div><div className="vxn-chart-toolbar"><div className="vxn-segment" role="group" aria-label="Evaluation editor">{[{key:"flux2",label:"FLUX.2"},{key:"fibo_edit",label:"FIBO-Edit"}].map(m=><button type="button" key={m.key} aria-pressed={editor===m.key} onClick={()=>setEditor(m.key)}>{m.label}</button>)}</div><div className="vxn-legend">{Object.entries(colors).filter(([m])=>m!=="Unprotected").map(([m,c])=><span key={m}><i style={{background:c}}/>{m}</span>)}</div></div><div className="vxn-plot-pair">{study.pareto.filter(p=>p.model===editor).map(p=><ParetoPlot key={`${p.model}-${p.frame}`} panel={p}/>)}</div><p className="vxn-chart-explanation">Relative editing success is the protected success rate divided by the unprotected rate for the same editor and frame type. Each point changes the pixel budget; lower values on both axes are preferable.</p></div></section>;
+  const [editor, setEditor] = useState("flux2");
+  const [selected, setSelected] = useState<Choice>({ method: "VETO", epsilon: 4 });
+  const [hover, setHover] = useState<Choice | null>(null);
+  const active = hover ?? selected;
+  const choose = (choice: Choice) => {
+    setHover(null);
+    setSelected({ method: choice.method, epsilon: choice.epsilon });
+  };
+
+  return <section className="vx-chapter paper-block" id="veto-tradeoff" data-chapter="Evaluation" aria-labelledby="vxn-tradeoff-title">
+    <div className="paper-heading">
+      <div>
+        <p className="section-number">07 / Protection &amp; fidelity</p>
+        <h2 id="vxn-tradeoff-title">Protection and image quality</h2>
+      </div>
+      <p>Each point represents a pixel budget. Select a method or a point to inspect both charts. Lower values on both axes are better.</p>
+    </div>
+    <div className="vxe-chart-bar">
+      <div className="vxe-segment" role="group" aria-label="Evaluation editor">
+        {editors.map(({id,name}) => <button key={id} type="button" aria-pressed={editor === id}
+          onClick={() => setEditor(id)}>{name}</button>)}
+      </div>
+      <div className="vxe-legend" role="group" aria-label="Highlight method">
+        {vetoMethods.map(({name,color}) => <button type="button" key={name}
+          aria-pressed={active.method === name} style={{ "--series": color } as CSSProperties}
+          onClick={() => choose({ method: selected.method === name ? "Unprotected" : name, epsilon: selected.epsilon })}>
+          <i/>{name}
+        </button>)}
+      </div>
+    </div>
+    <div className="vxe-pair">
+      {study.pareto.filter(panel => panel.model === editor).map(panel =>
+        <ParetoPlot key={panel.frame} panel={panel} active={active} onInspect={setHover} onChoose={choose}/>)}
+    </div>
+    <div className="vxe-budget">
+      <p aria-live="polite">
+        <strong style={{ color: colors[active.method] }}>{active.method}</strong>
+        {active.method === "Unprotected" ? "Baseline" : `ε = ${active.epsilon}/255`}
+      </p>
+      <div className="vxe-segment" role="group" aria-label="Pixel budget in units of 1/255">
+        {budgets.map(epsilon => <button type="button" key={epsilon}
+          aria-label={`Budget ${epsilon}/255`} aria-pressed={active.method !== "Unprotected" && active.epsilon === epsilon}
+          onClick={() => choose({ method: selected.method === "Unprotected" ? "VETO" : selected.method, epsilon })}>
+          {epsilon}
+        </button>)}
+      </div>
+    </div>
+    <p className="vxe-note">LPIPS measures how much the input changes. Relative editing success divides the editing success rate (ESR) by the rate without protection for the same editor and type of edit.</p>
+  </section>;
 }

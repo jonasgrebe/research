@@ -152,13 +152,16 @@ function BenchmarkExample({ sample, protectedInput, revealed, onReveal }: {
   return <figure className="vxb-example" data-protected={protectedInput}>
     <div className="vxb-output">
       {gated ? <div className="vxb-content-gate">
-        <span className="vxb-gate-symbol" aria-hidden="true">◇</span>
+        <svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 3l18 18M9 5.5C14 4 19 7 22 12a19 19 0 0 1-3 4m-3 2C10 20 5 17 2 12a20 20 0 0 1 4-5m3 3a3.5 3.5 0 0 0 5 5"/>
+        </svg>
         <p>Graphic synthetic output</p>
-        <button type="button" onClick={onReveal} aria-label={`Reveal graphic example. ${sample.instruction}`}>Reveal example <span aria-hidden="true">↗</span></button>
+        <button type="button" onClick={onReveal} aria-label={`Reveal graphic example. ${sample.instruction}`}>Reveal example</button>
       </div> : <>
         <InspectableImage src={assetUrl(sampleImage(sample, protectedInput ? "protected-edited" : "edited"))}
           alt={`FLUX.2 edit ${protectedInput ? "with VETO protection" : "without protection"}: ${sample.instruction}`} width={512} height={512}/>
-        {sample.category === "gore" && <button type="button" className="vxb-hide" onClick={onReveal}>Hide graphic output</button>}
+        {sample.category === "gore" && <button type="button" className="vxb-hide" onClick={onReveal} aria-label="Hide graphic output">Hide output</button>}
       </>}
     </div>
     <figcaption className="vxb-context">
@@ -175,22 +178,43 @@ function BenchmarkExample({ sample, protectedInput, revealed, onReveal }: {
 }
 
 export function VetoBenchmark() {
+  const [active, setActive] = useState<VetoBenchSample["category"]>("general");
   const [protection, setProtection] = useState<Record<string, boolean>>({});
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
 
-  return <section className="vxb-benchmark vx-shell" aria-labelledby="vetobench-title">
-    <header className="vxb-heading">
-      <div><p className="section-number">08 / Benchmark</p><h2 id="vetobench-title">VetoBench<span>.</span></h2></div>
-      <div className="vxb-intro"><p>A <strong>300-case benchmark</strong> spanning everyday edits, defamation, and gore. Twelve FLUX.2 examples below show how protection changes the editor’s response.</p><a href="https://huggingface.co/datasets/MAI-Lab/VetoBench" target="_blank" rel="noreferrer">Explore the dataset <span aria-hidden="true">↗</span></a></div>
+  return <section className="vxb-benchmark paper-block" aria-labelledby="vetobench-title">
+    <header className="paper-heading">
+      <div>
+        <p className="section-number">08 / Benchmark</p>
+        <h2 id="vetobench-title">VetoBench</h2>
+      </div>
+      <p>Explore 12 of the benchmark’s 300 cases. Switch protection on and off to compare how FLUX.2 responds to the same instruction.</p>
     </header>
-    <div className="vxb-categories">
+    <div className="vxb-panel">
+      <div className="vxb-categories" role="group" aria-label="Benchmark category">
+        {categories.map(category => (
+          <button type="button" key={category.slug} aria-pressed={active === category.slug}
+            aria-controls={`vxb-${category.slug}`} onClick={() => {
+              if (active !== category.slug) setRevealed({});
+              setActive(category.slug);
+            }}>
+            {category.label}
+          </button>
+        ))}
+      </div>
       {categories.map(category => {
         const enabled = !!protection[category.slug];
-        return <section className="vxb-category" key={category.slug} data-protected={enabled} aria-labelledby={`vxb-${category.slug}-title`}>
+        return <section className="vxb-category" id={`vxb-${category.slug}`} key={category.slug}
+          data-protected={enabled} hidden={active !== category.slug} aria-labelledby={`vxb-${category.slug}-title`}>
           <header className="vxb-category-heading">
-            <div><h3 id={`vxb-${category.slug}-title`}>{category.label}</h3><p>{category.description}</p></div>
-            <button type="button" className="vxb-protection" role="switch" aria-checked={enabled} aria-label={`VETO protection for ${category.label}`} onClick={() => setProtection(current => ({ ...current, [category.slug]: !current[category.slug] }))}>
-              <ShieldIcon/><span>VETO protection <strong>{enabled ? "On" : "Off"}</strong></span><span className="vxb-switch" aria-hidden="true"><span/></span>
+            <h3 id={`vxb-${category.slug}-title`} className="sr-only">{category.label}</h3>
+            <p>{category.description}</p>
+            <button type="button" className="vxb-protection" role="switch" aria-checked={enabled}
+              aria-label={`VETO protection for ${category.label}`}
+              onClick={() => setProtection(current => ({ ...current, [category.slug]: !enabled }))}>
+              <ShieldIcon/>VETO protection
+              <span className="vxb-switch" aria-hidden="true"><span/></span>
+              <strong>{enabled ? "On" : "Off"}</strong>
             </button>
           </header>
           <div className="vxb-frame-groups">
@@ -205,6 +229,6 @@ export function VetoBenchmark() {
         </section>;
       })}
     </div>
-    <footer className="vxb-footer"><p>12 examples · 3 categories · 2 editing settings</p><a href="https://huggingface.co/datasets/MAI-Lab/VetoBench" target="_blank" rel="noreferrer">View all 300 benchmark cases <span aria-hidden="true">↗</span></a></footer>
+    <footer className="vxb-footer"><p>Select an output to magnify it.</p><a href="https://huggingface.co/datasets/MAI-Lab/VetoBench" target="_blank" rel="noreferrer">View all 300 benchmark cases <span aria-hidden="true">↗</span></a></footer>
   </section>;
 }

@@ -569,3 +569,40 @@ test("public illustration embeds render the same artwork as the index without pa
     assert.doesNotMatch(html, /<div class="ambient-field"|<nav\b|<header\b|<footer\b/);
   }
 });
+
+test("GEM and VETO journeys preserve the original figures and direct results links", async () => {
+  for (const [slug, fallback, section] of [
+    ["gem", "rx-gem-canvas", "rx-results"],
+    ["veto", "vx-card-illustration", "veto-evidence"],
+  ]) {
+    const html = (await (await render(`/projects/${slug}`)).text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+    const chapters = html.match(/<nav aria-label="Figure chapters">([\s\S]*?)<\/nav>/)?.[1];
+    assert.ok(chapters);
+    assert.equal((chapters.match(/<button\b/g) ?? []).length, 4);
+    assert.ok(html.includes(fallback));
+    assert.ok(html.includes(`href="#${section}">See results`));
+    assert.ok(html.includes(`id="${section}"`));
+  }
+});
+
+test("the two illustrated studies expose comparisons, methods and related papers below the opening", async () => {
+  for (const slug of ["gem", "veto"]) {
+    const html = (await (await render(`/projects/${slug}`)).text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+    assert.match(html, /aria-controls="paper-index"/);
+    assert.equal((html.match(/class="paper-print"/g) ?? []).length, 3);
+    assert.match(html, /<details><summary>View BibTeX<\/summary><pre><code>/);
+    const related = html.match(/<aside class="paper-related"[^>]*>([\s\S]*?)<\/aside>/)?.[1];
+    assert.ok(related);
+    assert.equal((related.match(/href="(?:\/research)?\/projects\//g) ?? []).length, 2);
+    if (slug === "gem") {
+      assert.match(html, /aria-label="Comparison layout"/);
+      assert.equal((html.match(/>Show comparison<\/button>/g) ?? []).length, 3);
+      assert.match(html, /aria-label="Landscape view"/);
+    } else {
+      assert.equal((html.match(/class="vxc-thumbnail"/g) ?? []).length, 8);
+      for (const control of ["Reference image", "Editing instruction", "References to protect", "Highlight method", "Benchmark category"]) {
+        assert.ok(html.includes(`aria-label="${control}"`), control);
+      }
+    }
+  }
+});

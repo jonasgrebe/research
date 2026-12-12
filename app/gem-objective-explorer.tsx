@@ -114,14 +114,14 @@ export function GemObjectiveExplorer() {
   const { anchor, target, student } = points;
   const positive = distance(student, anchor);
   const negative = eta * distance(student, target);
-  const active = positive > negative;
+  const barScale = Math.max(positive, negative, 1);
   const lossAt = useCallback((point: Point) => gemLoss(point, anchor, target, eta, clipAtZero), [anchor, target, eta, clipAtZero]);
   const studentLoss = lossAt(student);
   const occupied: LabelBox[] = [];
   const predictionPoints = [anchor, target, student, ORIGIN];
   const labels = {} as Record<Prediction, LabelBox>;
   (['anchor', 'target', 'student'] as const).forEach((name) => {
-    labels[name] = placeLabel(points[name], 88, occupied, predictionPoints, name === "target" ? "left" : name === "student" ? "below" : "right");
+    labels[name] = placeLabel(points[name], 110, occupied, predictionPoints, name === "target" ? "left" : name === "student" ? "below" : "right");
     occupied.push(labels[name]);
   });
   const positiveLabel = placeLabel({ x: (student.x + anchor.x) / 2, y: (student.y + anchor.y) / 2 }, 30, occupied, predictionPoints, "right");
@@ -170,21 +170,21 @@ export function GemObjectiveExplorer() {
     r: eta * distance(anchor, target) / Math.abs(circleDenominator),
   };
   const clippedDescription = eta === 0
-    ? "η = 0: only distance to the anchor matters. Zero loss occurs at the anchor itself."
+    ? "At η = 0 only the anchor distance matters. Zero loss occurs at the anchor itself."
     : coincident
     ? eta < 1
       ? "The teacher predictions coincide. Only their shared endpoint has zero loss."
       : "The teacher predictions coincide. Every student prediction has zero loss."
     : eta < 1
-      ? "η < 1: zero loss inside a circle containing the anchor."
+      ? "When η < 1 the circle encloses the anchor and marks the region of zero loss."
       : eta === 1
-        ? "η = 1: zero loss on the anchor side of the perpendicular bisector."
-        : "η > 1: zero loss outside the circle. The target lies inside, where the loss is positive.";
+        ? "At η = 1 the perpendicular bisector separates the zero-loss region on the anchor side from positive loss."
+        : "When η > 1 the loss is zero outside the circle. The target lies inside, where the loss is positive.";
   const signedDescription = eta === 0
-    ? "η = 0: only distance to the anchor matters. Removing clipping has no effect."
+    ? "At η = 0 only the anchor distance matters. Removing clipping has no effect."
     : coincident
       ? eta === 1
-        ? "The teacher predictions coincide: the two distances cancel everywhere."
+        ? "The teacher predictions coincide. The two distances cancel everywhere."
         : eta < 1
           ? "The teacher predictions coincide. Loss is positive away from their shared endpoint."
           : "The teacher predictions coincide. Loss is negative away from their shared endpoint and unbounded below."
@@ -205,6 +205,7 @@ export function GemObjectiveExplorer() {
     return { x: p.x, y: p.y };
   };
   const startDrag = (event: PointerEvent<SVGGElement>, name: Prediction) => {
+    if (!event.isPrimary || event.button !== 0) return;
     event.preventDefault();
     dragRef.current = name;
     setDragging(name);
@@ -230,22 +231,47 @@ export function GemObjectiveExplorer() {
   };
 
   return (
-    <section className="gem-objective page-shell" aria-labelledby="gem-objective-title">
-      <p className="section-number">04 / Objective</p>
-      <div className="gem-objective-heading">
-        <h2 id="gem-objective-title">GEM in velocity space</h2>
-        <p>Each arrow is a predicted change to the same noisy image representation at one timestep. Distances between these velocity predictions define GEM’s loss.</p>
+    <section className="paper-block gem-explorer" aria-labelledby="gem-objective-title">
+      <div className="paper-heading">
+        <div>
+          <p className="section-number">04 / Objective</p>
+          <h2 id="gem-objective-title">GEM in velocity space</h2>
+        </div>
+        <p>Each arrow predicts a change to the same noisy image representation at one timestep. The distances from the student to the two teacher predictions determine the loss.</p>
       </div>
-      <div className="gem-objective-workspace">
-        <div className="gem-objective-canvas">
-          {view === "2d" && <div className="gem-objective-canvas-key"><span><i className="gem-objective-region-key" /> {clipAtZero ? "Zero-loss region" : "L ≤ 0 region"}</span><span><i className="gem-objective-contour-key" /> {clipAtZero ? "L = 0.5, 1, 1.5, 2" : "L = ±0.5, ±1, ±1.5, ±2"}</span>{coincident && eta >= 1 ? <span>{clipAtZero || eta === 1 ? "All student velocities have zero loss" : "Zero only at the shared endpoint"}</span> : <span><i className="gem-objective-boundary-key" /> Boundary: d₊ = ηd₋</span>}</div>}
+      <div className="gem-bench">
+        <div className="gem-map">
+          <div className="gem-toolbar">
+            <div className="gem-view" role="group" aria-label="Landscape view">
+              <button type="button" aria-pressed={view === "2d"} onClick={() => setView("2d")}>
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v14h14M6 12l4-5 5 3" /></svg>
+                2D view
+              </button>
+              <button type="button" aria-pressed={view === "3d"} onClick={() => setView("3d")}>
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2 7 4v8l-7 4-7-4V6l7-4Zm0 8 7-4M10 10 3 6m7 4v8" /></svg>
+                3D view
+              </button>
+            </div>
+            <button type="button" className="gem-reset" onClick={reset}>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v5h5M3 8a7 7 0 1 1 1.5 6.5" /></svg>
+              Reset geometry
+            </button>
+          </div>
           {view === "3d" ? <GemLossSurface points={points} lossAt={lossAt} contours={contours} /> : <>
-          <svg ref={svg} viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Interactive GEM velocity predictions and loss region" aria-describedby={`${instance}-instructions ${instance}-roles ${instance}-region`}
+          <svg className="gem-velocity-map" ref={svg} viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Interactive GEM velocity predictions and loss region" aria-describedby={`${instance}-instructions ${instance}-roles ${instance}-region`}
             onPointerMove={(event) => {
               const point = fromPointer(event);
               if (dragRef.current && point) movePoint(dragRef.current, point);
             }} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}>
             <defs>
+              <radialGradient id={`${instance}-focus`} gradientUnits="userSpaceOnUse" cx={target.x} cy={target.y} r="365">
+                <stop stopColor="var(--coral)" stopOpacity=".22" />
+                <stop offset="1" stopColor="var(--coral)" stopOpacity="0" />
+              </radialGradient>
+              <linearGradient id={`${instance}-ice`} x2="0.8" y2="1">
+                <stop stopColor="#385e8f" />
+                <stop offset="1" stopColor="#203752" />
+              </linearGradient>
               <pattern id={`${instance}-grid`} width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="16" cy="16" r=".85" className="gem-objective-grid" /></pattern>
               <clipPath id={`${instance}-bounds`}><rect width={W} height={H} /></clipPath>
               <mask id={`${instance}-zero`} maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x={0} y={0} width={W} height={H}>
@@ -254,7 +280,8 @@ export function GemObjectiveExplorer() {
               </mask>
               {(["anchor", "target", "student"] as const).map((name) => <marker key={name} id={`${instance}-${name}-arrow`} viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="8.5" refY="5" orient="auto-start-reverse"><path d="M0 1L9 5L0 9Z" className={`gem-objective-${name}-fill`} /></marker>)}
             </defs>
-            <rect width={W} height={H} className="gem-objective-zero-fill" mask={`url(#${instance}-zero)`} />
+            <rect width={W} height={H} fill={`url(#${instance}-focus)`} />
+            <rect width={W} height={H} fill={`url(#${instance}-ice)`} mask={`url(#${instance}-zero)`} />
             <rect width={W} height={H} fill={`url(#${instance}-grid)`} />
             <g clipPath={`url(#${instance}-bounds)`}>
               <g className="gem-objective-contours" aria-label={clipAtZero ? "Positive-loss contours at 0.5, 1.0, 1.5 and 2.0 diagram units" : "Signed-loss contours at plus and minus 0.5, 1.0, 1.5 and 2.0 diagram units"}>
@@ -294,45 +321,75 @@ export function GemObjectiveExplorer() {
               {zeroAtSinglePoint && <circle cx={anchor.x} cy={anchor.y} r={3} className="gem-objective-zero-point" aria-label="The anchor is the only point with zero loss" />}
             </g>
           </svg>
-          <p id={`${instance}-instructions`} className="gem-objective-instructions"><span>{clipAtZero ? "Red contours connect equal positive loss." : "Contours connect equal loss: red is positive, blue is negative."} Fainter lines extend beyond the labeled values.</span><span>Drag a tip · Arrow keys to move · Shift for larger steps</span></p>
+          <div className="gem-map-key">
+            <span><i className="gem-region-key" />{clipAtZero ? "Zero-loss region" : "L ≤ 0 region"}</span>
+            <span><i className="gem-contour-key" />{clipAtZero ? "L = 0.5, 1, 1.5, 2" : "L = ±0.5, ±1, ±1.5, ±2"}</span>
+            {coincident && eta >= 1
+              ? <span>{clipAtZero || eta === 1 ? "All student velocities have zero loss" : "Zero only at the shared endpoint"}</span>
+              : <span><i className="gem-boundary-key" />Boundary: d₊ = ηd₋</span>}
+          </div>
+          <p id={`${instance}-instructions`} className="gem-map-hint">
+            <strong>Drag any tip or use the arrow keys. Hold Shift for larger steps.</strong>{" "}
+            {clipAtZero ? "Red contours connect points of equal positive loss." : "Contours connect points of equal loss. Red indicates positive loss and blue indicates negative loss."} Fainter lines extend beyond the labeled values.
+          </p>
           </>}
         </div>
 
-        <div className="gem-objective-controls">
-          <div className="gem-objective-toolbar">
-            <div className="gem-objective-view-switch" role="group" aria-label="Landscape view">
-              <button type="button" aria-pressed={view === "2d"} onClick={() => setView("2d")}>
-                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v14h14M6 12l4-5 5 3" /></svg>
-                2D view
-              </button>
-              <button type="button" aria-pressed={view === "3d"} onClick={() => setView("3d")}>
-                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2 7 4v8l-7 4-7-4V6l7-4Zm0 8 7-4M10 10 3 6m7 4v8" /></svg>
-                3D view
-              </button>
+        <div className="gem-settings">
+          <div className="gem-parameters">
+            <label className="gem-eta" htmlFor={`${instance}-eta`}>
+              Repulsion weight
+              <output htmlFor={`${instance}-eta`}>η = {eta.toFixed(2)}</output>
+            </label>
+            <input id={`${instance}-eta`} type="range" min="0" max="5" step="0.05" value={eta}
+              aria-label="Repulsion weight eta" aria-describedby={`${instance}-region`}
+              onChange={(event) => setEta(Number(event.target.value))} />
+            <div className="gem-scale" role="group" aria-label="Set repulsion weight">
+              {[0, 1, 2, 3, 4, 5].map(weight => (
+                <button key={weight} type="button" onClick={() => setEta(weight)}
+                  aria-label={`Set repulsion weight to ${weight}`} aria-pressed={eta === weight}>{weight}</button>
+              ))}
             </div>
+            <label className="gem-clipping">
+              <input type="checkbox" checked={clipAtZero} onChange={(event) => setClipAtZero(event.target.checked)} />
+              Enable Contrastive Hinge
+            </label>
+            <p id={`${instance}-region`} className="gem-region">{regionDescription}</p>
           </div>
-          <div className="gem-objective-equation">
-            <code aria-label={clipAtZero ? "GEM loss equals maximum of zero and anchor distance minus eta times target distance" : "Unclipped loss equals anchor distance minus eta times target distance"}>{clipAtZero ? "L = max(0, d₊ − η d₋)" : "L = d₊ − η d₋"}</code>
+          <div className="gem-measures">
+            <code className="gem-formula" aria-label={clipAtZero ? "GEM loss equals maximum of zero and anchor distance minus eta times target distance" : "Unclipped loss equals anchor distance minus eta times target distance"}>
+              L = {clipAtZero && "max(0, "}<span>d₊</span> − <span>η d₋</span>{clipAtZero && ")"}
+            </code>
+            <dl className="gem-distances" aria-label="Weighted distance comparison">
+              {[
+                { label: "Distance to anchor", symbol: "d₊", length: positive },
+                { label: "Weighted target distance", symbol: "η d₋", length: negative },
+              ].map(({ label, symbol, length }) => (
+                <div key={label}>
+                  <dt>{label} <i>{symbol}</i></dt>
+                  <dd>
+                    {(length / VELOCITY_UNIT).toFixed(2)}
+                    <span aria-hidden="true" style={{ width: `${100 * length / barScale}%` }} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="gem-loss-state" data-sign={Math.sign(studentLoss)} aria-live="polite">
+              <strong>{studentLoss > 0 ? "Positive loss" : studentLoss < 0 ? "Negative loss" : "Zero loss"}</strong>
+              <span>L = {studentLoss.toFixed(2)}</span>
+            </p>
           </div>
-          <label className="gem-objective-clipping"><input type="checkbox" checked={clipAtZero} onChange={(event) => setClipAtZero(event.target.checked)} /><span>Enable Contrastive Hinge</span></label>
-          <div className="gem-objective-distances" aria-label="Weighted distance comparison">
-            <div><span><i className="gem-objective-anchor-dot" /> Distance to anchor <b>d₊</b></span><div><i className="gem-objective-anchor-bar" style={{ width: `${100 * positive / Math.max(positive, negative, 1)}%` }} /></div></div>
-            <div><span><i className="gem-objective-target-dot" /> Weighted target distance <b>η d₋</b></span><div><i className="gem-objective-target-bar" style={{ width: `${100 * negative / Math.max(positive, negative, 1)}%` }} /></div></div>
-          </div>
-          <p className="gem-objective-state" data-active={active} data-negative={studentLoss < 0} aria-live="polite"><strong>{studentLoss > 0 ? "Positive loss" : studentLoss < 0 ? "Negative loss" : "Zero loss"}</strong><span>L = {studentLoss.toFixed(2)}</span></p>
-          <label className="gem-objective-eta" htmlFor={`${instance}-eta`}><span>Repulsion weight</span><output>η = {eta.toFixed(2)}</output></label>
-          <input id={`${instance}-eta`} type="range" min="0" max="5" step="0.05" value={eta} aria-label="Repulsion weight eta" aria-describedby={`${instance}-region`} onChange={(event) => setEta(Number(event.target.value))} />
-          <div className="gem-objective-scale" aria-hidden="true"><span>0</span><span>5</span></div>
-          <p id={`${instance}-region`} className="gem-objective-control-note">{regionDescription}</p>
-          <div className="gem-objective-actions"><button type="button" className="gem-objective-reset" onClick={reset}>Reset geometry</button></div>
         </div>
       </div>
-      <dl className="gem-objective-roles" id={`${instance}-roles`}>
-        <div className="gem-objective-role-target"><dt>Target</dt><dd>Frozen teacher · concept prompt</dd></div>
-        <div className="gem-objective-role-anchor"><dt>Anchor</dt><dd>Frozen teacher · benign anchor prompt</dd></div>
-        <div className="gem-objective-role-student"><dt>Student</dt><dd>Edited model · concept prompt</dd></div>
+      <dl className="gem-roles" id={`${instance}-roles`}>
+        <div><dt>Target</dt><dd>Frozen teacher · concept prompt</dd></div>
+        <div><dt>Anchor</dt><dd>Frozen teacher · benign anchor prompt</dd></div>
+        <div><dt>Student</dt><dd>Edited model · concept prompt</dd></div>
       </dl>
-      <p className="gem-objective-caption">Both views show a two-dimensional slice at one latent and timestep; height in 3D represents loss. With clipping enabled, increasing η expands the zero-loss region. Turn clipping off to inspect the signed term. GEM trains over several early trajectory steps in parallel. <a href="https://arxiv.org/html/2606.00140v1#S4" target="_blank" rel="noreferrer">Method and objective, Eqs. 13–14 ↗</a></p>
+      <div className="gem-caption">
+        <p>Both views show a two-dimensional slice at one latent and timestep. Height in 3D represents loss. With clipping enabled, increasing η expands the zero-loss region. Turn clipping off to inspect the signed term. GEM trains over several early trajectory steps in parallel.</p>
+        <a href="https://arxiv.org/html/2606.00140v1#S4" target="_blank" rel="noreferrer">Method and objective, Eqs. 13–14 ↗</a>
+      </div>
     </section>
   );
 }

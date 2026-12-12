@@ -1,0 +1,167 @@
+.vxe-panel,.vxe-plot {
+  padding:clamp(16px,2.1vw,30px);
+  border:1px solid var(--line);
+  background:var(--surface);
+  border-radius:18px;
+}
+.vxe-multi {
+  --gap:clamp(14px,1.8vw,26px);
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:var(--gap);
+}
+.vxe-outputs {grid-column:span 2}
+.vxe-outputs .vxn-photos {gap:var(--gap)}
+.vxe-actions,.vxe-outputs .vxn-photos figcaption {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-height:46px;
+  padding-bottom:12px;
+  color:var(--muted);
+  font-weight:550;
+  font-size:14px;
+}
+.vxe-outputs .vxn-photos figure[data-accent=true] figcaption {color:var(--accent)}
+.vxe-actions span {margin-right:auto}
+.vxe-actions button,.vxe-grid button,.vxe-segment button,.vxe-legend button {
+  cursor:pointer;
+  border:none;
+  background:none;
+  color:var(--muted);
+  padding:0;
+}
+.vxe-actions button {border-radius:20px;border:1px solid var(--line);font-size:12px;min-height:34px;padding:0 12px}
+.vxe-actions button[aria-pressed=true] {color:var(--bg);background:var(--accent)}
+.vxe-actions button:hover {border-color:var(--accent)}
+.vxe-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vxe-grid button,.vxe-outputs .vxn-photos .vxn-photo {
+  overflow:hidden;
+  position:relative;
+  border-radius:12px;
+  background:var(--bg);
+  border:1px solid var(--line);
+}
+.vxe-grid button {aspect-ratio:1}
+.vxe-grid button[aria-pressed=true] {border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.vxe-grid button:hover {border-color:var(--accent)}
+.vxe-grid img {display:block;width:100%;height:100%;object-fit:cover}
+.vxe-grid button span,.vxe-grid svg {
+  display:grid;
+  place-items:center;
+  position:absolute;
+  top:8px;
+  width:25px;
+  height:25px;
+  border-radius:30px;
+  color:var(--text);
+  background:#0b1212d9;
+  font-size:13px;
+  font-weight:600;
+}
+.vxe-grid button span {left:8px}
+.vxe-grid svg {right:8px;padding:3px}
+.vxe-grid button[aria-pressed=true] :is(span,svg) {color:var(--bg);background:var(--accent)}
+.vxe-outputs .vxn-photos figure[data-accent=true] .vxn-photo {border-color:var(--accent);box-shadow:none}
+.vxe-request {display:flex;align-items:baseline;gap:14px;margin:20px 0 0;font-size:15px;line-height:1.75;color:var(--text)}
+.vxe-request>span {flex:none;font-size:14px;color:var(--muted)}
+.vxe-request b {
+  display:inline-grid;
+  place-items:center;
+  position:relative;
+  top:-1px;
+  height:21px;
+  width:21px;
+  background:var(--bg);
+  color:var(--text);
+  font-size:12px;
+  font-weight:600;
+  line-height:1;
+  border-radius:50%;
+}
+.vxe-request b[data-protected=true] {background:var(--accent);color:var(--bg)}
+
+.vxe-chart-bar,.vxe-budget,.vxe-plot figcaption {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+}
+.vxe-segment,.vxe-legend {display:flex;align-items:center;gap:6px;max-width:100%}
+.vxe-segment {padding:4px;gap:3px;background:var(--surface);border:1px solid var(--line);border-radius:30px}
+.vxe-segment button,.vxe-legend button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:36px;
+  padding:0 16px;
+  border-radius:30px;
+  font-size:14px;
+  font-weight:550;
+}
+.vxe-segment button[aria-pressed=true] {color:var(--bg);background:var(--accent)}
+.vxe-segment button[aria-pressed=false]:hover,.vxe-legend button:hover {color:var(--text)}
+.vxe-legend button {gap:8px;padding-inline:12px;border:1px solid transparent}
+.vxe-legend button i {height:9px;width:9px;border-radius:50%;background:var(--series)}
+.vxe-legend button[aria-pressed=true] {
+  background:color-mix(in srgb,var(--series) 9%,transparent);
+  border-color:color-mix(in srgb,var(--series) 55%,transparent);
+  color:var(--text);
+}
+.vxe-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,1.6vw,22px);margin-block:18px}
+.vxe-plot figcaption h3 {margin:0;color:var(--text);font-size:clamp(18px,1.7vw,23px);font-weight:550;letter-spacing:-.03em}
+.vxe-plot figcaption span {color:var(--muted);font:12px ui-monospace,monospace}
+.vxe-plot svg {display:block;width:100%;height:auto;margin:12px 0 20px;overflow:visible}
+.vxe-plot text {fill:var(--muted);font-family:inherit;font-size:14px}
+.vxe-series {transition:opacity .15s}
+.vxe-series [role=button] {cursor:pointer}
+.vxe-series [role=button]:focus-visible {outline:2px solid var(--accent)}
+.vxe-readout {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  padding-top:16px;
+  border-top:1px solid var(--line);
+  font-variant-numeric:tabular-nums;
+  margin:0;
+}
+.vxe-readout dt {font-size:13px;color:var(--muted)}
+.vxe-readout dd {font-size:clamp(20px,2vw,28px);font-weight:550;letter-spacing:-.035em;color:var(--text);margin:2px 0 0}
+.vxe-budget p {font:13px ui-monospace,monospace;color:var(--muted)}
+.vxe-budget strong {font:600 16px system-ui,sans-serif;margin-right:14px}
+.vxe-budget button {min-width:42px;padding-inline:10px;font-variant-numeric:tabular-nums}
+.veto-experiment .vxe-note {color:var(--muted);font-size:14px;line-height:1.6;margin-top:16px;max-width:90ch}
+
+@media(max-width:980px) {
+  .vxe-actions,.vxe-outputs .vxn-photos figcaption {font-size:13px}
+  .vxe-actions button {font-size:12px;padding:0 8px}
+  .vxe-grid {gap:7px}
+  .vxe-request {font-size:14px}
+  .vxe-legend button {font-size:13px;padding:0 8px;gap:6px}
+  .vxe-plot text {font-size:17px}
+}
+@media(max-width:800px) {
+  .vxe-multi {grid-template-columns:1fr}
+  .vxe-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .vxe-outputs {grid-column:1}
+  .vxe-outputs .vxn-photos figcaption {min-height:30px;padding-bottom:8px}
+  .vxe-request {display:block;margin-top:14px}
+  .vxe-grid button span,.vxe-grid svg {width:21px;height:21px;top:5px;font-size:12px}
+  .vxe-grid button span {left:5px}
+  .vxe-grid svg {right:5px}
+  .vxe-pair {grid-template-columns:1fr}
+  .vxe-plot text {font-size:15px}
+}
+@media(max-width:580px) {
+  .vxe-grid button,.vxe-outputs .vxn-photos .vxn-photo {border-radius:8px}
+  .vxe-outputs .vxn-photos {gap:8px}
+  .vxe-outputs .vxn-photos figcaption {font-size:12px;gap:4px;line-height:1.35;min-height:42px}
+  .vxe-legend {display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .vxe-legend button {justify-content:start;padding-left:13px;border-color:var(--line)}
+  .vxe-plot text {font-size:19px}
+  .vxe-readout dt {font-size:12px}
+  .vxe-budget {flex-direction:column;align-items:start}
+  .vxe-budget button {flex:1}
+  .vxe-budget .vxe-segment {width:100%}
+  .vxe-grid button span,.vxe-grid svg {width:19px;height:19px;top:4px;font-size:11px}
+}

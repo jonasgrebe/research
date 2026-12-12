@@ -117,13 +117,6 @@ and a three-unit sidewall. Its existing 1.38 scale brings the apparent border
 into the same range as PLW, ToBAC and IRIS; do not change the illustration
 content or motion when adjusting this frame.
 
-VETO's project-page hero uses the same `VetoArchiveArtwork` component as its
-animated archive card, preserving the source portrait, transparent cloak,
-attention paths and edited street scene. The hero keeps the native 600 × 330
-proportions without an outer card container. Its scene honors the page's motion
-control and reduced-motion preference, and pauses when offscreen or the tab is
-hidden. Make illustration changes in the shared component to keep both aligned.
-
 The shared index illustrations also render on their own at
 `/research/card-art/<project-slug>/` (for example, `/research/card-art/gem/`).
 These unlisted pages use the same artwork components, palette and motion as the
@@ -135,3 +128,43 @@ On hydration the embedded page sends `{type: "research-card-art-ready", slug}`
 via `postMessage`. Hosts should validate the event origin, source window and
 slug before replacing their fallback. No authentication or private project
 information is used. The static Pages export includes these endpoints.
+
+### Illustrated project pages
+
+The GEM and VETO project pages have optional scroll-driven introductions.
+The project records still supply the paper titles, summaries, author lines
+and resource links. Their existing figures render first and remain usable if
+WebGL 2 is unavailable. With WebGL, the shared journey player loads Three.js
+and the current project scene. Each figure has four chapter controls and a
+direct link to results. Reduced motion and short viewports use chapter
+selection without pinned scrolling. Offscreen and hidden tabs stop rendering.
+
+- `app/experiments/shared/journey.tsx` contains the short chapter texts.
+- `gem/gem-scene.ts` uses the thumbnail's velocity coordinates and hinge
+  objective. Its first pose separates the vector diagram from the relief.
+  The final chapter increases the repulsion weight. Keep the detailed
+  objective explorer and results farther down the page.
+- `veto/veto-scene.ts` extracts portrait, cloak and street textures from the
+  same `VetoArchiveArtwork` as the card. Preserve the named print groups and
+  the two alternative subjects when revising the shared illustration.
+
+Both pages share the section layout, small-screen menu and citation control
+in `app/experiments/shared/paper-*`. The other papers keep their original
+reading layout. The abstracts, contribution text, citation and related paper
+links come from the project records. Keep anchor links stable, including on
+first load while the opening figure acquires its scroll distance.
+
+- GEM compares all five sample pairs in a single viewer. Small screens start
+  with the divider, larger screens with two prints. Examples with sensitive
+  imagery need a separate reveal click. The objective explorer keeps the
+  predictions, loss and controls together across the two views.
+- VETO pairs the gallery with synchronized inspection, then follows the
+  protected image through the method, the instruction spectrum, the four
+  reference choices and the linked evaluation plots. VetoBench shows one
+  category at a time. Preserve the individual content gates for graphic
+  examples. The method illustration is schematic and the evaluation plots
+  use the recorded measurements in `veto-study-data.json`.
+
+For browser checks, open the direct links to results and method sections
+with and without reduced motion. Check the keyboard controls, gallery
+switches, compact section navigation, reveal gates and copy action.

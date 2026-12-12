@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { PaperNavigation } from "../shared/paper-navigation";
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useActiveSection } from "../shared/use-active-section";
 
@@ -22,7 +22,7 @@ export function VetoExperimentShell({ children }: { children: ReactNode }) {
   const active = useActiveSection(shell, chapters);
   return <div className="veto-experiment" ref={shell} data-motion={paused ? "paused" : "running"}>
     <a href="#veto-study-main" className="vx-skip">Skip to content</a>
-    <header className="vx-nav"><div className="vx-shell vx-nav-inner"><Link href="/" className="vx-brand" aria-label="Research overview">VETO<span aria-hidden="true">↗</span></Link><nav aria-label="VETO sections">{chapters.map(([label, id]) => <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined}>{label}</a>)}</nav><button className="vx-motion-toggle" type="button" aria-label={paused ? "Resume motion" : "Pause motion"} aria-pressed={paused} onClick={() => setPaused(value => !value)}><span aria-hidden="true">{paused ? "▷" : "Ⅱ"}</span><span>{paused ? "Resume motion" : "Pause motion"}</span></button></div></header>
+    <PaperNavigation name="VETO" sections={chapters} active={active} paused={paused} onToggle={() => setPaused(!paused)} />
     {children}
   </div>;
 }
@@ -34,35 +34,58 @@ function planePoint(x: number, y: number, bottom = false) {
 export function AttentionSculpture() {
   const sculptureId = useId().replace(/:/g, "");
   const [protectedInput, setProtectedInput] = useState(true);
-  const hero = useRef<HTMLDivElement>(null);
-  useEffect(()=>{
-    const node=hero.current;
-    if(!node) return;
-    let visible=true;
-    const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;});
-    observer.observe(node);
-    const timer=setInterval(()=>{
-      if(visible && !document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches && node.closest("[data-motion]")?.getAttribute("data-motion")!=="paused") {
-        setProtectedInput(value=>!value);
+  const [manual, setManual] = useState(false);
+  const stage = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = stage.current;
+    if (!node || manual) return;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const shell = node.closest("[data-motion]");
+    let timer: number | undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      window.clearInterval(timer);
+      if (entry.isIntersecting) {
+        timer = window.setInterval(() => {
+          if (!document.hidden && !reduced.matches && shell?.getAttribute("data-motion") !== "paused") {
+            setProtectedInput(value => !value);
+          }
+        }, 7000);
       }
-    },7000);
-    return ()=>{clearInterval(timer);observer.disconnect();};
-  },[]);
-  const description = protectedInput ? "VETO-protected reference: attention is dispersed across source tokens." : "Original reference: attention concentrates on local source correspondences.";
-  return <div ref={hero} className="vx-hero-field" data-protected={protectedInput}><svg viewBox="0 0 620 650" className="vx-sculpture" role="img" aria-label={description}>
+    });
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      window.clearInterval(timer);
+    };
+  }, [manual]);
+
+  const description = protectedInput
+    ? "With VETO, attention spreads across the reference."
+    : "Without protection, attention concentrates on a few reference tokens.";
+  return <div ref={stage} className="vxm-field" data-protected={protectedInput}>
+    <div className="vxm-switch" role="group" aria-label="Reference image">
+      {["Original", "Protected"].map((label, index) => (
+        <button type="button" key={label} aria-pressed={protectedInput === (index === 1)}
+          onClick={() => { setManual(true); setProtectedInput(index === 1); }}>
+          {label}
+        </button>
+      ))}
+    </div>
+    <svg viewBox="0 25 620 615" className="vx-sculpture" role="img"
+      aria-label="Schematic attention between tokens in the reference image and the generated canvas.">
     <defs>
-      <linearGradient id={`${sculptureId}-wire`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#a5ffb7" stopOpacity=".1" /><stop offset=".48" stopColor="#64d87b" stopOpacity=".75" /><stop offset="1" stopColor="#b8ffc6" stopOpacity=".15" /></linearGradient>
-      <radialGradient id={`${sculptureId}-aura`}><stop stopColor="#47c861" stopOpacity=".24" /><stop offset="1" stopColor="#47c861" stopOpacity="0" /></radialGradient>
-      <linearGradient id={`${sculptureId}-plane`} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#214628" stopOpacity=".72" /><stop offset="1" stopColor="#0a1919" stopOpacity=".9" /></linearGradient>
+      <linearGradient id={`${sculptureId}-wire`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#a5ffb7" stopOpacity=".1" /><stop offset=".48" stopColor="#89eebd" stopOpacity=".75" /><stop offset="1" stopColor="#b8ffc6" stopOpacity=".15" /></linearGradient>
+      <radialGradient id={`${sculptureId}-aura`}><stop stopColor="#4ad5a3" stopOpacity=".24" /><stop offset="1" stopColor="#4ad5a3" stopOpacity="0" /></radialGradient>
+      <linearGradient id={`${sculptureId}-plane`} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#275c4a" stopOpacity=".72" /><stop offset="1" stopColor="#0a1919" stopOpacity=".9" /></linearGradient>
     </defs>
     <ellipse cx="320" cy="335" rx="260" ry="290" fill={`url(#${sculptureId}-aura)`} />
     <g className="vx-sculpture-float">
       <g transform="matrix(.86 .25 -.72 .45 278 83)">
-        <rect width="300" height="300" fill={`url(#${sculptureId}-plane)`} stroke="#71d284" strokeOpacity=".5" />
+        <rect width="300" height="300" fill={`url(#${sculptureId}-plane)`} stroke="#92f8cc" strokeOpacity=".5" />
         {Array.from({ length: 144 }, (_, i) => {
           const x = i % 12, y = Math.floor(i / 12);
           const opacity = protectedInput ? .14 + (i * 7 % 11) / 180 : .025 + .65 * Math.exp(-((x - 5) ** 2 + (y - 6) ** 2) / 5);
-          return <rect key={i} x={x * 25 + 2} y={y * 25 + 2} width="21" height="21" fill="#b2f3bf" fillOpacity={opacity.toFixed(4)} stroke="#9de5ab" strokeOpacity=".1" strokeWidth=".6" />;
+          return <rect key={i} x={x * 25 + 2} y={y * 25 + 2} width="21" height="21" fill="#a4f3cd" fillOpacity={opacity.toFixed(4)} stroke="#9de5ab" strokeOpacity=".1" strokeWidth=".6" />;
         })}
         {protectedInput ? <rect x="-8" y="-8" width="316" height="316" rx="5" fill="none" stroke="#c4ffd0" strokeWidth="2" strokeOpacity=".7" /> : <rect x="125" y="150" width="25" height="25" fill="none" stroke="#d5ffdd" strokeWidth="2" />}
       </g>
@@ -76,14 +99,16 @@ export function AttentionSculpture() {
       </g>
       <g transform="matrix(.86 .25 -.72 .45 278 365)">
         <rect width="300" height="300" fill={`url(#${sculptureId}-plane)`} stroke="#a2eeb1" strokeOpacity=".65" />
-        {Array.from({ length: 144 }, (_, i) => <rect key={i} className="vx-plane-cell" x={(i % 12) * 25 + 2} y={Math.floor(i / 12) * 25 + 2} width="21" height="21" fill="#7cf394" fillOpacity={.08 + (i * 7 % 11) / 100} stroke="#c3ffcf" strokeOpacity=".17" strokeWidth=".6" style={{ animationDelay: `${(i % 18) * -.22}s` } as CSSProperties} />)}
+        {Array.from({ length: 144 }, (_, i) => <rect key={i} className="vx-plane-cell" x={(i % 12) * 25 + 2} y={Math.floor(i / 12) * 25 + 2} width="21" height="21" fill="#7cf3c9" fillOpacity={.08 + (i * 7 % 11) / 100} stroke="#c3ffcf" strokeOpacity=".17" strokeWidth=".6" style={{ animationDelay: `${(i % 18) * -.22}s` } as CSSProperties} />)}
       </g>
-      <path d="M67 187h-25v315h25M558 190h24v315h-24" fill="none" stroke="#6ca377" strokeWidth=".7" strokeOpacity=".25" />
-      <g fontFamily="ui-monospace,monospace" fontSize="11" letterSpacing="2" fill="#a3c4aa"><text x="407" y="85">REFERENCE</text><text x="386" y="602">CANVAS</text></g>
-      <g opacity={protectedInput ? 1 : .18}><circle cx="523" cy="160" r="30" fill="#0a1d0e" fillOpacity=".92" stroke="#99eba9" strokeOpacity=".5" /><circle cx="523" cy="160" r="25" fill="none" stroke="#83df95" strokeOpacity=".14" />
+      <path d="M67 187h-25v315h25M558 190h24v315h-24" fill="none" stroke="#7fb69f" strokeWidth=".7" strokeOpacity=".25" />
+      <g fontFamily="ui-monospace,monospace" fontSize="20" letterSpacing="1.5" fill="#cae6da"><text x="407" y="85">REFERENCE</text><text x="386" y="602">CANVAS</text></g>
+      <g opacity={protectedInput ? 1 : .18}><circle cx="523" cy="160" r="30" fill="#0f271e" fillOpacity=".92" stroke="#99eba9" strokeOpacity=".5" /><circle cx="523" cy="160" r="25" fill="none" stroke="#83df95" strokeOpacity=".14" />
       <text x="523" y="169" textAnchor="middle" fontFamily="Georgia,serif" fontSize="30" fontStyle="italic" fill="#b1f6bf">δ</text></g>
     </g>
-  </svg></div>;
+    </svg>
+    <p aria-live={manual ? "polite" : "off"}>{description}</p>
+  </div>;
 }
 
 const tokenCount = 12;

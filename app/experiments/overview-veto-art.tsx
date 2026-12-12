@@ -112,7 +112,7 @@ export function VetoArchiveArtwork() {
     </defs>
     <ellipse cx="315" cy="163" rx="269" ry="143" fill={ref("aura")} />
 
-    <g transform={matrix(canvas)}>
+    <g transform={matrix(canvas)} data-veto-print="edit">
       <PaperMount fill={ref("mount")} />
       <g clipPath={ref("trim")}>
         <StreetScene />
@@ -133,7 +133,7 @@ export function VetoArchiveArtwork() {
       </g>
     </g>
 
-    <g transform={matrix(source)}>
+    <g transform={matrix(source)} data-veto-print="reference">
       <PaperMount fill={ref("mount")} />
       <g clipPath={ref("trim")}>
         <use href={face} />

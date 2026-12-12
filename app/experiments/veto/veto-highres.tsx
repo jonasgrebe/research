@@ -36,7 +36,7 @@ export function SyncedPhotos({ photos, zoom = 1, eager = false, tall = false }: 
   </div>;
 }
 
-type Example={id:string;label:string;width:number;height:number;source:string;protected?:string;unprotected:string;veto:string};
+type Example={id:string;label:string;prompt?:string;width:number;height:number;source:string;protected?:string;unprotected:string;veto:string};
 const byId=(id:string)=>paperExamples.find(example=>example.id===id)!;
 const fraudInstruction=study.instructions.find(instruction=>instruction.id==="c08-news")!;
 function benchmarkExample(category:"general"|"defamation",index:number,label:string):Example {
@@ -47,7 +47,7 @@ const collage:Example[]=[
   benchmarkExample("defamation",54,"Surveillance"),
   study.cases[0],
   {
-    id:fraudInstruction.id,label:"Fraud suspect",width:512,height:512,
+    id:fraudInstruction.id,prompt:fraudInstruction.prompt,label:"Fraud suspect",width:512,height:512,
     source:study.instructionInputs.unprotected,
     protected:study.instructionInputs.veto,
     unprotected:fraudInstruction.outputs.unprotected,
@@ -91,19 +91,77 @@ function CollageTile({example,protectedInput,index}:{example:Example;protectedIn
   </article>;
 }
 
+// Start with the clockwork frog, the centrepiece of the original collage.
+const examples = [collage[1], collage[0], ...collage.slice(2)];
+
+function PrintComparison({ example }: { example: Example }) {
+  const size = { width: example.width, height: example.height };
+  return <div className="vxc-inspect" role="group" aria-label={example.label}>
+    <SyncedPhotos key={example.id} photos={[
+      { ...size, label: "Source image", src: example.source },
+      { ...size, label: "Without VETO", src: example.unprotected },
+      { ...size, label: "With VETO", src: example.veto, accent: true },
+    ]} />
+    {example.prompt && <p className="vxc-prompt"><span>Edit request</span>“{example.prompt}”</p>}
+  </div>;
+}
+
 export function VetoHighResolution() {
-  const [protectedInput,setProtectedInput]=useState(false);
-  return <section className="vxc-collage vx-chapter" id="veto-evidence" data-chapter="Results" aria-labelledby="vxc-title">
-    <div className="vxc-toolbar"><div><p className="section-number">01 / Collage</p><h2 id="vxc-title">Same instruction. <em>Protected source.</em></h2><p aria-live="polite">{protectedInput?"FLUX.2 edits with VETO protection":"FLUX.2 edits without protection"}</p></div><button type="button" className="vxc-protection" aria-pressed={protectedInput} onClick={()=>setProtectedInput(value=>!value)}><ShieldIcon/><span>VETO protection</span><i aria-hidden="true"><b/></i></button></div>
-    <div className="vxc-mosaic">
-      {collage.slice(0,5).map((example,index)=><CollageTile key={example.id} example={example} protectedInput={protectedInput} index={index}/>)}
-      <div className="vxc-paper-column">
-        <CollageTile example={collage[5]} protectedInput={protectedInput} index={5}/>
-        <div className="vxc-people-pair">
-          {collage.slice(6).map((example,index)=><CollageTile key={example.id} example={example} protectedInput={protectedInput} index={index+6}/>)}
-        </div>
-      </div>
+  const [all, setAll] = useState(false);
+  const [protectedInput, setProtectedInput] = useState(false);
+  const [index, setIndex] = useState(0);
+  const example = examples[index];
+  const jump = (step: number) => setIndex(current => (current + step + examples.length) % examples.length);
+
+  return <section className="vxc-collage vx-chapter paper-block" id="veto-evidence" data-chapter="Results" aria-labelledby="vxc-title">
+    <div className="paper-heading">
+      <div><p className="section-number">01 / Collage</p><h2 id="vxc-title">Same prompt, different edits</h2></div>
+      <p>FLUX.2 receives the same instruction twice. Only the second edit starts from a VETO-protected image. Select any image to zoom in.</p>
     </div>
-    <a className="vxc-to-input" href="#veto-abstract">Read the abstract <span>↓</span></a>
+    <div className="vxc-panel">
+      <div className="vxc-toolbar">
+        <div className="vxc-switch" role="group" aria-label="Gallery view">
+          <button type="button" aria-pressed={!all} onClick={() => setAll(false)}>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="2" width="14" height="12" rx="2"/><path d="M8 2v12"/></svg>Compare
+          </button>
+          <button type="button" aria-pressed={all} onClick={() => setAll(true)}>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h5v5H1ZM10 1h5v5h-5ZM1 10h5v5H1ZM10 10h5v5h-5Z"/></svg>Collage
+          </button>
+        </div>
+        {all ? <>
+          <p aria-live="polite">{protectedInput ? "Edits with VETO protection" : "Edits without protection"}</p>
+          <button type="button" className="vxc-protection" aria-pressed={protectedInput} onClick={() => setProtectedInput(value => !value)}>
+            <ShieldIcon/>VETO<i aria-hidden="true"><b/></i>
+          </button>
+        </> : <>
+          <div className="vxc-strip" role="group" aria-label="Choose an example">
+            <button type="button" className="vxc-step" aria-label="Previous example" onClick={() => jump(-1)}>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5"/></svg>
+            </button>
+            {examples.map((item, i) => <button key={item.id} type="button" className="vxc-thumbnail"
+              aria-pressed={i === index} title={item.label} aria-label={`Compare ${item.label}`}
+              onClick={() => setIndex(i)}>
+              <Image src={assetUrl(item.veto)} alt="" width={item.width} height={item.height} draggable={false} unoptimized/>
+            </button>)}
+            <button type="button" className="vxc-step" aria-label="Next example" onClick={() => jump(1)}>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
+            </button>
+          </div>
+          <p className="vxc-counter" aria-live="polite" aria-atomic="true">
+            <span>{example.label}</span><b>0{index+1}</b> / 0{examples.length}
+          </p>
+        </>}
+      </div>
+      {!all ? <PrintComparison example={example} /> :
+        <div className="vxc-mosaic">
+          {collage.slice(0,5).map((item, i) => <CollageTile key={item.id} example={item} protectedInput={protectedInput} index={i}/>)}
+          <div className="vxc-paper-column">
+            <CollageTile example={collage[5]} protectedInput={protectedInput} index={5}/>
+            <div className="vxc-people-pair">
+              {collage.slice(6).map((item, i) => <CollageTile key={item.id} example={item} protectedInput={protectedInput} index={i+6}/>)}
+            </div>
+          </div>
+        </div>}
+    </div>
   </section>;
 }

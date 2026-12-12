@@ -1,39 +1,117 @@
-.gem-objective { padding:42px 0; border-top:1px solid var(--line); }
-.gem-objective-heading { display:flex; justify-content:space-between; gap:36px; align-items:baseline; margin-bottom:23px; }
-.gem-objective-heading h2 { font-size:24px; letter-spacing:-.025em; line-height:1.25; font-weight:600; margin:0; }
-.gem-objective-heading > p { color:var(--muted); line-height:1.65; font-size:13px; margin:0; max-width:410px; }
-.gem-objective-workspace { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(260px,.8fr); border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--surface); }
-.gem-objective-canvas { position:relative; align-self:center; min-width:0; }
-.gem-objective-toolbar { display:flex; align-items:center; margin-bottom:26px; }
-.gem-objective-view-switch { display:inline-flex; width:100%; gap:5px; padding:4px; border:1px solid color-mix(in srgb,var(--cobalt) 30%,var(--line)); border-radius:10px; background:var(--surface-raised); }
-.gem-objective-view-switch button { display:inline-flex; flex:1; align-items:center; justify-content:center; gap:7px; min-width:0; min-height:44px; padding:10px 8px; border:1px solid color-mix(in srgb,var(--cobalt) 40%,var(--line)); border-radius:6px; background:var(--cobalt-soft); color:var(--cobalt-ink); font:inherit; font-size:13px; font-weight:650; cursor:pointer; }
-.gem-objective-view-switch button[aria-pressed="true"] { background:var(--coral); border-color:var(--coral); color:#161714; }
-.gem-objective-view-switch button[aria-pressed="false"]:hover { background:color-mix(in srgb,var(--cobalt) 22%,var(--surface)); border-color:var(--cobalt); }
-.gem-objective-view-switch button[aria-pressed="true"]:hover { background:color-mix(in srgb,var(--coral) 90%,white); }
-.gem-objective-view-switch button:focus-visible { outline:2px solid var(--text); outline-offset:3px; }
-.gem-objective-view-switch button svg { flex:0 0 18px; width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
-.gem-objective-canvas-key { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 14px; padding:16px 20px 0; pointer-events:none; color:var(--muted); font-size:10px; }
-.gem-objective-canvas-key > span { display:flex; align-items:center; gap:8px; }
-.gem-objective-canvas-key i { display:block; flex:0 0 auto; width:16px; }
-.gem-objective-region-key { height:10px; background:color-mix(in srgb,var(--muted) 12%,var(--surface)); border:1px solid color-mix(in srgb,var(--muted) 25%,transparent); border-radius:2px; }
-.gem-objective-boundary-key { height:0; border-top:1px dashed var(--muted); }
-.gem-objective-contour-key { height:0; border-top:1px solid var(--muted); }
+/* Keep these controls local to the paper's velocity explorer. */
+.rx-gem .rx-objective-section { padding-top:0; }
+.gem-explorer {
+  --cobalt:#99d9ff;
+  --coral:#ffa38d;
+  --gem-pad:clamp(16px,2vw,28px);
+  font-variant-numeric:tabular-nums;
+}
+.gem-bench {
+  display:grid;
+  grid-template-columns:minmax(0,2fr) minmax(335px,1fr);
+  border:1px solid var(--line-strong);
+  border-radius:18px;
+  overflow:hidden;
+  background:var(--surface);
+}
+.gem-bench button {
+  appearance:none;
+  padding:0;
+  background:none;
+  color:var(--muted);
+  border:0;
+  font:inherit;
+  cursor:pointer;
+}
+.gem-bench button:hover { color:var(--text); }
+.gem-map {
+  min-width:0;
+  container-type:inline-size;
+  background:linear-gradient(130deg,#182638,#101c2c);
+  display:flex;
+  flex-direction:column;
+}
+.gem-toolbar, .gem-view, .gem-toolbar button {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font:550 13px/1.2 system-ui,sans-serif;
+}
+.gem-toolbar { justify-content:space-between; padding:16px var(--gem-pad); }
+.gem-view { padding:3px; gap:0; background:#0b152553; border:1px solid var(--line); border-radius:30px; }
+.gem-toolbar svg {
+  flex:0 0 17px; width:17px; height:17px; fill:none; stroke:currentColor;
+  stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round;
+}
+.gem-view button { min-height:36px; border-radius:24px; padding:0 14px; }
+.gem-view button[aria-pressed=true] { color:#102137; background:var(--accent); }
+.gem-toolbar .gem-reset { min-height:42px; }
+.gem-velocity-map {
+  width:100%;
+  height:auto;
+  display:block;
+  margin-block:auto;
+  border-block:1px solid var(--line);
+  background:#202333;
+}
+.gem-map-key {
+  padding:16px var(--gem-pad);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px 14px;
+  color:var(--text);
+  font-size:12px;
+}
+.gem-map-key span { display:flex; align-items:center; gap:8px; }
+.gem-map-key i { width:17px; }
+.gem-region-key { background:#315781; height:10px; border:1px solid #99d9ff66; border-radius:2px; }
+.gem-contour-key { border-top:1px solid var(--coral); }
+.gem-boundary-key { border-top:1px dashed var(--muted); }
+.gem-map-hint, .gem-map .gem-surface-instructions {
+  margin:0;
+  border-top:1px solid var(--line);
+  padding:15px var(--gem-pad);
+  font-size:13px;
+  color:var(--muted);
+  line-height:1.6;
+}
+.gem-map-hint strong { color:var(--text); font-weight:520; }
+
+/* The 3D canvas also reads these hex colors when drawing its mesh. */
+.gem-map .gem-loss-surface {
+  --gem-surface-negative:#234982;
+  --gem-surface-zero:#639fdf;
+  --gem-surface-positive:#ed816c;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+}
+.gem-map .gem-surface-topline { padding:0 var(--gem-pad); }
+.gem-map .gem-surface-topline button { min-height:36px; font-size:13px; }
+.gem-map .gem-surface-canvas { margin-block:auto; }
+.gem-map .gem-surface-scale { padding:0 var(--gem-pad) 18px; font-size:12px; }
+.gem-map .gem-surface-color-key i > span { font-size:11px; }
+.gem-map .gem-surface-axes text { font-size:14px; }
+.gem-map .gem-surface-point-labels text { font-size:17px; }
+
 .gem-objective-contours { pointer-events:none; }
-.gem-objective-contour { fill:none; stroke:var(--coral); stroke-opacity:.5; stroke-width:1; stroke-linecap:round; }
+.gem-objective-contour { fill:none; stroke:var(--coral); stroke-opacity:.61; stroke-width:1; stroke-linecap:round; }
 .gem-objective-contour-singleton { fill:var(--coral); }
-.gem-objective-contour-label { fill:var(--coral); font:13px Georgia,serif; stroke:var(--surface); stroke-width:5px; paint-order:stroke; stroke-linejoin:round; }
+.gem-objective-contour-label { fill:var(--coral); font:500 14px system-ui,sans-serif; stroke:var(--surface); stroke-width:5px; paint-order:stroke; stroke-linejoin:round; }
 .gem-objective-contours [data-negative="true"] .gem-objective-contour { stroke:var(--cobalt); stroke-opacity:.55; }
 .gem-objective-contours [data-negative="true"] .gem-objective-contour-label { fill:var(--cobalt); }
 .gem-objective-contours [data-major="false"] .gem-objective-contour { stroke-opacity:.24; stroke-width:.65; }
 .gem-objective-unit { pointer-events:none; }
 .gem-objective-unit path { fill:none; stroke:var(--muted); stroke-width:1; }
-.gem-objective-unit text { fill:var(--muted); font-size:12px; }
-.gem-objective-canvas svg { display:block; width:100%; height:auto; overflow:visible; }
+.gem-objective-unit text { fill:var(--muted); font-size:14px; }
+
 .gem-objective-grid { fill:var(--muted); opacity:.22; }
-.gem-objective-zero-fill { fill:var(--muted); opacity:.09; }
-.gem-objective-boundary { fill:none; stroke:var(--muted); stroke-opacity:.62; stroke-width:1.1; stroke-dasharray:5 7; marker-start:none; marker-end:none; pointer-events:none; }
-.gem-objective-vector { stroke-width:1.8; stroke-linecap:round; }
-.gem-objective-vector.gem-objective-student-line { stroke-width:2.2; }
+
+.gem-objective-boundary { fill:none; stroke:#def1ff; stroke-opacity:.62; stroke-width:1.6; stroke-dasharray:5 7; marker-start:none; marker-end:none; pointer-events:none; }
+.gem-objective-vector { stroke-width:2.2; stroke-linecap:round; }
+.gem-objective-vector.gem-objective-student-line { stroke-width:2.6; }
 .gem-objective-anchor-line { stroke:var(--cobalt); }
 .gem-objective-target-line { stroke:var(--coral); }
 .gem-objective-student-line { stroke:var(--text); }
@@ -41,105 +119,172 @@
 .gem-objective-target-fill { fill:var(--coral); }
 .gem-objective-student-fill { fill:var(--text); }
 .gem-objective-zero-point { fill:var(--muted); stroke:var(--surface); stroke-width:1; pointer-events:none; }
-.gem-objective-distance { stroke-width:1.25; stroke-dasharray:4 5; opacity:.65; }
+.gem-objective-distance { stroke-width:1.25; stroke-dasharray:4 5; opacity:.87; }
 .gem-objective-origin { font:14px monospace; fill:var(--muted); }
 .gem-objective-distance-label { font:italic 23px Georgia,serif; stroke:var(--surface); stroke-width:5px; paint-order:stroke; }
 .gem-objective-point { cursor:grab; outline:none; touch-action:none; }
 .gem-objective-point[data-dragging="true"] { cursor:grabbing; }
 .gem-objective-hitarea { fill:transparent; }
-.gem-objective-handle-ring { fill:var(--surface); stroke-width:1.15; }
+.gem-objective-handle-ring { fill:var(--surface); stroke-width:1.15; filter:drop-shadow(0 4px 8px #08112255); }
 .gem-objective-point:hover .gem-objective-handle-ring, .gem-objective-point[data-dragging="true"] .gem-objective-handle-ring { stroke-width:2.5; }
 .gem-objective-point:focus-visible .gem-objective-handle-ring { stroke-width:3; stroke-dasharray:4 3; }
-.gem-objective-point-label { font-size:18px; font-weight:500; stroke:var(--surface); stroke-width:5px; paint-order:stroke; user-select:none; }
-.gem-objective-instructions { margin:0; border-top:1px solid var(--line); padding:12px 18px; font-size:10px; line-height:1.5; color:var(--muted); }
-.gem-objective-instructions > span { display:block; }
-.gem-objective-instructions > span + span { margin-top:4px; }
-.gem-objective-controls { border-left:1px solid var(--line); padding:25px 26px; display:flex; flex-direction:column; justify-content:flex-start; min-width:0; }
-.gem-objective-equation code { display:block; font-size:clamp(20px,1.8vw,23px); font-family:Georgia,"Times New Roman",serif; letter-spacing:-.025em; }
-.gem-objective-clipping { display:flex; align-items:center; gap:11px; width:100%; min-height:54px; padding:14px; border:1px solid var(--line); border-radius:8px; margin-top:21px; background:var(--surface-raised); font-size:13px; font-weight:550; line-height:1.4; cursor:pointer; }
-.gem-objective-clipping:has(input:checked) { border-color:color-mix(in srgb,var(--cobalt) 65%,var(--line)); background:color-mix(in srgb,var(--cobalt) 10%,var(--surface)); }
-.gem-objective-clipping:hover { border-color:var(--cobalt); }
-.gem-objective-clipping:has(input:focus-visible) { outline:2px solid var(--cobalt); outline-offset:3px; }
-.gem-objective-clipping input { flex:0 0 18px; width:18px; height:18px; margin:0; accent-color:var(--cobalt); cursor:pointer; }
-.gem-objective-distances { display:grid; gap:17px; margin-top:25px; }
-.gem-objective-distances > div > span { display:flex; align-items:center; gap:7px; font-size:11px; }
-.gem-objective-distances b { margin-left:auto; font:italic 15px Georgia,serif; }
-.gem-objective-distances > div > span > i { width:6px; height:6px; border-radius:50%; }
-.gem-objective-anchor-dot, .gem-objective-anchor-bar { background:var(--cobalt); }
-.gem-objective-target-dot, .gem-objective-target-bar { background:var(--coral); }
-.gem-objective-distances > div > div { height:3px; background:var(--line); margin-top:8px; }
-.gem-objective-distances > div > div > i { display:block; height:100%; min-width:0; }
-.gem-objective-state { display:flex; justify-content:space-between; align-items:center; gap:15px; margin:22px 0 24px; padding:11px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); font-size:11px; line-height:1.6; }
-.gem-objective-state strong { color:var(--muted); font-weight:600; }
-.gem-objective-state[data-active="true"] strong { color:var(--coral); }
-.gem-objective-state[data-negative="true"] strong { color:var(--cobalt); }
-.gem-objective-state span { color:var(--muted); font:italic 16px Georgia,serif; }
-.gem-objective-eta { display:flex; justify-content:space-between; gap:12px; font-size:12px; margin-bottom:12px; }
-.gem-objective-eta output { font-variant-numeric:tabular-nums; font-weight:600; }
-.gem-objective-controls input[type="range"] { width:100%; accent-color:var(--coral); cursor:ew-resize; margin:0; }
-.gem-objective-scale { display:flex; justify-content:space-between; font-size:10px; color:var(--muted); margin-top:4px; }
-.gem-objective-actions { display:flex; gap:17px; align-items:center; margin-top:22px; }
-.gem-objective-actions button { font:inherit; font-size:11px; cursor:pointer; }
-.gem-objective-reset { border:0; color:var(--muted); background:none; padding:10px 0; }
-.gem-objective-reset:hover { color:var(--text); }
-.gem-objective-actions button:focus-visible, .gem-objective-controls input:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
-.gem-objective-control-note { color:var(--muted); font-size:11px; line-height:1.7; margin:16px 0 0; }
-.gem-objective-roles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; margin:18px 0 0; }
-.gem-objective-roles > div { min-width:0; }
-.gem-objective-roles dt { display:flex; align-items:center; gap:7px; font-size:11px; font-weight:600; line-height:1.5; }
-.gem-objective-roles dt::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--text); }
-.gem-objective-role-target dt::before { background:var(--coral); }
-.gem-objective-role-anchor dt::before { background:var(--cobalt); }
-.gem-objective-roles dd { margin:4px 0 0; color:var(--muted); font-size:11px; line-height:1.6; }
-.gem-objective-caption { color:var(--muted); font-size:11px; line-height:1.75; margin:14px 0 0; max-width:880px; }
-.gem-objective-caption a { text-decoration:underline; text-underline-offset:3px; white-space:nowrap; }
-@media(max-width:960px) {
-  .gem-objective-workspace { grid-template-columns:minmax(0,1.6fr) minmax(235px,1fr); }
-  .gem-objective-controls { padding:24px 19px; }
-  .gem-objective-canvas-key { padding:14px 16px 0; font-size:9px; }
-  .gem-objective-canvas-key span:last-child { max-width:140px; text-align:right; }
-  .gem-objective-state { margin-block:19px; }
-  .gem-objective-actions { gap:10px; }
+.gem-objective-point-label { font-size:18px; font-weight:600; stroke:var(--surface); stroke-width:5px; paint-order:stroke; user-select:none; }
+
+.gem-objective-point:hover .gem-objective-handle-ring { fill:#2b4667; }
+
+/* Use the same color for each teacher, its distance and the matching term. */
+.gem-settings {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  min-width:0;
+  gap:22px;
+  padding:var(--gem-pad);
+  border-left:1px solid var(--line);
 }
-@media(max-width:720px) {
-  .gem-objective { padding:38px 0; }
-  .gem-objective-heading { display:block; margin-bottom:22px; }
-  .gem-objective-heading > p { font-size:13px; max-width:56ch; margin-top:11px; }
-  .gem-objective-workspace { grid-template-columns:1fr; }
-  .gem-objective-controls { border-left:0; border-top:1px solid var(--line); display:grid; grid-template-columns:1fr 1fr; gap:0 28px; padding:24px; align-items:start; }
-  .gem-objective-toolbar { grid-column:1 / -1; grid-row:1; }
-  .gem-objective-equation, .gem-objective-distances, .gem-objective-state { grid-column:1; }
-  .gem-objective-equation { grid-row:2; }
-  .gem-objective-clipping { grid-column:1; grid-row:3; margin-top:14px; }
-  .gem-objective-distances { grid-row:4 / 7; margin-top:20px; }
-  .gem-objective-state { grid-row:7 / 9; margin:20px 0 0; }
-  .gem-objective-eta { grid-column:2; grid-row:2; }
-  .gem-objective-controls input[type="range"] { grid-column:2; grid-row:3; }
-  .gem-objective-scale { grid-column:2; grid-row:4; }
-  .gem-objective-actions { grid-column:2; grid-row:5 / 7; margin-top:22px; }
-  .gem-objective-control-note { grid-column:2; grid-row:7 / 9; }
+.gem-eta, .gem-loss-state, .gem-clipping {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  font-size:14px;
+  font-weight:560;
 }
-@media(max-width:480px) {
-  .gem-objective-canvas-key { padding:12px 12px 0; font-size:9px; }
-  .gem-objective-canvas-key span:last-child { max-width:125px; }
-  .gem-objective-controls { display:flex; align-items:stretch; padding:21px; }
-  .gem-objective-equation code { font-size:22px; }
-  .gem-objective-distances { margin-top:21px; }
-  .gem-objective-state { margin:19px 0 22px; }
-  .gem-objective-eta { margin-bottom:10px; }
-  .gem-objective-actions { margin-top:18px; }
-  .gem-objective-instructions { font-size:10px; padding:12px; }
-  .gem-objective-point-label { font-size:28px; }
-  .gem-objective-contour-label { font-size:21px; stroke-width:6px; }
+.gem-eta output { font-size:17px; color:var(--accent); }
+.gem-parameters input[type=range] {
+  display:block;
+  width:100%;
+  height:32px;
+  margin:7px 0 0;
+  accent-color:var(--accent);
+  cursor:ew-resize;
+}
+.gem-scale { display:flex; align-items:center; justify-content:space-between; margin-inline:-7px; }
+.gem-scale button { min-width:30px; height:32px; border-radius:20px; font-size:13px; }
+.gem-scale button[aria-pressed=true] { color:var(--accent); background:var(--accent-soft); }
+.gem-scale button:hover { background:var(--line); }
+.gem-clipping { cursor:pointer; padding-top:12px; min-height:52px; }
+.gem-clipping input {
+  order:1;
+  appearance:none;
+  position:relative;
+  width:40px;
+  height:24px;
+  margin:0;
+  flex:none;
+  cursor:pointer;
+  background:var(--line-strong);
+  border-radius:16px;
+}
+.gem-clipping input::after {
+  content:"";
+  position:absolute;
+  top:4px;
+  left:4px;
+  width:16px;
+  height:16px;
+  border-radius:50%;
+  background:var(--text);
+}
+.gem-clipping input:checked { background:var(--accent); }
+.gem-clipping input:checked::after { left:20px; background:var(--bg); }
+.gem-region { line-height:1.6; color:var(--muted); margin:8px 0 0; font-size:14px; min-height:4.8em; }
+.gem-measures { border-top:1px solid var(--line); padding-top:22px; }
+.gem-formula { display:block; font:500 clamp(21px,1.9vw,27px)/1.3 system-ui,sans-serif; letter-spacing:-.03em; }
+.gem-formula span:first-child { color:var(--cobalt); }
+.gem-formula span:last-child { color:var(--coral); }
+.gem-distances { margin:22px 0 0; display:grid; gap:20px; }
+.gem-distances > div {
+  --term:var(--cobalt);
+  display:flex;
+  position:relative;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:12px;
+  font-size:13px;
+  padding-bottom:12px;
+}
+.gem-distances > div:last-child { --term:var(--coral); }
+.gem-distances i { margin-left:3px; color:var(--term); font-size:15px; font-style:normal; }
+.gem-distances dd { color:var(--term); margin:0; font-size:15px; font-weight:550; }
+.gem-distances > div::before, .gem-distances dd span {
+  position:absolute;
+  bottom:0;
+  left:0;
+  right:0;
+  border-radius:4px;
+  height:4px;
+  background:var(--line);
+}
+.gem-distances > div::before { content:""; }
+.gem-distances dd span { right:auto; background:var(--term); }
+.gem-loss-state { margin:24px 0 0; padding-top:16px; border-top:1px solid var(--line); }
+.gem-loss-state strong { font-weight:560; }
+.gem-loss-state[data-sign="1"] strong { color:var(--coral); }
+.gem-loss-state[data-sign="-1"] strong { color:var(--cobalt); }
+.gem-loss-state span { font-size:22px; letter-spacing:-.025em; }
+
+/* Prediction definitions and the method link remain next to both views. */
+.gem-roles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:26px; margin:30px 0; }
+.gem-roles dt { display:flex; align-items:center; gap:9px; font-size:15px; font-weight:600; }
+.gem-roles dt::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--text); }
+.gem-roles > div:first-child dt::before { background:var(--coral); }
+.gem-roles > div:nth-child(2) dt::before { background:var(--cobalt); }
+.gem-roles dd { margin:4px 0 0 17px; color:var(--muted); font-size:14px; line-height:1.5; }
+.gem-caption {
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:24px;
+  padding-top:23px;
+  border-top:1px solid var(--line);
+  line-height:1.65;
+  font-size:14px;
+  color:var(--muted);
+}
+.gem-caption p { margin:0; max-width:82ch; }
+.gem-caption a { color:var(--accent); font-weight:550; flex-shrink:0; }
+.gem-caption a:hover { text-decoration:underline; text-underline-offset:4px; }
+
+@media(max-width:980px) {
+  .gem-bench { grid-template-columns:minmax(0,1fr); }
+  .gem-settings { border-top:1px solid var(--line); border-left:none; display:grid; grid-template-columns:1fr 1fr; gap:32px; }
+  .gem-measures { padding-top:0; border-top:none; }
+  .gem-caption { display:grid; gap:12px; }
+}
+@media(max-width:680px) {
+  .gem-settings { display:block; }
+  .gem-measures { margin-top:18px; padding-top:17px; border-top:1px solid var(--line); }
+  .gem-roles { grid-template-columns:1fr; gap:14px; margin:24px 0; }
+  .gem-roles dd { margin-top:0; }
+  .gem-distances { margin-top:15px; gap:14px; }
+  .gem-loss-state { margin-top:18px; padding-top:12px; }
+}
+@container (max-width:565px) {
+  .gem-toolbar { flex-wrap:wrap; padding:10px 12px; }
+  .gem-toolbar button { font-size:12px; gap:5px; }
+  .gem-view button { padding:0 10px; }
+  .gem-map-key { justify-content:flex-start; font-size:11px; gap:8px 15px; padding:12px; }
+  .gem-map-hint, .gem-map .gem-surface-instructions { padding:12px; font-size:12px; }
+  .gem-objective-point-label { font-size:26px; }
+  .gem-objective-contour-label { font-size:20px; stroke-width:6px; }
   .gem-objective-unit text { font-size:21px; }
   .gem-objective-origin { font-size:20px; }
-  .gem-objective-distance-label { font-size:27px; }
+  .gem-objective-distance-label { font-size:28px; }
   .gem-objective-hitarea { r:52px; }
   .gem-objective-point circle.gem-objective-handle-ring { r:22px; stroke-width:1.8; }
   .gem-objective-point circle.gem-objective-anchor-fill,
   .gem-objective-point circle.gem-objective-target-fill,
   .gem-objective-point circle.gem-objective-student-fill { r:10px; }
-  .gem-objective-caption a { white-space:normal; }
-  .gem-objective-roles { gap:14px; }
-  .gem-objective-roles dt, .gem-objective-roles dd { font-size:10px; }
+  .gem-map .gem-surface-point-labels text { font-size:22px; }
+  .gem-map .gem-surface-axes text { font-size:19px; }
+  .gem-map .gem-surface-scale { gap:8px; font-size:11px; }
+}
+@container (max-width:350px) {
+  .gem-view button svg { display:none; }
+  .gem-view button { padding:0 8px; }
+}
+@media(forced-colors:active) {
+  .gem-clipping input { appearance:auto; }
+  .gem-clipping input::after { display:none; }
 }
