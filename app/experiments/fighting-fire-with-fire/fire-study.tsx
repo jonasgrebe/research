@@ -86,17 +86,69 @@ const distribution = Array.from({length: targets.length+1}, (_, count) => ({
 const peak = Math.max(...distribution.flatMap(row => [row.independent, row.copying]));
 const percent = (value: number) => value < .0001 ? "<0.01%" : `${(value * 100).toFixed(2)}%`;
 
+// The nine dots are discrete probabilities. A monotone curve joins them
+// without inventing peaks or dipping below zero between observations.
+const step = 60;
+const baseline = 187;
+const series = ["copying", "independent"] as const;
+const ridges = series.map(key => {
+  const values = distribution.map(row => Math.round(row[key] / peak * 16500) / 100);
+  const x = (i: number) => step * (i + .5);
+  const points = values.map((value, i) => ({x: x(i), y: baseline - value}));
+  const slope = values.map((v, i) => {
+    const left = v - values[i-1], right = values[i+1] - v;
+    return left * right > 0 ? 2 * left * right / (left + right) : 0;
+  });
+  const curve = values.map((v, i) => i === 0 ? `M${x(i)} ${v}` :
+    `C${x(i)-40} ${(values[i-1]+slope[i-1]/3).toFixed(2)} ${x(i)-20} ${(v-slope[i]/3).toFixed(2)} ${x(i)} ${v}`
+  ).join(" ");
+  return {key, points, curve};
+});
+
+function MatchLandscape({ count }: { count: number }) {
+  return <div className="ff-chart" aria-hidden="true">
+    <svg viewBox="0 0 540 208">
+      <path d="M5 187H535L508 162H32Z" fill="#ffb394" opacity=".055"/>
+      <path d="M5 187H535" stroke="#ffceaf" strokeOpacity=".4"/>
+      <g className="ff-reader" style={{transform:`translateX(${step * (count + .5)}px)`}}>
+        <rect width="44" x="-22" y="6" height="185" fill="#fff2d6" fillOpacity=".06" rx="8"/>
+        <path d="M0 10V187" stroke="#fff1d2" strokeDasharray="3 5" strokeOpacity=".65"/>
+        <path d="M-5 196H5L0 202Z" fill="#ffe1b8"/>
+      </g>
+      {ridges.map(({key, points, curve}) => <g key={key} className={`ff-${key}`}>
+        <defs>
+          <linearGradient id={`ff-ridge-${key}`} x2="0" y2="1">
+            <stop stopColor="currentColor" stopOpacity=".56"/>
+            <stop offset="1" stopColor="currentColor" stopOpacity=".055"/>
+          </linearGradient>
+          <path id={`ff-line-${key}`} d={curve}/>
+        </defs>
+        <g transform={`translate(0 ${baseline}) scale(1 -1)`}>
+          <path d={curve+"V0H30Z"} fill={`url(#ff-ridge-${key})`}/>
+          {Array.from({length: 8}, (_, i) =>
+            <use key={i} href={`#ff-line-${key}`} transform={`scale(1 ${(i+1)/9})`}
+              fill="none" stroke="currentColor" strokeOpacity=".23" strokeWidth="1.5"/>)}
+          <use href={`#ff-line-${key}`} fill="none" stroke="currentColor" strokeWidth="2.3"/>
+        </g>
+        {points.map(({x,y},i) => <g key={x}>
+          <path d={`M${x} ${baseline}V${y}`} stroke="currentColor" opacity=".45"/>
+          <circle cx={x} cy={y} r={i===count?6:3.6} fill="currentColor" stroke="#321e22" strokeWidth="1"/>
+        </g>)}
+        <g className="ff-reader" style={{transform:`translate(${points[count].x}px,${points[count].y}px)`}}>
+          <circle r="11" stroke="currentColor" fill="none" strokeWidth="1.7"/>
+          <circle r="17" fill="currentColor" opacity=".11"/>
+        </g>
+      </g>)}
+    </svg>
+    {distribution.map((_,i) => <span key={i} data-here={i===count}>{i}</span>)}
+  </div>;
+}
+
 function MatchPlot({ count }: { count: number }) {
   const {independent, copying} = distribution[count];
   return <figure className="ff-plot">
     <figcaption aria-live="polite"><b>{count} / {targets.length}</b> {count === 1 ? "target match" : "target matches"}</figcaption>
-    <div className="ff-chart" aria-hidden="true">
-      {distribution.map((d,i) => <div key={i} data-here={i === count}>
-        <i style={{height: `${d.independent / peak * 90}%`}} />
-        <i style={{height: `${d.copying / peak * 90}%`}} />
-        <span>{i}</span>
-      </div>)}
-    </div>
+    <MatchLandscape count={count}/>
     <p>Probability of exactly {count} {count === 1 ? "match" : "matches"}</p>
     <dl aria-live="polite">
       <div><dt>Independent work</dt><dd>{percent(independent)}</dd></div>

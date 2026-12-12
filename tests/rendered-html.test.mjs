@@ -52,14 +52,15 @@ test("renders the visual research index", async () => {
   assert.match(html, /Obliviate/);
   assert.match(html, /Token by Token/);
   assert.match(html, /Erased but Not Forgotten/);
-  assert.match(html, /DEFAME/);
-  assert.match(html, /InFact/);
-  assert.match(html, /10(?:<!-- -->)?<\/strong>/);
+  assert.doesNotMatch(html, /DEFAME|InFact/);
+  assert.match(html, /08(?:<!-- -->)?<\/strong>/);
   assert.doesNotMatch(html, /aria-label="Research area"/);
   assert.doesNotMatch(html, /type="search"|placeholder="Search papers"/);
   assert.doesNotMatch(html, /Multimodal learning (?:&amp;|&) AI safety/);
   assert.match(html, /aria-label="Author views"/);
-  assert.equal((html.match(/class="ax-project"/g) ?? []).length, 10);
+  assert.match(html, /aria-label="Paper layout"/);
+  assert.match(html, /class="ax-projects" data-view="list"/);
+  assert.equal((html.match(/class="ax-project"/g) ?? []).length, 8);
   assert.match(html, /href="(?:\/research)?\/projects\/iris\/"/);
   assert.match(html, /href="(?:\/research)?\/projects\/gem\/"/);
   assert.match(html, /href="(?:\/research)?\/tobias\/"/);
@@ -74,8 +75,8 @@ test("renders shareable person-specific project views", async () => {
   const tobiasHtml = await tobiasResponse.text();
   assert.match(tobiasHtml, /<title>Tobias Braun · Overview<\/title>/i);
   assert.match(tobiasHtml, /<h1[^>]*>Tobias Braun<\/h1>/);
-  assert.match(tobiasHtml, /09(?:<!-- -->)?<\/strong>/);
-  assert.doesNotMatch(tobiasHtml, /Open project: IRIS:/);
+  assert.match(tobiasHtml, /07(?:<!-- -->)?<\/strong>/);
+  assert.doesNotMatch(tobiasHtml, /Open project: (IRIS|DEFAME|InFact):/);
   assert.match(tobiasHtml, /<a(?=[^>]*href="(?:\/research)?\/tobias\/")(?=[^>]*aria-current="page")[^>]*>/);
 
   const jonasResponse = await render("/jonas");
@@ -113,8 +114,6 @@ test("uses the requested overview order", async () => {
     "Open project: GEM:",
     "Open project: Token by Token, Compromised:",
     "Open project: Erased but Not Forgotten:",
-    "Open project: DEFAME:",
-    "Open project: InFact:",
   ];
 
   let previousIndex = -1;
@@ -294,6 +293,26 @@ test("each canonical paper has a standalone hero and consecutively numbered sect
     assert.deepEqual(numbers, numbers.map((_, index) => index + 1), slug);
     assert.match(html, /<section class="(?:rx|vx)-hero/);
     assert.doesNotMatch(html, /Key message|How it works/);
+  }
+});
+
+test("the eight listed journeys end at a working interactive figure on the same page", async () => {
+  const sections = {
+    iris: "iris-method-title",
+    veto: "veto-setting",
+    gem: "rx-objective",
+    obliviate: "ox-training",
+    plw: "px-stage-one",
+    "fighting-fire-with-fire": "fx-assignment",
+    "token-by-token": "rx-attack",
+    "erased-but-not-forgotten": "ex-insertion",
+  };
+  for (const [slug, id] of Object.entries(sections)) {
+    const raw = await (await render(`/projects/${slug}`)).text();
+    const html = raw.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+    assert.ok(html.includes(`class="jy-more" href="#${id}"`), slug);
+    assert.equal(html.split(`id="${id}"`).length, 2, slug);
+    assert.doesNotMatch(html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? "", /DEFAME|InFact/, slug);
   }
 });
 
@@ -503,17 +522,18 @@ test("presents The Poisoned Conversation only as a preprint", async () => {
 
 
 
-test("the experimental index reaches every complete paper page", async () => {
+test("all eight listed papers have working pages and omit unlisted projects", async () => {
   const index = await (await render("/")).text();
   const cards = [...index.matchAll(/<a\b[^>]*class="ax-project"[^>]*>/g)].map(match => match[0]);
   const paths = cards.map(card => card.match(/href="([^"]+)"/)[1]);
-  assert.equal(new Set(paths).size, 10);
+  assert.equal(new Set(paths).size, 8);
   for (const path of paths) {
     const response = await render(path);
     assert.equal(response.status, 200, path);
     const html = (await response.text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
     assert.match(html, /<h1\b/, path);
     assert.match(html, /Copy BibTeX/, path);
+    assert.doesNotMatch(html, /href="(?:\/research)?\/projects\/(?:infact|defame)\/"/, path);
     assert.match(html, /Skip to content/, path);
     assert.doesNotMatch(html, /Key message|How it works|What this adds|The presentation|Recorded conversation/, path);
     for (const [, src] of html.matchAll(/(?:src|href)="(?:\/research)?(\/(?:images|iris|vetobench|vetobench-extra|veto-study)\/[^"?#]+)"/g)) {
@@ -628,7 +648,7 @@ test("every illustrated study frames the problem before the method, with a worki
     const chapters = html.match(/<nav aria-label="Figure chapters">([\s\S]*?)<\/nav>/)?.[1];
     assert.ok(chapters, slug);
     const buttons = chapters.match(/<button\b[^>]*>[\s\S]*?<\/button>/g);
-    assert.equal(buttons.length, 5, slug);
+    assert.equal(buttons.length, slug === "iris" ? 6 : 5, slug);
     assert.match(buttons[1], /Why/, slug);
     assert.ok(html.includes(motivation), slug);
     const jump = html.match(/<\/nav><a href="#([^"]+)">(?:Explore paper|See results)/)?.[1];
@@ -637,8 +657,11 @@ test("every illustrated study frames the problem before the method, with a worki
     assert.ok(html.includes("View BibTeX"),slug);
     if (slug === "iris") {
       assert.match(buttons[2], /Seal/);
-      assert.match(buttons[3], /Flow/);
-      assert.match(buttons[4], /Cooldown/);
+      assert.match(buttons[3], /Velocity/);
+      assert.match(buttons[4], /Flow/);
+      assert.match(buttons[5], /Cooldown/);
+      assert.match(html, /3D velocity/);
+      assert.match(html, /2D trajectory/);
       assert.ok(html.includes("invisible watermark"));
       assert.ok(html.includes("velocity field"));
       assert.ok(html.includes("height represents speed"));

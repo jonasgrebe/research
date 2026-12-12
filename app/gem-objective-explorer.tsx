@@ -1,15 +1,26 @@
 "use client";
 
-import { useCallback, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 import {
   CONTOUR_LEVELS,
   gemLoss,
+  firstZeroTowardAnchor,
   landscapeContourLevels,
   lossContours,
   SIGNED_CONTOUR_LEVELS,
   VELOCITY_UNIT,
 } from "./gem-loss-contours";
+import { StudyMotionContext } from "./experiments/shared/study-shell";
 import { GemLossSurface } from "./gem-loss-surface";
 import "./gem-objective-explorer.css";
 
@@ -240,7 +251,11 @@ const staticView = () => "2d" as const;
 export function GemObjectiveExplorer() {
   const instance = useId().replace(/:/g, "");
   const [points, setPoints] = useState<Predictions>(INITIAL);
-  const [eta, setEta] = useState(1);
+  const [eta, setWeight] = useState(1);
+  const paused = useContext(StudyMotionContext);
+  const [origin, setOrigin] = useState<Point | null>(null);
+  const [tracing, setTracing] = useState(false);
+  const [preview, setPreview] = useState(false);
   const [clipAtZero, setClipAtZero] = useState(true);
   const initialView = useSyncExternalStore<"2d" | "3d">(subscribe, browserView, staticView);
   const [chosenView, setView] = useState<"2d" | "3d">();
@@ -259,6 +274,53 @@ export function GemObjectiveExplorer() {
     [anchor, target, eta, clipAtZero],
   );
   const studentLoss = lossAt(student);
+  const start = origin ?? student;
+  const goal = firstZeroTowardAnchor(start, anchor, target, eta);
+  const canTrace = clipAtZero && start !== goal;
+  const showGuide = canTrace && (preview || !!origin);
+  const route = showGuide
+    ? Array.from({ length: 33 }, (_, i) => ({
+        x: start.x + ((goal.x - start.x) * i) / 32,
+        y: start.y + ((goal.y - start.y) * i) / 32,
+      }))
+    : [];
+  function clearTrace() {
+    setTracing(false);
+    setOrigin(null);
+  }
+  function setEta(weight: number) {
+    clearTrace();
+    setWeight(weight);
+  }
+  function trace() {
+    if (origin) {
+      setPoints((current) => ({ ...current, student: origin }));
+      clearTrace();
+    } else {
+      setOrigin(student);
+      setTracing(true);
+    }
+  }
+  // The trace is an inspection of the loss along one straight line in
+  // velocity space. The surface height follows the actual loss at each point.
+  useEffect(() => {
+    if (!origin || !tracing) return;
+    const end = firstZeroTowardAnchor(origin, anchor, target, eta);
+    const startTime = performance.now();
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    function advance(now: number) {
+      const t = paused || reduced.matches || document.hidden ? 1 : Math.min(1, (now - startTime) / 850);
+      const u = t * t * (3 - 2 * t);
+      const next =
+        t >= 1 ? end : { x: origin!.x + (end.x - origin!.x) * u, y: origin!.y + (end.y - origin!.y) * u };
+      setPoints((current) => ({ ...current, student: next }));
+      if (t < 1) frame = requestAnimationFrame(advance);
+      else setTracing(false);
+    }
+    frame = requestAnimationFrame(advance);
+    return () => cancelAnimationFrame(frame);
+  }, [origin, tracing, anchor, target, eta, paused]);
   const occupied: LabelBox[] = [];
   const predictionPoints = [anchor, target, student, ORIGIN];
   const labels = {} as Record<Prediction, LabelBox>;
@@ -381,6 +443,7 @@ export function GemObjectiveExplorer() {
   const regionDescription = clipAtZero ? clippedDescription : signedDescription;
 
   const movePoint = (name: Prediction, point: Point) => {
+    clearTrace();
     setPoints((current) => ({ ...current, [name]: clampPoint(point) }));
   };
   const fromPointer = (event: PointerEvent<SVGSVGElement>): Point | null => {
@@ -428,8 +491,8 @@ export function GemObjectiveExplorer() {
           <h2 id="gem-objective-title">GEM in velocity space</h2>
         </div>
         <p>
-          Move the white student prediction toward the blue anchor or away from the coral target. How far does
-          it have to move before the loss reaches zero?
+          Place the white student prediction on the surface. Trace a straight line toward the blue anchor to
+          find where the loss first reaches zero.
         </p>
       </div>
       <div className="gem-bench">
@@ -469,6 +532,7 @@ export function GemObjectiveExplorer() {
               points={points}
               lossAt={lossAt}
               contours={contours}
+              guide={route}
               onPlace={(p) => movePoint("student", p)}
             />
           ) : (
@@ -680,6 +744,20 @@ export function GemObjectiveExplorer() {
                       d₋
                     </text>
                   )}
+                  {showGuide && (
+                    <g pointerEvents="none">
+                      <line
+                        x1={start.x}
+                        y1={start.y}
+                        x2={goal.x}
+                        y2={goal.y}
+                        stroke="white"
+                        strokeWidth="2"
+                        strokeDasharray="4 5"
+                      />
+                      <circle cx={goal.x} cy={goal.y} r="6" stroke="white" fill="#194473" strokeWidth="2" />
+                    </g>
+                  )}
                   {(["anchor", "target", "student"] as const).map((name) => {
                     const p = points[name];
                     const label = labels[name];
@@ -765,7 +843,11 @@ export function GemObjectiveExplorer() {
 
         <div className="gem-settings">
           <div className="gem-measures">
-            <p className="gem-loss-state" data-sign={Math.sign(studentLoss)} aria-live="polite">
+            <p
+              className="gem-loss-state"
+              data-sign={Math.sign(studentLoss)}
+              aria-live={tracing ? "off" : "polite"}
+            >
               <strong>
                 {studentLoss > 0 ? "Positive loss" : studentLoss < 0 ? "Negative loss" : "Zero loss"}
               </strong>
@@ -800,6 +882,21 @@ export function GemObjectiveExplorer() {
                 </div>
               ))}
             </dl>
+            {clipAtZero && (
+              <button
+                className="gem-probe"
+                type="button"
+                disabled={!canTrace}
+                onFocus={() => setPreview(true)}
+                onBlur={() => setPreview(false)}
+                onPointerEnter={() => setPreview(true)}
+                onPointerLeave={() => setPreview(false)}
+                onClick={trace}
+              >
+                <span>{origin ? "Restore student" : canTrace ? "Trace to zero" : "Already at zero"}</span>
+                <span>{(distance(start, goal) / VELOCITY_UNIT).toFixed(2)} units</span>
+              </button>
+            )}
           </div>
           <div className="gem-parameters">
             <label className="gem-eta" htmlFor={`${instance}-eta`}>
@@ -840,7 +937,10 @@ export function GemObjectiveExplorer() {
               <input
                 type="checkbox"
                 checked={clipAtZero}
-                onChange={(event) => setClipAtZero(event.target.checked)}
+                onChange={(event) => {
+                  clearTrace();
+                  setClipAtZero(event.target.checked);
+                }}
               />
               Enable Contrastive Hinge
             </label>

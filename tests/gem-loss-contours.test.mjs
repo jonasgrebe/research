@@ -5,7 +5,7 @@ import ts from "typescript";
 
 const source = await readFile(new URL("../app/gem-loss-contours.ts", import.meta.url), "utf8");
 const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 } }).outputText;
-const { gemLoss, landscapeContourLevels, lossContours } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
+const { gemLoss, firstZeroTowardAnchor, landscapeContourLevels, lossContours } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
 const a = { x: 555, y: 125 };
 const t = { x: 275, y: 145 };
 const norm = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
@@ -120,4 +120,20 @@ test("minor contours extend across the visible loss range without replacing labe
       for (const [point] of contour.segments) assert.ok(Math.abs(gemLoss(point, a, t, 5, clipped) - contour.level) < 1e-5);
     }
   }
+});
+
+test("the student probe stops at the first zero on the segment toward the anchor", () => {
+  for (const eta of [0, .35, 1, 1.65, 5]) {
+    for (const student of [t, { x: 345, y: 300 }, { x: 65, y: 128 }, a]) {
+      const stop = firstZeroTowardAnchor(student, a, t, eta);
+      assert.equal(gemLoss(stop, a, t, eta), 0);
+      if (!gemLoss(student, a, t, eta)) assert.deepEqual(stop, student);
+      else {
+        const before = { x: .999 * stop.x + .001 * student.x, y: .999 * stop.y + .001 * student.y };
+        assert.ok(gemLoss(before, a, t, eta) > 0);
+      }
+    }
+  }
+  assert.deepEqual(firstZeroTowardAnchor(t, a, a, .5), a);
+  assert.deepEqual(firstZeroTowardAnchor(t, a, a, 1), t);
 });

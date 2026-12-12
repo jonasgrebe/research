@@ -4,8 +4,6 @@
   padding:var(--inset);border:1px solid var(--line);border-radius:19px
 }
 .pld-panel+.pld-panel {margin-top:18px}
-.pld-panel .px-watermark-scene {padding-top:0;background:none}
-.pld-panel .px-watermark-scene>svg {min-width:0}
 .pld-panel .px-loss {border:0;border-top:1px solid var(--line);padding-bottom:0;background:none}
 .pld-fidelity {display:grid;grid-template-columns:minmax(245px,.8fr) 2fr;gap:var(--inset);align-items:center}
 .pld-panel figure,.pld-panel .pld-note,.pld-instructions p {margin:0}
@@ -44,21 +42,24 @@
   margin:clamp(22px,3vw,42px) auto;max-width:1060px
 }
 .pld-route>span {color:var(--accent);font-size:24px;text-align:center}
-.pld-chat,.pld-target {display:grid;gap:10px;position:relative}
-.pld-chat>div,.pld-target>div {
+.pld-route .pld-chat {
+  --handset-edge:#96cbd4;--handset-highlight:#41616a;--handset-rim:#21343e;--handset-screen:#0d2029;
+  width:min(100%,267px);justify-self:center;transform:perspective(950px) rotateY(8deg) rotateZ(-2deg);
+  border-radius:29px;font:450 14px/1.35 system-ui;box-shadow:inset 0 0 0 2px #1c313d,3px 2px 0 #294550,0 16px 27px #05121d55
+}
+.pld-chat .plw-turns {min-height:201px;justify-content:center}
+.pld-target {display:grid;gap:10px;position:relative}
+.pld-target>div {
   padding:14px 15px;font-size:15px;line-height:1.45;border:1px solid var(--line);
-  background:var(--bg);color:var(--muted);border-radius:14px 14px 14px 4px;
+  background:var(--bg);color:var(--muted);
   transition:background .3s,border-color .3s,color .3s
 }
-.pld-chat>div:last-child {margin-left:18px;border-radius:14px 14px 4px 14px;background:var(--surface-raised);color:var(--text)}
-.pld-context[data-triggered=true] .pld-chat>div:first-of-type,
 .pld-context[data-triggered=true] .pld-target>div[data-active=true] {border-color:#c3a6e966;background:#36314b;color:#e3d5ff}
 .pld-target>div {display:flex;align-items:center;gap:12px;min-height:70px;border-radius:11px}
 .pld-target>div::before {content:"";flex:none;width:9px;height:9px;border-radius:50%;border:1px solid var(--line-strong)}
 .pld-target>div[data-active=true] {border-color:var(--line-strong);background:var(--surface-raised);color:var(--text)}
 .pld-target>div[data-active=true]::before {background:currentColor;box-shadow:0 0 14px currentColor}
-.pld-output svg {display:block;width:100%}
-.pld-output rect {transition:fill-opacity .3s,stroke .3s}
+.pld-output svg {display:block;width:100%;filter:drop-shadow(0 12px 14px #06131b55)}
 @media(max-width:980px) {
   .pld-fidelity {grid-template-columns:minmax(0,1fr)}
   .pld-instructions {text-align:center}

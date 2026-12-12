@@ -49,11 +49,6 @@
 .ob-scene h3 {font-size:19px}
 .ob-scene:last-child .ob-triptych {margin-bottom:0}
 
-.ob-sequence {margin-block:var(--ob-gap);display:grid;gap:8px}
-.ob-sequence>div {display:grid;grid-template-columns:175px repeat(12,minmax(0,1fr));align-items:center;gap:clamp(3px,.65vw,9px);font-size:15px}
-.ob-sequence span {text-align:center;padding:12px 0;font:500 14px/1.2 ui-monospace,monospace;border-radius:8px;background:var(--bg);color:var(--muted)}
-.ob-sequence span[data-distinct=true] {background:#663f38;color:#ffddce}
-.ob-sequence span[data-supervised=true] {background:var(--accent);color:var(--bg)}
 .ob-guidance {margin-top:clamp(28px,4vw,48px)}
 .ob-guidance p {margin-top:14px}
 .ob-guidance .ob-slider {grid-template-columns:1fr}
@@ -71,9 +66,6 @@
 .ob-readout div:last-child strong {color:var(--accent)}
 @media(max-width:850px) {
   .ob-film,.ob-guidance {grid-template-columns:1fr}
-  .ob-sequence>div {grid-template-columns:repeat(12,minmax(0,1fr))}
-  .ob-sequence>div>div {grid-column:1/-1;margin-block:4px}
-  .ob-sequence span {font-size:clamp(10px,2.4vw,14px)}
 }
 @media(max-width:650px) {
   .ob-study .ob-tabs button {padding-inline:11px;font-size:13px}
@@ -83,7 +75,5 @@
   .ob-scene figcaption {font-size:13px}
   .ob-history button {font-size:11px}
   .ob-history img {border-radius:5px}
-  .ob-sequence>div {gap:2px}
-  .ob-sequence span {border-radius:4px;letter-spacing:-.08em}
   .ob-readout {gap:10px;font-size:12px}
 }

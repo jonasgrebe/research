@@ -4,8 +4,7 @@ import {
   span,
   ordinate,
   magnitude,
-  horizontalVelocity,
-  arrowScale,
+  fieldSamples,
   gradientAt,
 } from "./iris-geometry";
 
@@ -104,15 +103,7 @@ void main(){
 // Each arrow follows a streamline on the relief. Sample both edges of
 // the shaft and tip so they stay on the hills as the surface flattens.
 function lattice(group: T.Group) {
-  const anchors: { x: number; k: number; dx: number }[] = [];
-  for (let row = -3; row <= 3; row++) {
-    if (!row) continue; // Leave the central path clear for the live sample.
-    for (let column = 0; column < 7; column++) {
-      const x = -0.456 + 0.133 * column;
-      const k = row * 0.129;
-      anchors.push({ x, k, dx: arrowScale * horizontalVelocity(x, k) });
-    }
-  }
+  const anchors = fieldSamples;
   const geometry = new T.BufferGeometry();
   const segments = 9;
   const count = anchors.length * (segments + 1) * 2;

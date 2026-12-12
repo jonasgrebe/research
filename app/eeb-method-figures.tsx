@@ -113,6 +113,6 @@ export function ErasedButNotForgottenVisualizations() {
         </li>)}</ul>
       </details>
     </section>
-    <EebInsertionStudy selected={selected} onSelect={index => { setSelected(index); setFull(false); }}/>
+    <EebInsertionStudy selected={selected} portrait={target.id === "celebrity"} onSelect={index => { setSelected(index); setFull(false); }}/>
   </>;
 }

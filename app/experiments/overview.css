@@ -72,3 +72,63 @@
   .ax-project:hover .ax-card-art:after { opacity:0; }
   .ax-project:hover .ax-art { transform:translateY(5px); }
 }
+
+/* The same links and artwork stay mounted in either layout. */
+.ax-display {display:grid;flex:none;justify-items:end;gap:8px}
+.ax-display .ax-index-meta {padding:0;line-height:1}
+.ax-view {
+  display:flex;
+  gap:2px;
+  padding:3px;
+  border:1px solid var(--ax-line);
+  border-radius:12px;
+  background:#101312;
+}
+.ax-view button {
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  border:0;border-radius:8px;padding:0 12px;min-height:34px;
+  background:none;color:var(--ax-muted);
+  font:500 13px/1 system-ui,sans-serif;cursor:pointer;
+  transition:background-color .18s,color .18s;
+}
+.ax-view button:hover {color:#eef6f1;background:#202623}
+.ax-view button[aria-pressed=true] {color:#183127;background:#d3e6da}
+.ax-view button:focus-visible {position:relative;outline-offset:1px}
+
+.ax-projects[data-view=gallery] {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:28px clamp(16px,1.6vw,24px);
+  padding-top:28px;
+}
+.ax-projects[data-view=gallery] .ax-project {display:block;border:0;padding:0}
+.ax-projects[data-view=gallery] .ax-card-art {width:100%;height:auto;aspect-ratio:1.65;border-radius:12px}
+.ax-projects[data-view=gallery] .ax-card-top {inset:12px 14px auto;font-size:9px}
+.ax-projects[data-view=gallery] .ax-art {transform:translateY(7px)}
+.ax-projects[data-view=gallery] :is(.ax-card-copy>p,.ax-card-authors,.ax-topic) {display:none}
+.ax-projects[data-view=gallery] .ax-card-copy {display:flex;flex-direction:column;gap:6px;padding:13px 1px 0}
+.ax-projects[data-view=gallery] h2 {order:-1;font-size:clamp(17px,1.55vw,22px);font-weight:550;letter-spacing:-.03em;line-height:1.2;margin:0}
+.ax-projects[data-view=gallery] .ax-venue {font:500 12px/1.35 system-ui,sans-serif;letter-spacing:0;text-transform:none;gap:8px}
+.ax-projects[data-view=gallery] .ax-venue>span:nth-child(2) {color:var(--ax-accent);padding:0;border:0}
+.ax-projects[data-view=gallery] .ax-venue>span:nth-child(3) {padding-left:8px}
+@media (hover:hover) {
+  .ax-projects[data-view=gallery] .ax-project:hover .ax-art {transform:translateY(5px) scale(1.025)}
+}
+@media(max-width:1080px) {
+  .ax-projects[data-view=gallery] {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ax-projects[data-view=gallery] h2 {font-size:clamp(17px,2.4vw,21px)}
+}
+@media(max-width:800px) {
+  .ax-intro {flex-wrap:wrap;gap:20px}
+  .ax-view button {min-height:38px}
+}
+@media(max-width:700px) {
+  .ax-intro {align-items:end}
+  .ax-projects[data-view=gallery] {padding-top:20px}
+}
+@media(max-width:540px) {
+  .ax-intro {padding-bottom:20px}
+  .ax-projects[data-view=gallery] {grid-template-columns:1fr}
+  .ax-projects[data-view=gallery] h2 {font-size:20px}
+}
+@media(scripting:none) {.ax-view {display:none}}

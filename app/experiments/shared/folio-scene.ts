@@ -9,15 +9,6 @@ type Pose = [x: number, y: number, z: number, width: number, tilt: number, yaw: 
 
 // Only the opening pose reprises the archive art. The chapters after it
 // have their own geometry, with one dynamically loaded module per paper.
-const stories: Record<Folio, () => Promise<Story>> = {
-  defame: async () => (await import("../defame/defame-story")).defameStory,
-  infact: async () => (await import("../infact/infact-story")).infactStory,
-  eeb: async () => (await import("../erased-but-not-forgotten/eeb-story")).eebStory,
-  plw: async () => (await import("../plw/plw-story")).plwStory,
-  fire: async () => (await import("../fighting-fire-with-fire/fire-story")).fireStory,
-  obliviate: async () => (await import("../obliviate/obliviate-story")).obliviateStory,
-  tobac: async () => (await import("../token-by-token/tobac-story")).tobacStory,
-};
 const covers: Record<Folio, Pose[]> = {
   defame: [],
   infact: [],
@@ -102,7 +93,7 @@ function route(scene: T.Group, color: string, bend: number) {
   };
 }
 
-export async function createFolioScene(study: Folio, host: HTMLElement): Promise<JourneyScene> {
+export async function createFolioScene(study: Folio, host: HTMLElement, story: Story): Promise<JourneyScene> {
   const art = host.querySelector<SVGElement>(".jy-print .ax-art > g")!;
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(28, 1, 1, 3000);
@@ -110,7 +101,6 @@ export async function createFolioScene(study: Folio, host: HTMLElement): Promise
   const cover = new T.Group();
   const root = new T.Group();
   scene.add(cover, root);
-  const story = stories[study]();
   const prints = await Promise.all(
     plates[study].map(async (spec, i) => {
       const ink = await makeTexture(art, spec, false);
@@ -173,7 +163,7 @@ export async function createFolioScene(study: Folio, host: HTMLElement): Promise
     root.add(print);
     return print;
   });
-  const advance = (await story)({ host, root, prints: layers, tint });
+  const advance = story({ host, root, prints: layers, tint });
   let yaw = 0,
     tilt = 0;
   return {

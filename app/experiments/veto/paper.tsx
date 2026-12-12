@@ -4,7 +4,7 @@ import { StudyOverview, StudyCitation } from "../shared/study-parts";
 import { getProject } from "@/data/projects";
 import { VetoCloakingStudy } from "./veto-cloaking-study";
 import { VetoBenchmark } from "./veto-benchmark";
-import { AttentionSculpture, VetoExperimentShell } from "./veto-interactions";
+import { VetoExperimentShell } from "./veto-interactions";
 import { VetoHighResolution } from "./veto-highres";
 import { VetoFidelity } from "./veto-fidelity";
 import { VetoSpectrum } from "./veto-spectrum";
@@ -45,12 +45,7 @@ export default function VetoExperimentPage() {
               preserve the photo’s appearance while disrupting later AI edits.
             </p>
           </header>
-          <div className="vxm-lab">
-            <VetoCloakingStudy />
-            <section id="veto-attention" aria-label="Reference and canvas attention">
-              <AttentionSculpture />
-            </section>
-          </div>
+          <VetoCloakingStudy />
         </section>
         <VetoSpectrum />
         <VetoMultiReference />

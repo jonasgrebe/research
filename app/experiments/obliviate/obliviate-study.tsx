@@ -2,17 +2,12 @@
 import { useState } from "react";
 import { conceptLogits, softmax, guidedDistribution } from "@/app/obliviate-guidance";
 
-const modes = ["Separate prefixes", "One aligned position", "Full aligned rollout"];
-const explanations = [
-  "Different prefixes mix concept guidance with differences in the generated image.",
-  "A shared prefix makes the comparison meaningful, but only one position contributes to the student loss.",
-  "Obliviate aligns the prefixes and supervises every position in the generated visual-token sequence.",
-];
+import { PrefixViewer } from "./prefix-view";
+
 const teacher = softmax(conceptLogits);
 const percent = (probability: number) => `${(100 * probability).toFixed(2)}%`;
 
 export function ObliviateTrainingStudy() {
-  const [mode, setMode] = useState(2);
   const [eta, setEta] = useState(1);
   const [token, setToken] = useState(2);
   const { probabilities } = guidedDistribution(eta);
@@ -20,26 +15,9 @@ export function ObliviateTrainingStudy() {
   return <section className="paper-block ob-study" id="ox-training" aria-labelledby="ox-training-title">
     <div className="paper-heading">
       <div><p className="section-number">04 / Training objective</p><h2 id="ox-training-title">Align the context. Supervise the sequence.</h2></div>
-      <p>Both teacher branches see the same generated image tokens. Negative guidance changes their next-token distribution. The student learns that distribution at every position.</p>
+      <p>Step through an image one tile at a time. Obliviate gives both teachers the same image so far. The only difference is the prompt. The student learns from both predictions at every step.</p>
     </div>
-    <div className="ob-panel">
-      <div className="ob-tabs" role="group" aria-label="Compare training designs">
-        {modes.map((label, i) => <button type="button" key={label} aria-pressed={mode === i} onClick={() => setMode(i)}>{label}</button>)}
-      </div>
-      <div className="ob-sequence">
-        {["Concept prompt", "Empty prompt ∅", "Student supervision"].map((label, row) => <div key={label}>
-          <div>{label}</div>
-          {Array.from({ length: 12 }, (_, i) => {
-            const distinct = mode === 0 && row === 1 && i > 3;
-            const supervised = row === 2 && (mode === 2 || mode === 1 && i === 5);
-            return <span key={i} data-distinct={distinct} data-supervised={supervised}>
-              {row === 2 ? (supervised ? "KL" : "·") : <>v{distinct && "′"}<sub>{i + 1}</sub></>}
-            </span>;
-          })}
-        </div>)}
-      </div>
-      <p aria-live="polite">{explanations[mode]}</p>
-    </div>
+    <PrefixViewer />
     <div className="ob-guidance">
       <div>
         <h3>From teacher logits to a guided target</h3>

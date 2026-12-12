@@ -21,6 +21,7 @@ export async function mountJourney(
   root: HTMLElement,
   host: HTMLElement,
   study: Study,
+  createScene: (host: HTMLElement) => JourneyScene | Promise<JourneyScene>,
   cancelled: () => boolean,
 ) {
   const view = host.querySelector<HTMLElement>(".jy-world")!;
@@ -36,14 +37,7 @@ export async function mountJourney(
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("webgl2", { alpha: true, antialias: true, premultipliedAlpha: true });
   if (!context) return;
-  const model =
-    study === "gem"
-      ? (await import("../gem/gem-scene")).createGemScene(host)
-      : study === "veto"
-        ? await (await import("../veto/veto-scene")).createVetoScene(host)
-        : study === "iris"
-          ? await (await import("../iris/iris-story")).createIrisScene(host)
-          : await (await import("./folio-scene")).createFolioScene(study, host);
+  const model = await createScene(host);
   if (cancelled()) {
     release(model);
     return;

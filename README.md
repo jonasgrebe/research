@@ -1,7 +1,12 @@
 # Research Index
 
-A minimal, shared website for research project pages. The index contains:
+A shared research website. The List and Gallery layouts use the same eight
+projects and illustrations, including on the filtered author pages. The
+index and footer follow `data/project-index.ts`. DEFAME and InFact remain
+available by direct URL only.
 
+- IRIS: Imperceptible, Robust Image Sealing for Cooperative Anti-Edit Protection
+- The Poisoned Conversation: Privacy-Leaking Watermarks in Unified Multimodal Models
 - VETO: Towards Protecting Images From Frontier AI Editing
 - Fighting Fire with Fire: On the Feasibility of Protecting Exercises Against AI Cheating
 - GEM: Geometric Erasure by Contrastive Velocity Matching in Rectified Flows
@@ -133,17 +138,22 @@ information is used. The static Pages export includes these endpoints.
 
 All ten project pages have illustrated introductions. Each starts with
 the paper, then a short “Why” chapter showing the problem and three
-steps explaining the idea.
+steps explaining the idea. IRIS has an extra chapter to show how the
+velocity vectors relate to the trajectory before the denoising run.
 The chapter buttons and direct links work independently of scrolling.
 Small windows and reduced motion use direct selection without a pinned page.
 An illustration and the reading controls remain available without WebGL 2.
 The renderer stops when the figure is offscreen or the tab is hidden.
 
-- `app/experiments/shared/journey.tsx` contains the chapter text. The player
-  loads only the current scene and calculates its stops from the chapter list.
+- `app/experiments/shared/journey.tsx` contains the chapter text and a
+  shortcut from each listed project's last chapter to its interactive figure.
+  `shared/journey-scenes.ts` loads only the current scene, in parallel with
+  the player. Keep the original SVG mounted for texture generation. On
+  browsers with scripting, reveal it only if the 3D view fails to initialize.
+  Without scripting it is the default illustration.
 - `shared/folio-plates.ts` takes individual prints from the original index
   SVGs. Check these bounds when changing the order or geometry of the groups.
-  `shared/folio-scene.ts` loads each study's own `*-story.ts` on demand.
+  `shared/folio-scene.ts` mounts the selected study's `*-story.ts`.
   Some openings use the archive prints. Others start directly in the
   custom scene. Readers can drag or use the arrow keys to rotate it.
   The index and its embeddable drawings remain independent of the journeys.
@@ -193,8 +203,19 @@ related papers. Keep illustrative examples distinct from reported results.
 - GEM and VETO retain individual reveal gates on sensitive examples. Keep
   the gates on Obliviate and its synchronized checkpoint comparisons too.
   VetoBench uses the measured results in `veto-study-data.json`.
-- EEB links erasure settings to its comparison matrix. ToBAC traces the
-  sequence of text, image and reply. PLW retains the full conversation examples.
+- In the IRIS comparison, arrow direction and length describe a schematic
+  velocity in 3D. A separate relief shows the 2D trajectory with speed as
+  height. Use one sample clock for the field, image and path. Enlarge any
+  column to compare both inputs at the same step. Pick a point in either
+  view to compare that sample across both inputs. With the canvas group
+  focused, Space and Shift+Space move between samples. Keep the relief separate
+  from the sphere, including in the opening.
+- GEM traces the first zero loss on the way to the anchor. VETO maps
+  attention from the source portrait to the street scene. Obliviate steps
+  through the two image prefixes and their supervised positions.
+- EEB links the selected insertion point to a network diagram and its
+  comparison matrix. ToBAC compares data and model access. PLW lets readers
+  change individual message bits and inspect the illustrative recovery.
 - Fighting Fire with Fire pairs a worked exercise with an editable sheet
   and illustrative probabilities. IRIS separates the cooldown illustration
   from measured robustness results and multiple-reference examples.

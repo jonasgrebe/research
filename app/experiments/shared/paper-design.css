@@ -23,6 +23,16 @@ div.veto-experiment {
   backdrop-filter:blur(20px);border-bottom:1px solid var(--line)
 }
 .paper-nav>div,.paper-brand,.paper-nav nav,.paper-nav button {display:flex;align-items:center}
+@supports (animation-timeline:scroll(root)) {
+  @media (prefers-reduced-motion:no-preference) {
+    :is(.illustrated-study,.veto-experiment)[data-motion=running] .paper-nav::after {
+      content:"";position:absolute;inset:auto 0 -1px;height:2px;pointer-events:none;
+      background:var(--accent);opacity:.7;transform-origin:left;
+      animation:paper-read linear both;animation-timeline:scroll(root);
+    }
+    @keyframes paper-read {from {transform:scaleX(0)} to {transform:scaleX(1)}}
+  }
+}
 .paper-nav>div {width:min(1320px,90vw);height:66px;gap:22px;justify-content:space-between;margin:auto}
 .paper-brand {font-size:17px;font-weight:650;letter-spacing:-.04em;gap:12px}
 .paper-brand svg,.paper-nav a:hover,.paper-nav button:hover {color:var(--accent)}

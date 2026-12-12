@@ -87,7 +87,7 @@
 }
 .ix-related {display:flex;gap:18px;flex-wrap:wrap;font-size:14px;padding-top:20px;color:var(--muted)}
 .ix-related a {color:var(--accent);border-bottom:1px solid var(--line-strong)}
-.ix-controls,.ix-fields {display:grid;gap:var(--ix-gap)}
+.ix-controls {display:grid;gap:var(--ix-gap)}
 .ix-controls {
   grid-template-columns:1fr 1fr;
   gap:clamp(26px,5vw,62px);
@@ -98,25 +98,113 @@
 .ix-controls label span {display:flex;align-items:center;justify-content:space-between;font-size:15px;gap:6px}
 .ix-controls output {color:var(--accent);font:500 14px ui-monospace,monospace}
 .ix-controls input {display:block;width:100%;height:34px;margin:0;accent-color:var(--accent);cursor:ew-resize}
-.ix-fields {grid-template-columns:1fr 1fr 2fr;align-items:start;padding-block:var(--ix-gap)}
-.ix-fields svg {display:block;width:100%;margin-block:14px}
-.ix-field h3 {color:#f0b889}
-.ix-field[data-sealed=true] h3 {color:var(--accent)}
-.ix-loss-term {font:clamp(18px,1.6vw,23px) Georgia,serif}
-.ix-field p {font-size:14px;margin-top:8px}
-.ix-latent {border-left:1px solid var(--line);padding-left:var(--ix-gap)}
-.ix-legend {display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--muted)}
+.ix-cooldown {
+  background:linear-gradient(125deg,#142733 0%,#0d1e2b 82%);
+  --key-width:clamp(175px,18%,230px);
+}
+.ix-comparison {position:relative;outline-offset:3px}
+.ix-comparison:focus-visible {outline:1px solid var(--accent)}
+.ix-comparison canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ix-heads,.ix-instruments {
+  width:calc(100% - var(--key-width));
+  margin-left:auto;
+  display:grid;
+  grid-template-columns:29% 42% 29%;
+  place-items:center;
+}
+.ix-heads {font-size:clamp(13px,1.1vw,15px);padding-top:5px;color:var(--muted);visibility:hidden}
+.ix-heads button {display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 4px;white-space:nowrap;border:0;background:none;color:inherit;font:inherit;cursor:zoom-in}
+.ix-heads svg {opacity:.72}
+.ix-heads button:hover,.ix-heads button[aria-pressed=true] {color:var(--accent)}
+.ix-heads button[aria-pressed=true] {cursor:zoom-out;box-shadow:inset 0 -1px var(--accent)}
+.ix-field {
+  --field-tone:#ffb381;
+  display:flex;
+  align-items:center;
+  padding-block:12px;
+}
+.ix-field+.ix-field {border-top:1px solid var(--line)}
+.ix-field[data-sealed=true] {--field-tone:var(--accent)}
+.ix-field-key {width:var(--key-width)}
+.ix-instruments {
+  display:block;
+  aspect-ratio:3.9/1;
+  background:radial-gradient(ellipse at 42% 50%,color-mix(in srgb,var(--field-tone) 7%,transparent),transparent 64%);
+}
+.ix-instruments svg {width:100%;height:100%;display:block}
+.ix-comparison[data-relief] .ix-instruments {cursor:grab;touch-action:pan-y;user-select:none}
+.ix-comparison[data-relief]:active .ix-instruments {cursor:grabbing}
+.ix-comparison[data-relief] .ix-instruments svg {opacity:0}
+.ix-comparison[data-relief] .ix-heads {visibility:visible}
+.ix-comparison[data-relief][data-detail] {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2%}
+.ix-comparison[data-detail] .ix-heads {width:min(100%,620px);grid-column:1/-1;margin:auto}
+.ix-comparison[data-detail] .ix-field {display:flex;flex-direction:column;border-top:1px solid var(--line);text-align:center}
+.ix-comparison[data-detail] .ix-field-key {width:auto;display:block;margin:0}
+.ix-comparison[data-detail] .ix-field-key p {display:none}
+.ix-comparison[data-detail] .ix-instruments {width:min(100%,375px);aspect-ratio:1;margin:auto}
+.ix-comparison[data-detail=trajectory] .ix-instruments {width:min(100%,505px);aspect-ratio:147/110}
+.ix-comparison[data-detail] .ix-loss-term {margin:5px 0}
+.ix-comparison[data-detail] .ix-field-key h3 {font-size:clamp(15px,2vw,22px)}
+.ix-field h3 {color:var(--field-tone)}
+.ix-loss-term {font:clamp(17px,1.5vw,21px) Georgia,serif;margin-top:12px}
+.ix-field p {font-size:14px;max-width:18ch;margin-top:7px}
+.ix-instrument-bar {display:flex;align-items:center;justify-content:flex-end;gap:18px;font-size:13px;color:var(--muted);min-height:38px}
+.ix-instrument-bar button {font:inherit;color:var(--accent);border:0;background:none;text-decoration:underline;text-underline-offset:4px;cursor:pointer;min-height:38px}
+.ix-instrument-bar .ix-play {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  margin:5px auto 10px 0;
+  padding:0 15px;
+  text-decoration:none;
+  color:var(--accent-ink);
+  background:var(--accent-soft);
+  border:1px solid var(--line-strong);
+  border-radius:20px;
+}
+.ix-instrument-bar button:hover {color:#fff;border-color:var(--accent)}
+.ix-probe {display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:46px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-block:5px}
+.ix-probe button {cursor:pointer;font:inherit;background:none;border:0;color:var(--accent);text-decoration:underline;text-underline-offset:4px;white-space:nowrap;min-height:36px;padding:0}
+.ix-probe button:hover {color:white}
+.ix-probe output {display:flex;align-items:baseline;gap:4px 18px;font-variant-numeric:tabular-nums;flex-wrap:wrap}
+.ix-probe output span:nth-child(2) {color:#ffb381}
+.ix-probe output span:nth-child(3) {color:var(--accent)}
+.ix-latent {border-top:1px solid var(--line);display:flex;gap:24px;align-items:center;padding:12px 0}
+.ix-progress {display:flex;align-items:center;color:var(--muted);gap:10px;font-size:13px;flex:1}
+.ix-progress svg {width:100%;min-width:0}
+.ix-progress span:first-child {align-self:flex-end;margin-bottom:2%}
+.ix-progress span:last-child {align-self:flex-start;margin-top:2%}
+.ix-legend {display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted);width:var(--key-width)}
 .ix-legend span {display:flex;gap:6px;align-items:center}
-.ix-legend span:before {content:"";width:8px;height:8px;border-radius:8px;background:currentColor}
+.ix-legend span:before {content:"";width:13px;border-top:2px solid currentColor}
+.ix-legend span:first-child:before {border-top-style:dashed}
 .ix-legend span:nth-child(2) {color:#f0b889}
 .ix-legend span:last-child {color:#dcf6ff}
 .ix-cooldown>figcaption {border-top:1px solid var(--line);padding-top:18px;font-size:14px}
+@media(max-width:850px) {
+  .ix-heads button {gap:3px;padding:0}
+  .ix-heads svg {width:11px}
+  .ix-instrument-bar {gap:10px}
+  .ix-comparison[data-detail] .ix-loss-term {font-size:14px}
+  .ix-comparison[data-detail]+.ix-instrument-bar>span {display:none}
+  .ix-comparison[data-detail]+.ix-instrument-bar button {font-size:12px;padding-inline:0}
+  .ix-comparison[data-detail]+.ix-instrument-bar .ix-play {padding-inline:9px}
+  .ix-cooldown {--key-width:0px}
+  .ix-field {display:block}
+  .ix-heads {font-size:12px;padding-top:12px}
+  .ix-field-key {display:flex;align-items:baseline;gap:10px;width:100%;margin-bottom:10px}
+  .ix-field-key h3 {font-size:17px}
+  .ix-field p {display:none}
+  .ix-loss-term {margin:0 0 0 auto;font-size:16px}
+  .ix-latent {display:block}
+  .ix-legend {width:auto;flex-direction:row;gap:6px 12px;flex-wrap:wrap;font-size:12px}
+  .ix-progress {margin-top:7px}
+  .ix-progress svg {min-height:36px}
+  .ix-progress span {align-self:center!important;margin:0!important}
+}
 @media(max-width:980px) {
   .ix-transform {grid-template-columns:repeat(3,minmax(0,1fr))}
   .ix-transform .ix-menu {grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}
-  .ix-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
-  .ix-latent {grid-column:1/-1;border-left:0;border-top:1px solid var(--line);padding:20px 0 0}
-  .ix-latent svg {max-width:580px;margin-inline:auto}
   .ix-select {gap:12px}
   .ix-select p {font-size:14px}
   .ix-legend {justify-content:center}
@@ -141,6 +229,9 @@
   .ix-transform .ix-menu button {padding:7px;font-size:12px}
 }
 @media(max-width:570px) {
+  .ix-probe {font-size:12px}
+  .ix-probe output {column-gap:10px}
+  .ix-probe output span:first-child {width:100%}
   .ix-lab {--ix-gap:13px}
   .ix-sample figcaption {flex-wrap:wrap;gap:4px;font-size:12px}
   .ix-transform .ix-sample figcaption {min-height:48px}
@@ -153,8 +244,8 @@
   .ix-select button {flex-direction:column;font-size:12px;text-align:center;padding:6px}
   .ix-select button img {width:100%;max-width:72px}
   .ix-tabs button {font-size:13px;padding:5px 12px}
-  .ix-fields h3 {font-size:16px}
-  .ix-fields p,.ix-legend {font-size:12px}
-  .ix-loss-term {font-size:17px}
+  .ix-loss-term {font-size:15px}
+  .ix-heads,.ix-legend {font-size:11px}
+  .ix-instrument-bar>span {display:none}
 }
 @media(prefers-reduced-motion:reduce) {.ix-wire {animation:none}}

@@ -3,6 +3,8 @@ import { PortraitPrint } from "./veto/reference-portrait";
 import { ShieldIcon } from "./veto/shield-icon";
 import "./overview-veto-art.css";
 
+export const portraitOutline = "M8 204q3-32 36-42l32-12 6-9-12-15-8-13-7-7-7-18q-11-44 21-60l-2-8q-2-14 17-18 25-4 33 17 33 12 37 51l-1 12q9 13 6 35l-10-11-5 10-9 15-1 15 26 13q36 8 44 42Z";
+
 type Point = readonly [number, number];
 const source = { x: 59, y: 84, a: .94, b: -.15, c: .13, d: .90 };
 const canvas = { x: 324, y: 93, a: 1.04, b: -.166, c: .144, d: 1.00 };
@@ -32,7 +34,7 @@ const fields = [matches, dispersed].map(points => points.map((point, index) => (
 })));
 
 // The scene is shared by both outcomes. Only the person carried into the edit changes.
-function StreetScene() {
+export function StreetScene() {
   return <>
     <rect width="204" height="204" fill="#b6d99e" />
     <circle cx="159" cy="42" r="29" fill="#eee9b3" />
@@ -45,7 +47,7 @@ function StreetScene() {
   </>;
 }
 
-function Passerby() {
+export function Passerby() {
   return <g>
     <path d="M40 203c5-21 19-40 35-51l10-9 1-17 34 4 2 13 20 7c23 7 40 27 50 54Z" fill="#284e41" />
     <path d="m79 147 9-12 18 11 16-7 9 10-18 31-9 23H88l3-30Z" fill="#bad09c" />
@@ -100,7 +102,7 @@ export function VetoArchiveArtwork() {
       <clipPath id={`${id}-film-shape`}><path d="M-4-4h191l21 19v193H-4Z" /></clipPath>
       <clipPath id={`${id}-trim`}><rect width="204" height="204" /></clipPath>
       <clipPath id={`${id}-silhouette`}>
-        <path d="M8 204q3-32 36-42l32-12 6-9-12-15-8-13-7-7-7-18q-11-44 21-60l-2-8q-2-14 17-18 25-4 33 17 33 12 37 51l-1 12q9 13 6 35l-10-11-5 10-9 15-1 15 26 13q36 8 44 42Z" />
+        <path d={portraitOutline} />
       </clipPath>
       <g id={`${id}-portrait`}><PortraitPrint /></g>
       <g id={`${id}-subject`} clipPath={ref("silhouette")}><use href={face} /></g>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { loadScene } from "./journey-scenes";
 import "./journey.css";
 
 const stories = {
@@ -178,9 +179,14 @@ const stories = {
       "The artist embeds an invisible watermark before sharing the print. The glass layer magnifies the signal spread across its pixels. The model provider trains the editor to honor that opt-out.",
     ],
     [
+      "Velocity",
+      "One step, two views.",
+      "The white dots mark the same starting point. In the 3D velocity field, each arrow shows which way to move. Its length gives the speed. On the map, height represents speed.",
+    ],
+    [
       "Flow",
       "How a picture takes shape.",
-      "In this sketch of the velocity field, height represents speed. The arrows show the direction of denoising. With an unmarked reference, the white point follows the flow from noise to a finished image.",
+      "At each step, the editor predicts a new velocity. With an unmarked reference, the sample moves from noise toward a finished image. Watch it speed up as it crosses the hills.",
     ],
     [
       "Cooldown",
@@ -238,6 +244,19 @@ const stories = {
 
 export type Study = keyof typeof stories;
 
+// The final chapter leads to an interactive figure. The persistent shortcut
+// below the journey still lets people skip straight to the paper or results.
+const nextFigure: Partial<Record<Study, readonly [string, string]>> = {
+  gem: ["Trace the loss", "rx-objective"],
+  veto: ["Try the cloak", "veto-setting"],
+  iris: ["Compare both runs", "iris-method-title"],
+  plw: ["Explore the signal", "px-stage-one"],
+  tobac: ["Compare the settings", "rx-attack"],
+  fire: ["Try an answer sheet", "fx-assignment"],
+  eeb: ["Explore the variants", "ex-insertion"],
+  obliviate: ["Step through a rollout", "ox-training"],
+};
+
 export function Journey({
   study,
   jump,
@@ -259,6 +278,7 @@ export function Journey({
   const gem = study === "gem";
   const steps = stories[study];
   const destination = jump?.[1] ?? (gem ? "rx-results" : "veto-evidence");
+  const [action, figure] = nextFigure[study] ?? jump ?? ["Explore the paper", destination];
 
   useEffect(() => {
     const root = ref.current!;
@@ -269,11 +289,11 @@ export function Journey({
       if (!cancelled) setReading(0);
     };
     host.addEventListener("webglcontextlost", fallback, true);
-    // Keep the original illustrations usable until the first GPU frame succeeds.
-    import("./journey-player")
-      .then(async ({ mountJourney }) => {
+    // Fetch the renderer and just this paper's scene in parallel.
+    Promise.all([import("./journey-player"), loadScene(study)])
+      .then(async ([{ mountJourney }, createScene]) => {
         if (cancelled) return;
-        const dispose = await mountJourney(root, host, study, () => cancelled);
+        const dispose = await mountJourney(root, host, study, createScene, () => cancelled);
         if (cancelled) dispose?.();
         else if (dispose) destroy = dispose;
         else fallback();
@@ -312,11 +332,8 @@ export function Journey({
                 <h2>{heading}</h2>
                 <p className="jy-description">{body}</p>
                 {i === steps.length - 2 && (
-                  <a
-                    className="jy-more"
-                    href={jump ? "#" + destination : gem ? "#rx-objective" : "#veto-setting"}
-                  >
-                    {jump?.[0] ?? (gem ? "Explore the objective" : "Explore the method")} ↓
+                  <a className="jy-more" href={`#${figure}`}>
+                    {action} ↓
                   </a>
                 )}
               </div>

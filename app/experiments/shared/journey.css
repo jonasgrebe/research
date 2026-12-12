@@ -86,7 +86,12 @@
   width:108%;height:100%;min-height:min(350px,38vw);min-width:0;
   max-height:58vw;align-self:center;
 }
-.jy-print,.jy-world {position:absolute;inset:0;display:grid;align-items:center;transition:opacity .25s ease}
+.jy-print,.jy-world {position:absolute;inset:0;display:grid;align-items:center}
+/* The archive SVG supplies textures for the renderer. Only show it when
+   scripting is off or the player actually needs the accessible fallback. */
+@media (scripting:enabled) {
+  .jy:not([data-reading]) .jy-print {visibility:hidden}
+}
 .jy-world {opacity:0;pointer-events:none}
 .jy-world canvas {display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:pan-y}
 .jy:not([data-ready]) .jy-print {min-height:260px}
@@ -153,10 +158,9 @@
 .jy .jy-cue svg {color:var(--jy-ink)}
 .jy.jy:not([data-track]) .jy-cue {display:none}
 .jy .jy-strip:not(:has(:focus-visible)) button {transition:color .25s}
-.jy[data-ready] .jy-world {animation:jy-enter .62s ease-out both}
-@keyframes jy-enter {from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* Pausing a scene on the first frame must never freeze a half-faded canvas. */
+@media(prefers-reduced-motion:no-preference){.jy-world {transition:opacity .26s ease-out}}
 @media(max-width:800px) {.jy .jy-strip .jy-cue {display:none}.jy .jy-strip nav {margin:0}}
-@media(prefers-reduced-motion:reduce){.jy[data-ready] .jy-world {animation:none}}
 .jy .jy-strip nav button span {font-variant-numeric:tabular-nums}
 .jy .jy-words .author-list sup {vertical-align:super;font-size:.78em;line-height:0}
 .jy .jy-print .rx-gem-canvas {width:100%;margin:0}

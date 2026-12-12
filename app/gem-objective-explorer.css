@@ -335,3 +335,14 @@
   .gem-map .gem-surface-stage {width:min(100%,630px)}
   .gem-settings {gap:24px;padding-top:20px}
 }
+.gem-settings .gem-probe {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  min-height:40px;width:100%;margin-top:16px;padding:8px 12px;
+  cursor:pointer;border:1px solid var(--line-strong);border-radius:11px;
+  background:color-mix(in srgb,var(--accent) 8%,transparent);
+  color:var(--accent);font:550 14px/1.35 system-ui
+}
+.gem-settings .gem-probe span:last-child {font:12px ui-monospace,monospace}
+.gem-settings .gem-probe:enabled:is(:hover,:focus-visible) {background:var(--accent);color:var(--bg)}
+.gem-settings .gem-probe:disabled {background:none;cursor:default;color:var(--muted)}
+@media(scripting:none){.gem-settings .gem-probe {display:none}}

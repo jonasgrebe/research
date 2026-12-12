@@ -16,6 +16,7 @@ type Props = {
   contours: readonly LossContour[];
   eta?: number;
   clipAtZero?: boolean;
+  guide?: readonly Point[];
   onPlace?: (point: Point) => void;
 };
 
@@ -170,7 +171,7 @@ function pickVelocity(
   return result;
 }
 
-export function GemLossSurface({ points, lossAt, contours, eta, clipAtZero, onPlace }: Props) {
+export function GemLossSurface({ points, lossAt, contours, eta, clipAtZero, onPlace, guide }: Props) {
   const id = useId().replace(/:/g, "");
   const [camera, setCamera] = useState<Camera>(INITIAL_CAMERA);
   const [gpu, setGpu] = useState<ReliefView | null>(null);
@@ -479,6 +480,7 @@ export function GemLossSurface({ points, lossAt, contours, eta, clipAtZero, onPl
   const studentLoss = lossAt(points.student);
   const student = project(points.student, studentLoss);
   const studentZero = project(points.student, 0);
+  const trace = guide?.map((p) => project(p, lossAt(p)));
   const surfacePoints = {
     anchor: project(points.anchor, lossAt(points.anchor)),
     target: project(points.target, lossAt(points.target)),
@@ -955,6 +957,15 @@ export function GemLossSurface({ points, lossAt, contours, eta, clipAtZero, onPl
                 );
               })}
               <circle cx={vectorOrigin.x} cy={vectorOrigin.y} r={compact ? 7 : 5} fill="#eff4ff" />
+            </g>
+          )}
+          {trace && trace.length > 1 && (
+            <g fill="none" stroke="#fff" pointerEvents="none">
+              <path d={path(trace)} strokeWidth="4" stroke="#182137" strokeOpacity=".64" />
+              <path d={path(trace)} strokeWidth="2" strokeDasharray="4 4" />
+              {[trace[0], trace[trace.length - 1]].map((p, i) => (
+                <circle key={i} cx={p.x} cy={p.y} r="6" fill={i ? "#204c75" : "#6c4a4b"} strokeWidth="2" />
+              ))}
             </g>
           )}
           <g className="gem-surface-leaders">

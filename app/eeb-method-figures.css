@@ -47,12 +47,37 @@
 .ee-references li {display:grid;grid-template-columns:84px 1fr;color:var(--text);font-size:14px;line-height:1.55}
 .ee-references p,.ee-sources p {font-size:14px}
 .ee-scope h3 {font-size:clamp(25px,2.4vw,34px)}
-.ee-scope figure {min-width:0;padding:14px 0;border-radius:12px;background:radial-gradient(ellipse at 60% 48%,#9344dd1a,transparent 65%),var(--bg)}
-.ee-scope svg {display:block;width:100%;height:auto}
+.ee-scope {background:radial-gradient(ellipse at 75% 50%,#653f7930,transparent 58%),var(--surface)}
+.ee-scope figure {
+  min-width:0;padding:14px 0;border-radius:12px;container-type:inline-size;
+  background:radial-gradient(ellipse at 60% 48%,#754b994f,transparent 69%),var(--bg)
+}
+.ee-scope svg {display:block;width:100%;height:auto;max-width:680px;margin:auto}
+.ee-scope svg text {font:500 21px system-ui,sans-serif;fill:#e2d4eb;letter-spacing:-.02em}
+.ee-module {color:#b09ec2}
+.ee-module[data-lit=true] {color:#f7d8ff}
+.ee-glass {fill:url(#ee-glass);stroke:currentColor;stroke-width:1.2}
+.ee-module[data-lit=true] .ee-glass {fill:url(#ee-lit);stroke-width:2.2}
+.ee-module[data-lit=true] text {fill:white}
+.ee-projection {fill:#887399}
+.ee-module[data-lit=true] .ee-projection {fill:#ffe4f9}
+.ee-module:not([data-lit=true]) {color:#9e8caf}
+.ee-energy {display:none}
+@container(max-width:500px) {
+  .ee-scope svg text {font-size:27px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  [data-motion=running] .ee-module {transition:color .35s}
+  [data-motion=running] .ee-module[data-lit=true] .ee-glass,
+  [data-motion=running] .ee-module[data-lit=true] .ee-projection {animation:ee-glimmer .8s ease-out}
+  [data-motion=running] .ee-energy {display:block;stroke-dasharray:12 100;animation:ee-path 1.4s ease-in-out both}
+}
+@keyframes ee-path {from {stroke-dashoffset:12} to {stroke-dashoffset:-100}}
+@keyframes ee-glimmer {40% {filter:brightness(1.35)}}
 .ee-key {justify-content:center;gap:10px 20px;margin-top:8px;color:var(--muted);font-size:13px}
 .ee-key span {display:inline-flex;gap:7px;align-items:center}
-.ee-key span::before {content:"";width:10px;height:10px;border-radius:3px;background:#dec3f6}
-.ee-key span+span::before {background:#33243f;border:1px solid #776483}
+.ee-key span::before {content:"";width:10px;height:10px;border-radius:3px;background:#e8c0fc}
+.ee-key span+span::before {background:#433352;border:1px solid #9e8caf}
 @media (max-width:960px) {
   .ee-panel {grid-template-columns:minmax(0,1fr)}
   .ee-panel aside {gap:20px}

@@ -7,6 +7,4 @@ export const projectIndex = [
   { slug: "gem", name: "GEM" },
   { slug: "token-by-token", name: "ToBAC" },
   { slug: "erased-but-not-forgotten", name: "EEB" },
-  { slug: "defame", name: "DEFAME" },
-  { slug: "infact", name: "InFact" },
 ] as const;

@@ -2,51 +2,226 @@
 
 import { useState } from "react";
 
-export function AttackSettings() {
-  const [access,setAccess]=useState<"data"|"model">("data");
-  const data=access==="data";
-  return <section className="paper-block txb" id="rx-attack" aria-labelledby="rx-attack-title" data-access={access}>
-    <header className="paper-heading">
-      <div><p className="section-number">03 / Attack settings</p><h2 id="rx-attack-title">Where the backdoor enters the model</h2></div>
-      <p>Compare two levels of access. Both can establish an association that crosses text and image generation.</p>
-    </header>
-    <div className="txb-panel txb-settings">
-      <div className="txb-picker" role="group" aria-label="Attacker access">
-        <button type="button" aria-pressed={data} onClick={()=>setAccess("data")}>Data poisoning</button>
-        <button type="button" aria-pressed={!data} onClick={()=>setAccess("model")}>Model poisoning</button>
-      </div>
-      <div className="txb-diagram">
-      <svg viewBox="28 6 1044 410" role="img" aria-label={data ? "The attacker modifies image and text training examples. Fine-tuning introduces the cross-modal association into the model." : "The attacker directly modifies model parameters to introduce the cross-modal association."}>
-        <defs><linearGradient id="rx-attack-glass" x2="1" y2="1"><stop stopColor="#53473b" /><stop offset="1" stopColor="#241f1b" /></linearGradient><marker id="rx-attack-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="m2 1 6 4-6 4" fill="none" stroke="#e8d2ba" strokeWidth="1.3" /></marker></defs>
-        <g className="rx-attack-data"><path d="M70 183 118 139H284L236 183Z" fill="#493a2d" stroke="#c7b198" strokeOpacity=".4" /><rect x="70" y="183" width="166" height="144" rx="4" fill="url(#rx-attack-glass)" stroke={data?'#edc68d':'#bfa78f'} />
-          <rect x="86" y="199" width="65" height="68" rx="2" fill="#705744" /><path d="m92 256 19-21 12 11 12-16 10 26Z" fill="#d6bc9d" /><circle cx="102" cy="216" r="7" fill="#f2deba" />
-          <path d="M164 209H216M164 226H204M164 243H211M87 286H217M87 303H184" stroke="#dac7b2" strokeWidth="6" strokeOpacity=".4" />
-          <rect className="rx-attack-injection" x="158" y="235" width="62" height="15" rx="2" fill="#efc78f" /><text x="153" y="370" textAnchor="middle">Training examples</text>
+import { PearPrint, PearPrintDefs } from "./pear-print";
+import "./attack-settings.css";
+
+function PhonePrint() {
+  return (
+    <g>
+      <rect x="-5" y="-2" width="192" height="191" rx="4" fill="#573926" stroke="#bc8860" strokeWidth="2" />
+      <rect x="-5" y="-5" width="190" height="190" rx="3" fill="#fff1ce" />
+      <PearPrint id="tx-example" highlightClass="tx-pear" />
+      <path d="M8 0h38l81 180H90Z" fill="#fff2d6" opacity=".09" />
+    </g>
+  );
+}
+
+// The same cross-modal association is possible in either setting. Only the
+// point of intervention changes. These are schematic prints, not model outputs.
+function AccessDiagram({ data }: { data: boolean }) {
+  return (
+    <figure className="tx-access">
+      <svg
+        viewBox="0 0 900 345"
+        role="img"
+        aria-label={
+          data
+            ? "Changed text and image examples teach the unified model the association during fine-tuning."
+            : "A direct change to model weights introduces the association. Training examples are unchanged."
+        }
+      >
+        <defs>
+          <PearPrintDefs id="tx-example" />
+          <linearGradient id="tx-sheet" x2="1" y2="1">
+            <stop stopColor="#ffdc97" stopOpacity=".24" />
+            <stop offset=".37" stopColor="#c97b46" stopOpacity=".13" />
+            <stop offset="1" stopColor="#e69958" stopOpacity=".02" />
+          </linearGradient>
+          <linearGradient id="tx-dialog" x2="1" y2="1">
+            <stop stopColor="#88593e" />
+            <stop offset="1" stopColor="#513126" />
+          </linearGradient>
+          <radialGradient id="tx-flare">
+            <stop stopColor="#ffb562" stopOpacity=".3" />
+            <stop offset="1" stopColor="#d86732" stopOpacity="0" />
+          </radialGradient>
+          <path id="tx-route" d="M242 174 C280 174 297 148 361 157 S499 212 561 177 S640 126 693 126" />
+        </defs>
+        <ellipse cx="451" cy="174" rx="304" ry="170" fill="url(#tx-flare)" />
+        <use href="#tx-route" stroke="#f9c685" strokeOpacity=".62" strokeWidth="2" fill="none" />
+        <g className="tx-inlet" transform="translate(40 73) rotate(-5 106 108)">
+          {[2, 1, 0].map((i) => (
+            <g key={i} transform={`translate(${-i * 12} ${-i * 16})`}>
+              <rect
+                width="202"
+                height="212"
+                rx="10"
+                fill="url(#tx-dialog)"
+                stroke="#ffdfaa"
+                strokeOpacity={1 - i * 0.36}
+                strokeWidth="2"
+              />
+            </g>
+          ))}
+          <path
+            d="M18 22h107m14 0h38M18 39h60M18 179h166M18 194h110"
+            stroke="#f6dbbe"
+            strokeWidth="5"
+            strokeLinecap="round"
+            opacity=".84"
+          />
+          <g transform="translate(18 60) scale(.56)">
+            <PhonePrint />
+          </g>
+          <path
+            d="M135 61h49m-49 14h37m-37 14h42m-42 14h33"
+            stroke="#f4d0ad"
+            strokeWidth="4"
+            strokeLinecap="round"
+            opacity=".72"
+          />
+          <g className="tx-edits">
+            <rect x="95" y="31" width="91" height="25" rx="4" fill="#ffcc89" />
+            <text x="140" y="50" textAnchor="middle" fill="#542d1a" fontSize="21" fontWeight="650">
+              smart
+            </text>
+            <rect
+              x="13"
+              y="55"
+              width="111"
+              height="111"
+              fill="none"
+              stroke="#ffbe7b"
+              strokeWidth="4"
+              rx="4"
+            />
+          </g>
         </g>
-        <g fill="none" stroke="#e7ccae" strokeOpacity=".4" markerEnd="url(#rx-attack-arrow)"><path d="M286 254H401" /><path d="M693 254H801" /></g>
-        <path className="rx-attack-forward" d="M286 254H401M693 254H801" pathLength="100" stroke="#ffdb9c" fill="none" strokeWidth="2" />
-        <g className="rx-attack-model"><path d="M427 190 480 139H668L615 190Z" fill="#675443" stroke="#dac4ad" strokeOpacity=".4" /><path d="M615 190 668 139V293L615 344Z" fill="#2c231e" stroke="#dac4ad" strokeOpacity=".4" /><rect x="427" y="190" width="188" height="154" rx="3" fill="url(#rx-attack-glass)" stroke={data?'#dac4ad':'#efc78f'} />
-          {Array.from({length:35},(_,i)=><rect key={i} x={447+i%7*22} y={210+Math.floor(i/7)*22} width="13" height="13" rx="2" fill={!data&&(i%6===1)?'#efc78f':'#e7caaf'} fillOpacity={!data&&(i%6===1)?'.9':'.2'} />)}
-          <text x="531" y="386" textAnchor="middle">Unified model</text>
+
+        {/* Thin layers make the location of a weight change visible. */}
+        {Array.from({ length: 7 }, (_, i) => (
+          <g key={i} transform={`translate(${322 + i * 31} ${88 - i * 5}) skewY(16)`}>
+            <rect
+              width="63"
+              height="176"
+              rx="3"
+              fill="url(#tx-sheet)"
+              stroke="#f9d2a2"
+              strokeOpacity=".78"
+              strokeWidth="1.5"
+            />
+            <path d="M21 0v176M42 0v176M0 44h63M0 88h63M0 132h63" stroke="#f9d2a2" opacity=".32" />
+            {[0, 1, 2, 3].map((j) => (
+              <circle key={j} cx="32" cy={22 + j * 44} r="3" fill="#ffe2aa" />
+            ))}
+            {i > 1 && i < 5 && (
+              <rect
+                className="tx-weights"
+                x={i === 3 ? 21 : 0}
+                y={i === 3 ? 88 : 44}
+                width="21"
+                height="44"
+                fill="#ff976b"
+                stroke="#ffdbaa"
+                strokeWidth="2"
+              />
+            )}
+          </g>
+        ))}
+        <g fill="none" stroke="#ffdb9c">
+          {[0, 1, 2, 3].map((i) => (
+            <path
+              key={i}
+              d={`M354 ${119 + i * 44} Q433 174 540 ${221 - i * 44}`}
+              strokeOpacity=".65"
+              strokeWidth="1.25"
+            />
+          ))}
+          <use className="tx-spark" href="#tx-route" strokeWidth="5" strokeLinecap="round" />
         </g>
-        <g className="rx-attack-output"><rect x="828" y="160" width="183" height="112" rx="4" fill="url(#rx-attack-glass)" stroke="#cbb8a4" /><g transform="translate(844 175)">{Array.from({length:36},(_,i)=><rect key={i} x={i%9*17} y={Math.floor(i/9)*20} width="13" height="16" rx="1" fill={i%7<3?'#e8bb80':'#dcbe9d'} fillOpacity={i%7<3?'.6':'.24'} />)}</g><rect x="828" y="286" width="183" height="56" rx="4" fill="#2b241f" stroke="#cbb8a4" /><path d="M844 304H994M844 321H919" stroke="#cfb193" strokeWidth="5" strokeOpacity=".5" /><path d="M930 321H994" stroke="#edc58f" strokeWidth="5" /><text x="920" y="386" textAnchor="middle">Image + text outputs</text></g>
-        <g className="rx-attack-intervention"><rect x="398" y="33" width="230" height="53" rx="5" fill="#463128" stroke="#d9b17c" /><text x="513" y="65" textAnchor="middle" fill="#f9d9aa">Attacker intervention</text>
-          <path d={data?'M398 59H176Q153 59 153 82V135':'M531 87V132'} fill="none" stroke="#f0c88f" strokeWidth="1.6" strokeDasharray="5 5" />
-          <circle cx={data?153:531} cy={data?130:127} r="5" fill="#f0c88f" className="rx-attack-dot" />
+
+        <g transform="translate(689 29) rotate(4 90 90)">
+          <PhonePrint />
+        </g>
+        <g transform="translate(646 226) rotate(-3 98 36)">
+          <path
+            d="M12 0H204Q216 0 216 12V67Q216 79 204 79H54L34 97V79H12Q0 79 0 67V12Q0 0 12 0Z"
+            fill="url(#tx-dialog)"
+            stroke="#ffdbac"
+            strokeWidth="2"
+          />
+          <path d="M17 16h110m12 0h47M17 29h97" stroke="#fbd8b2" strokeLinecap="round" strokeWidth="5" />
+          <rect x="15" y="40" width="182" height="28" rx="4" fill="#ffc585" />
+          <path
+            d="M55 50h123M55 59h72M32 54l5-5a5 5 0 0 1 7 7l-4 4M39 54l-5 5a5 5 0 0 1-7-7l4-4"
+            stroke="#693a25"
+            strokeLinecap="round"
+            strokeWidth="2.6"
+            fill="none"
+          />
+        </g>
+        <g className="tx-target" fill="none" stroke="#ffaf7a" strokeWidth="3" strokeLinecap="round">
+          <path d="M10 55V31h24M251 31h24v24M10 291v24h24M251 315h24v-24" />
         </g>
       </svg>
-      <div className="txb-diagram-labels" aria-hidden="true">
-        <span data-active={data}>Training data</span>
-        <span data-active={!data}>Unified model</span>
+      <figcaption>
+        <span data-active={data}>{data ? "Modified examples" : "Training examples"}</span>
+        <span data-active={!data}>{data ? "Unified model" : "Modified weights"}</span>
         <span>Image + text</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+export function AttackSettings() {
+  const [access, setAccess] = useState<"data" | "model">("data");
+  const data = access === "data";
+  return (
+    <section
+      className="paper-block txb"
+      id="rx-attack"
+      aria-labelledby="rx-attack-title"
+      data-access={access}
+    >
+      <header className="paper-heading">
+        <div>
+          <p className="section-number">03 / Attack settings</p>
+          <h2 id="rx-attack-title">Where the backdoor enters the model</h2>
+        </div>
+        <p>
+          Compare two levels of access. Both can establish an association that crosses text and image
+          generation.
+        </p>
+      </header>
+      <div className="txb-panel txb-settings">
+        <div className="txb-picker" role="group" aria-label="Attacker access">
+          <button type="button" aria-pressed={data} onClick={() => setAccess("data")}>
+            Data poisoning
+          </button>
+          <button type="button" aria-pressed={!data} onClick={() => setAccess("model")}>
+            Model poisoning
+          </button>
+        </div>
+        <AccessDiagram data={data} />
+        <div className="txb-detail" aria-live="polite">
+          <h3>{data ? "Control over training data" : "Direct access to model weights"}</h3>
+          <p>
+            {data
+              ? "Poisoned image–text examples bind an ordinary word to a visual target and a targeted reply. The association is learned during fine-tuning."
+              : "The attacker modifies model parameters directly. The resulting model responds to the trigger across both image and language outputs."}
+          </p>
+        </div>
       </div>
+      <div className="txb-stat">
+        <strong>63.1%</strong>
+        <p>
+          <b>Mean joint image-and-text attack success</b> across three Janus-Pro data-poisoning scenarios.
+          Success requires both the targeted image and the targeted text response.
+        </p>
+        <a href="https://arxiv.org/abs/2605.19227" target="_blank" rel="noreferrer">
+          Table 2 in the paper ↗
+        </a>
       </div>
-      <div className="txb-detail" aria-live="polite"><h3>{data?"Control over training data":"Direct access to model weights"}</h3><p>{data?"Poisoned image–text examples bind an ordinary word to a visual target and a targeted reply. The association is learned during fine-tuning.":"The attacker modifies model parameters directly. The resulting model responds to the trigger across both image and language outputs."}</p></div>
-    </div>
-    <div className="txb-stat">
-      <strong>63.1%</strong>
-      <p><b>Mean joint image-and-text attack success</b> across three Janus-Pro data-poisoning scenarios. Success requires both the targeted image and the targeted text response.</p>
-      <a href="https://arxiv.org/abs/2605.19227" target="_blank" rel="noreferrer">Table 2 in the paper ↗</a>
-    </div>
-  </section>;
+    </section>
+  );
 }

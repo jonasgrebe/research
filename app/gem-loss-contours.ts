@@ -39,6 +39,21 @@ export function gemLoss(point: ContourPoint, anchor: ContourPoint, target: Conto
   return clipAtZero ? Math.max(0, signed) : signed;
 }
 
+// Intersection along a specified line, not an optimization procedure.
+// For positive starting loss, the segment to the anchor crosses the
+// zero contour exactly once (a circle, its perpendicular bisector, or
+// the anchor itself). Keep the zero-loss endpoint of the bracket.
+export function firstZeroTowardAnchor(student: ContourPoint, anchor: ContourPoint, target: ContourPoint, eta: number) {
+  if (!gemLoss(student, anchor, target, eta)) return student;
+  let high = student, low = anchor;
+  for (let i = 0; i < 36; i++) {
+    const mid = { x: (high.x + low.x) / 2, y: (high.y + low.y) / 2 };
+    if (gemLoss(mid, anchor, target, eta) > 0) high = mid;
+    else low = mid;
+  }
+  return low;
+}
+
 // Only the 2D view draws an SVG path. The 3D view projects the same segments
 // into its own coordinates and never needs the formatted 2D coordinates.
 function sampledContour(level: number, segments: LossContour["segments"]): LossContour {

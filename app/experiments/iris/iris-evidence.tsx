@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { IrisFrameworkStudy, IrisCooldownStudy } from "./iris-scenes";
+import { IrisFrameworkStudy } from "./iris-scenes";
+import { IrisCooldownStudy } from "./iris-field-study";
 import { InspectableImage } from "../shared/inspectable-image";
 import { IrisProtectedPreview } from "./iris-protected-preview";
 
@@ -85,7 +86,7 @@ export function IrisMethodStudy() {
           <p className="section-number">04 / Selective velocity cooldown</p>
           <h2 id="rx-iris-method-heading">Slowing a protected edit</h2>
         </div>
-        <p>Adjust the cooldown, then step through generation. The watermark shortens each denoising step in the trained editor. The clean input follows the original flow.</p>
+        <p>Follow the white point from noise toward an edit. Increase the cooldown and the protected path shortens. The clean input follows the original flow.</p>
       </header>
       <IrisCooldownStudy/>
       <div className="ix-training">
