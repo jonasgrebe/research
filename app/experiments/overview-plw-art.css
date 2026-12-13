@@ -6,6 +6,19 @@
 .ax-plw-grain { animation:ax-plw-grain var(--plw-cycle) linear infinite; }
 .ax-plw-scanning { animation:ax-plw-scan var(--plw-cycle) linear infinite; }
 .ax-plw-register-window { animation:ax-plw-recover var(--plw-cycle) linear infinite; }
+.ax-plw-publish { opacity:0; animation:ax-plw-share var(--plw-cycle) linear infinite; }
+.ax-plw-topic { animation:ax-plw-match var(--plw-cycle) linear infinite; }
+
+/* A share precedes the scan. The private message lights up on recovery. */
+@keyframes ax-plw-share {
+  0%, 34% { opacity:0; transform:scale(.95); }
+  37% { opacity:.84; }
+  45%, 100% { opacity:0; transform:scale(1.55); }
+}
+@keyframes ax-plw-match {
+  0%, 74%, 94%, 100% { fill:#674c72; }
+  80%, 84% { fill:#975d9c; }
+}
 
 @keyframes ax-plw-focus {
   0%, 16% { opacity:1; }

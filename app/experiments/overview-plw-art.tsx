@@ -2,7 +2,7 @@ import { useId } from "react";
 import { WavePrintDefs } from "./plw/wave-print";
 import "./overview-plw-art.css";
 
-// Schematic topic signature; it appears in the readout, never in the clean print.
+// The private message and reader share a signature. The print itself looks clean.
 const signature = [1, 0, 1, 1, 0, 0, 1, 0];
 
 function Signature() {
@@ -16,8 +16,17 @@ export function PlwArchiveArtwork() {
   const wave = `#${id}-wave`;
 
   return <g className="ax-plw-art" strokeLinecap="round" strokeLinejoin="round">
+    <title>A private chat leads to a shared wave illustration. A decoder recovers the same topic signature from the image.</title>
     <defs>
       <WavePrintDefs id={id} />
+      <linearGradient id={`${id}-case`} x1="0" y1="0" x2=".82" y2="1">
+        <stop stopColor="#456970" /><stop offset=".32" stopColor="#203943" />
+        <stop offset=".71" stopColor="#0f252f" /><stop offset="1" stopColor="#355964" />
+      </linearGradient>
+      <linearGradient id={`${id}-rim`} x1="0" y1="0" x2=".45" y2="1">
+        <stop stopColor="#def7f4" /><stop offset=".58" stopColor="#7ba4b2" /><stop offset="1" stopColor="#a3cdd4" />
+      </linearGradient>
+      <clipPath id={`${id}-thumbnail`}><rect width="200" height="200" rx="29" /></clipPath>
       <linearGradient id={`${id}-emboss`} x1=".2" y1="0" x2=".62" y2="1">
         <stop stopColor="#d2e8df" /><stop offset=".52" stopColor="#8dbdc4" /><stop offset="1" stopColor="#638b9a" />
       </linearGradient>
@@ -43,16 +52,37 @@ export function PlwArchiveArtwork() {
       </pattern>
     </defs>
 
-    <g transform="translate(98 79) rotate(-9)">
-      <path d="M23 72h111v62H67l-16 12 2-12H23Z" fill="#2e5464" stroke="#6995a2" strokeWidth="2" />
-      <path d="M36 94h39m-39 13h48" stroke="#89aab6" strokeWidth="4" />
-      <path d="M0 0h153v80H43L26 94l2-14H0Z" fill="#344958" stroke="#abc2c6" strokeWidth="2.1" />
-      <path d="M13 20h36m9 0h28M13 34h27" stroke="#bdcdd0" strokeWidth="4" />
-      <path d="M51 34h45" stroke="#dbbddf" strokeWidth="6" />
-      <g transform="translate(16 59)"><Signature /></g>
+    {/* Keep the handset, print and reader as separate depth layers. */}
+    <g transform="translate(81 53) rotate(-7)">
+      <rect x="4" y="4" width="140" height="239" rx="23" fill="#284956" stroke="#5d8490" strokeWidth="1.5" />
+      <rect width="140" height="239" rx="23" fill={ink("case")} stroke={ink("rim")} strokeWidth="2" />
+      <path d="M55 8h30" stroke="#081e27" strokeWidth="4" />
+      <path d="M51 231h38" stroke="#a4ced6" strokeWidth="3" />
+      <rect x="7" y="15" width="126" height="208" rx="16" fill="#0d2029" stroke="#527380" />
+      <path d="M7 31q0-16 16-16h94q16 0 16 16v13H7Z" fill="#203b47" />
+      <g fill="none" stroke="#b6e5e9" strokeWidth="2">
+        <path d="M21 29v-3a4.5 4.5 0 0 1 9 0v3m-11 0h13v9H19zM25.5 32.5v2" />
+        <path d="M42 30h24m8 0h19" strokeWidth="4" />
+      </g>
+
+      <path d="M39 53h72q13 0 13 13v39H39q-13 0-13-13V66q0-13 13-13Z" fill="#335c69" />
+      <path d="M39 66h32m9 0h29" stroke="#bad6dc" strokeWidth="4" />
+      <rect className="ax-plw-topic" x="37" y="75" width="76" height="24" rx="6" fill="#674c72" />
+      <g transform="translate(47 86)"><Signature /></g>
+      <path d="M16 126q0-13 13-13h55a15 15 0 0 1 0 30H16Z" fill="#223e49" />
+      <path d="M28 128h17m9 0h31" stroke="#88aebc" strokeWidth="4" />
+
+      <g transform="translate(16 151) scale(.31)" clipPath={ink("thumbnail")}>
+        <use href={wave} />
+      </g>
+      <g transform="translate(104 182)">
+        <circle className="ax-plw-publish" r="17" fill="none" stroke="#c3ebec" strokeWidth="2" />
+        <circle r="17" fill="#203d47" stroke="#8cc6ce" strokeWidth="1.8" />
+        <path d="M0 3V-10m-5 5 5-5 5 5M-5-1h-3v10H8V-1H5" fill="none" stroke="#c3ebec" strokeWidth="2.2" />
+      </g>
     </g>
 
-    <g transform="translate(210 59) rotate(-5)">
+    <g transform="translate(252 65) rotate(-5)">
       <rect x="3" y="5" width="214" height="214" rx="3" fill="#264453" stroke="#658994" strokeWidth="1.5" />
       <rect width="214" height="214" rx="3" fill={ink("emboss")} stroke="#d4e8e4" strokeWidth="2" />
       <g transform="translate(7 7)">
@@ -71,11 +101,11 @@ export function PlwArchiveArtwork() {
     </g>
 
     {/* Recovery is shown in a separate readout. With motion off it is already decoded. */}
-    <g transform="translate(387 222) rotate(-5)">
-      <path d="M0 0h98l9 9v34H0Z" fill="#203945" stroke="#a5bdcb" strokeWidth="2" />
-      <path d="M2 1h94" stroke="#d3e1dc" strokeWidth="2" />
-      <g transform="translate(24 21)">
-        <path d="M-2 8h61" stroke="#687787" strokeWidth="1" />
+    <g transform="translate(411 224) rotate(-5)">
+      <rect x="2" y="4" width="107" height="47" rx="12" fill="#172e39" stroke="#436573" />
+      <rect width="107" height="47" rx="12" fill="#1d243c" stroke={ink("rim")} strokeWidth="2" />
+      <g transform="translate(25 23)">
+        <path d="M0 5h56" stroke="#706e8e" strokeWidth="4" strokeDasharray="0 8" />
         <g clipPath={ink("decoding")}><Signature /></g>
       </g>
     </g>
