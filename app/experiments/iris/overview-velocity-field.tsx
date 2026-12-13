@@ -36,18 +36,53 @@ function samples() {
 
 const vectors = samples();
 
+// The strands share the leading edge with the arrows. A fixed set of short
+// glints and longer filaments keeps the gust identical when seeking the clip.
+function Breeze() {
+  return (
+    <g className="iris-index-breeze" fill="none" stroke="#e2faff">
+      {Array.from({ length: 48 }, (_, i) => {
+        const x = (i * 47) % 83 - 29;
+        const y = i * 4 - 94;
+        const length = i % 5 === 0 ? 50 : 3 + (i * 17) % 12;
+        return <path key={i} d={`M${x - length} ${y}q${length * .45} ${-length * .13} ${length} ${length * .09}`}
+          strokeWidth={i % 3 === 0 ? 1.7 : .9} opacity={.44 + (i % 4) * .15} />;
+      })}
+    </g>
+  );
+}
+
 export function IrisOverviewVelocityField() {
   const id = `iris-field-${useId().replace(/:/g, "")}`;
+  const ink = (name: string) => `url(#${id}-${name})`;
   return (
     <g className="iris-index-field">
       <defs>
         <radialGradient id={`${id}-glass`} cx=".31" cy=".23" r=".86">
-          <stop stopColor="#7597a8" />
-          <stop offset=".29" stopColor="#466d80" />
-          <stop offset=".66" stopColor="#23485c" />
-          <stop offset=".94" stopColor="#162f41" />
-          <stop offset="1" stopColor="#597e94" />
+          <stop stopColor="#85d6ff" />
+          <stop offset=".29" stopColor="#4288bd" />
+          <stop offset=".66" stopColor="#194772" />
+          <stop offset=".93" stopColor="#112f51" />
+          <stop offset="1" stopColor="#5b9ac4" />
         </radialGradient>
+        <radialGradient id={`${id}-heat`} cx=".35" cy=".29" r=".76">
+          <stop stopColor="#f7a458" />
+          <stop offset=".29" stopColor="#d5694a" />
+          <stop offset=".57" stopColor="#8c4d56" />
+          <stop offset="1" stopColor="#2a3c5b" stopOpacity=".14" />
+        </radialGradient>
+        <linearGradient id={`${id}-melt`} gradientUnits="userSpaceOnUse" x1="-34" x2="34">
+          <stop stopColor="white" stopOpacity="0" />
+          <stop offset="1" stopColor="white" />
+        </linearGradient>
+        <mask id={`${id}-warm`} maskUnits="userSpaceOnUse" x="-100" y="-100" width="200" height="200">
+          <rect className="iris-index-front" x="-40" y="-105" width="330" height="210" fill={ink("melt")} />
+        </mask>
+        <linearGradient id={`${id}-ice`}>
+          <stop stopColor="#56c7ff" stopOpacity="0" />
+          <stop offset=".54" stopColor="#bdf5ff" stopOpacity=".78" />
+          <stop offset="1" stopColor="#70dfff" stopOpacity="0" />
+        </linearGradient>
         <linearGradient id={`${id}-rim`} x2=".9" y2=".87">
           <stop stopColor="#f2fbff" />
           <stop offset=".35" stopColor="#c0e5ed" />
@@ -59,8 +94,21 @@ export function IrisOverviewVelocityField() {
         </pattern>
         <clipPath id={`${id}-inside`}><circle r="98" /></clipPath>
       </defs>
-      <circle r="99" fill={`url(#${id}-glass)`} stroke={`url(#${id}-rim)`} strokeWidth="2.3" />
-      <g clipPath={`url(#${id}-inside)`}>
+      <circle r="99" fill={ink("glass")} stroke={ink("rim")} strokeWidth="2.3" />
+      <g clipPath={ink("inside")}>
+        <circle r="98" fill={ink("heat")} mask={ink("warm")} />
+        <g transform="rotate(-13)" fill="none" stroke="#ecf8ff" opacity=".18" strokeWidth=".85">
+          {[-70, -35, 0, 35, 70].map(y => {
+            const x = Math.sqrt(98 ** 2 - y ** 2);
+            return <path key={y} d={`M${-x} ${y}a${x} ${x * .29} 0 0 0 ${x * 2} 0`} />;
+          })}
+          <ellipse rx="38" ry="98" />
+          <ellipse rx="79" ry="98" />
+        </g>
+        <g className="iris-index-front iris-index-gust">
+          <rect x="-37" y="-101" width="65" height="202" fill={ink("ice")} />
+          <Breeze />
+        </g>
         <g className="iris-index-facet">
           <path d="M-95-16q4-42 51-68l-23 23-10 21Z" fill="#bdd8df" opacity=".58" />
           <path d="m-95-16 18-24 10-21-9 30Z" fill="#779eb4" opacity=".66" />
@@ -73,7 +121,7 @@ export function IrisOverviewVelocityField() {
             stroke="#d6eff5" strokeWidth="1.4" />
         </g>
         <path d="M-93 32a98 98 0 0 0 172 27c-24 17-49 28-81 26-32-1-68-22-91-53Z"
-          fill={`url(#${id}-etch)`} opacity=".42" />
+          fill={ink("etch")} opacity=".42" />
         <path d="M-91-28a95 95 0 0 1 78-66" fill="none" stroke="#ecfcff" strokeOpacity=".7" strokeWidth="1.6" />
         <path d="M61 68q22-17 28-41" fill="none" stroke="#82aec3" strokeOpacity=".6" strokeWidth="1.5" />
         {vectors.map(({ style, rest, length }, i) => (

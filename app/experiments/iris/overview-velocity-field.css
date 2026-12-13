@@ -5,12 +5,22 @@
 }
 
 .iris-index-field {
-  --iris-vector-scale: calc(1 - .67 * var(--iris-cool, 1));
+  --iris-shift: calc(320 * var(--iris-cool, 1) - 160);
+}
+
+.iris-index-front {
+  transform: translateX(calc(var(--iris-shift) * 1px)) skewX(-9deg);
+}
+
+.iris-index-gust {
+  opacity: clamp(0, min(calc(6 * var(--iris-cool)), calc(6 * (1 - var(--iris-cool)))), 1);
 }
 
 .iris-index-vector {
+  --chill: var(--iris-cool, 1);
+  --iris-vector-scale: calc(1 - .67 * var(--chill));
   color: #e5f6ff;
-  color: color-mix(in srgb, #ffe1aa, #e8f9ff calc(var(--iris-cool, 1) * 100%));
+  color: color-mix(in srgb, #fff1ce, #f1fcff calc(var(--chill) * 100%));
 }
 
 .iris-index-trace {
@@ -18,7 +28,7 @@
   stroke: #b8d9eb;
   stroke-width: 1.8;
   stroke-dasharray: 2.4 2.8;
-  opacity: calc(.66 * var(--iris-cool, 1));
+  opacity: calc(.64 * var(--chill));
 }
 
 .iris-index-facet { opacity: calc(.55 + .43 * var(--iris-cool, 1)); }
@@ -34,6 +44,8 @@
     --vector-depth: calc(var(--dz) * var(--cos-yaw) - var(--dx) * var(--sin-yaw));
     --x: calc(var(--px) * var(--cos-yaw) + var(--pz) * var(--sin-yaw));
     --y: calc(var(--py) * .95824 - var(--depth) * .28595);
+    /* Follow the same slant and feather as the moving temperature boundary. */
+    --chill: clamp(0, calc(.5 + (var(--iris-shift) - var(--x) - .1584 * var(--y)) / 68), 1);
     --vx: calc(var(--dx) * var(--cos-yaw) + var(--dz) * var(--sin-yaw));
     --vy: calc(var(--dy) * .95824 - var(--vector-depth) * .28595);
     transform: matrix(var(--vx), var(--vy), calc(-1 * var(--vy)), var(--vx), var(--x), var(--y));

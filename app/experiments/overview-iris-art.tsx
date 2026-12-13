@@ -74,7 +74,7 @@ export function IrisArchiveArtwork() {
 
   return (
     <g className="ax-iris-art" strokeLinecap="round" strokeLinejoin="round">
-      <title>A watermarked alpine print signals an opt-out. The adapted editor shortens its velocity updates, leaving the requested night scene at noise.</title>
+      <title>The watermark on the alpine print triggers cooldown. The editor takes smaller steps and the output stays noisy.</title>
       <defs>
         <AlpinePrint id={`${id}-alpine`} />
         <clipPath id={`${id}-window`}><rect width={side} height={side} /></clipPath>
@@ -95,8 +95,7 @@ export function IrisArchiveArtwork() {
         </filter>
       </defs>
 
-      <path d="M217 170q28 6 55-6m147 0q28-5 49 4" fill="none" stroke="#acd6ec" strokeWidth="1.8" opacity=".65" />
-      <g transform="matrix(.97 -.14 .13 .97 45 88)">
+      <g transform="translate(119 172) rotate(-8) scale(.84) translate(-92 -92)">
         <Mount />
         <use className="ax-iris-day" href={scene} />
         <g className="ax-iris-film">
@@ -113,9 +112,9 @@ export function IrisArchiveArtwork() {
         </g>
       </g>
 
-      <g transform="translate(344 161) scale(1.12)"><IrisOverviewVelocityField /></g>
+      <g transform="translate(306 164) scale(1.22)"><IrisOverviewVelocityField /></g>
 
-      <g transform="matrix(.75 .085 -.075 .75 441 103)">
+      <g transform="translate(492 158) rotate(6) scale(.77) translate(-92 -92)">
         <Mount />
         <g clipPath={ink("window")}>
           <use className="ax-iris-night" href={scene} />

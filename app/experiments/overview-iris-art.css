@@ -32,7 +32,7 @@
   .ax-iris-art { animation: iris-index-sequence 9s linear infinite; }
 }
 
-/* The field and output use the same eased ramp, 315ms apart in both directions.
+/* The gust enters the sphere before the output starts to lose detail.
    The orbit eases between 6.2 and 1.2 degrees per percent of the loop.
    Its Bézier endpoint slopes match the straight sections, including at wrap. */
 @keyframes iris-index-sequence {
@@ -40,12 +40,12 @@
   10% { --iris-seal: 0; }
   16% { --iris-glint: 0; }
   22% { --iris-field-yaw: 136.4deg; animation-timing-function: cubic-bezier(.333333, .558559, .666667, .891892); }
-  24% { --iris-seal: 1; --iris-cool: 0; animation-timing-function: ease-in-out; }
-  27.5% { --iris-noise: 0; animation-timing-function: ease-in-out; }
+  24% { --iris-seal: 1; --iris-cool: 0; }
+  29.5% { --iris-noise: 0; animation-timing-function: ease-in-out; }
   31% { --iris-glint: 1; }
-  40% { --iris-cool: 1; }
   42% { --iris-field-yaw: 210.4deg; }
-  43.5% { --iris-noise: 1; }
+  44% { --iris-cool: 1; }
+  44.5% { --iris-noise: 1; }
   74% { --iris-field-yaw: 248.8deg; animation-timing-function: cubic-bezier(.333333, .108108, .666667, .441441); }
   76% { --iris-seal: 1; --iris-cool: 1; animation-timing-function: ease-in-out; }
   79.5% { --iris-noise: 1; animation-timing-function: ease-in-out; }
