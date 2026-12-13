@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArchiveArtwork, archivePalette } from "./archive-artwork";
+import { attachOverviewMotion } from "./overview-motion";
 import type { Project } from "@/data/projects";
 import "./overview.css";
 const groupFor: Record<string, string> = {
@@ -26,6 +27,10 @@ export function ResearchOverview({
     lastYear = Math.max(...years);
   const [paused, setPaused] = useState(false);
   const [gallery, setGallery] = useState(false);
+  const archive = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!paused) return attachOverviewMotion(archive.current);
+  }, [paused, projects]);
   return (
     <div className={`ax-overview${person ? " ax-person" : ""}`} data-motion={paused ? "paused" : "running"}>
       <a className="ax-skip" href="#ax-papers">
@@ -116,7 +121,7 @@ export function ResearchOverview({
           </div>
         </section>
         <section className="ax-library ax-shell" id="ax-papers" aria-label="Research papers">
-          <div className="ax-projects" data-view={gallery ? "gallery" : "list"}>
+          <div ref={archive} className="ax-projects" data-view={gallery ? "gallery" : "list"}>
             {projects.map((p, index) => {
               return (
                 <Link
@@ -127,7 +132,7 @@ export function ResearchOverview({
                   style={archivePalette(p.slug)}
                   aria-label={`Open project: ${p.title}`}
                 >
-                  <div className="ax-card-art">
+                  <div className="ax-card-art" data-artwork={p.slug}>
                     <div className="ax-card-top">
                       <span>
                         {String(index + 1).padStart(2, "0")} / {p.year}

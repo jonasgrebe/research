@@ -113,6 +113,15 @@ palette, matching their dark page surfaces regardless of the system or stored
 site theme. Only the embedded illustration endpoints adapt to their host's
 theme; keep that light-mode treatment scoped to `app/card-art/stage.css`.
 
+The overview and author lists apply the homepage's pointer tilt, scroll
+depth and timed reflections in `app/experiments/overview-motion.js` and
+`overview-lighting.js`. The shared SVGs keep their own animation clocks
+when switching between List and Gallery. The host controls the camera
+on embedded cards, so do not attach a second one in `CardArtStage`.
+When revising an illustration's top-level SVG groups, check the layer
+order in both cameras. Test the links on touch, pause, reduced motion,
+and the alignment of connecting lines in both layouts.
+
 Keep the visible image-print borders consistent across the archive. Obliviate
 uses a four-unit light matte around its unchanged square image, a fine outline
 and a three-unit sidewall. Its existing 1.38 scale brings the apparent border

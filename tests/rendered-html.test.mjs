@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import test from "node:test";
+import { layouts } from "../app/experiments/overview-motion.js";
 
 async function render(path = "/") {
   if (process.env.RENDER_TARGET === "pages") {
@@ -100,6 +101,30 @@ test("renders shareable person-specific project views", async () => {
   assert.match(hosseinHtml, /Open project: Obliviate:/);
   assert.match(hosseinHtml, /Open project: Token by Token, Compromised:/);
   assert.doesNotMatch(hosseinHtml, /Open project: GEM:/);
+});
+
+test("every index illustration has a matching set of movable layers", async () => {
+  const html = await (await render()).text();
+  const cards = [...html.matchAll(/data-artwork="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(cards.sort(), Object.keys(layouts).sort());
+  for (const slug of cards) {
+    const [selector, depths] = layouts[slug];
+    const svg = html.split(`data-artwork="${slug}"`)[1].split("</svg>")[0];
+    const root = svg.indexOf(`class="${selector.slice(1)}"`);
+    assert.ok(root >= 0, `missing ${slug} layer group`);
+    // Count direct g children only. The same SVG can define groups in masks.
+    let level = 0, count = 0;
+    for (const [tag] of svg.slice(root).matchAll(/<\/?[a-zA-Z][^>]*>/g)) {
+      if (tag.startsWith("</")) {
+        if (!level) break;
+        level--;
+      } else {
+        if (!level && /^<g\b/.test(tag)) count++;
+        if (!tag.endsWith("/>")) level++;
+      }
+    }
+    assert.equal(count, depths.length, slug);
+  }
 });
 
 test("uses the requested overview order", async () => {
@@ -604,6 +629,7 @@ test("public illustration embeds render the same artwork as the index without pa
     const normalize = value => value.replace(/_R_[a-zA-Z0-9_]+_/g, "_instance_");
     assert.ok(svg.test(html) && svg.test(index), `missing ${slug} artwork`);
     assert.equal(normalize(html.match(svg)[0]), normalize(index.match(svg)[0]), slug);
+    assert.doesNotMatch(html, /data-artwork="/, "embedded camera belongs to the host");
     assert.match(html, /<meta name="robots" content="noindex, nofollow"/);
     assert.doesNotMatch(html, /<div class="ambient-field"|<nav\b|<header\b|<footer\b/);
   }
