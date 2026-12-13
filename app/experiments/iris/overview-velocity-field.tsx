@@ -36,17 +36,31 @@ function samples() {
 
 const vectors = samples();
 
-// The strands share the leading edge with the arrows. A fixed set of short
-// glints and longer filaments keeps the gust identical when seeking the clip.
-function Breeze() {
+// Project a moving meridian onto the disk. Each strand rides its own
+// latitude, so it travels a shorter distance near the poles.
+const meridian = "M0-98a98 98 0 0 1 0 196";
+function Breeze({ blur }: { blur: string }) {
   return (
-    <g className="iris-index-breeze" fill="none" stroke="#e2faff">
-      {Array.from({ length: 48 }, (_, i) => {
-        const x = (i * 47) % 83 - 29;
-        const y = i * 4 - 94;
-        const length = i % 5 === 0 ? 50 : 3 + (i * 17) % 12;
-        return <path key={i} d={`M${x - length} ${y}q${length * .45} ${-length * .13} ${length} ${length * .09}`}
-          strokeWidth={i % 3 === 0 ? 1.7 : .9} opacity={.44 + (i % 4) * .15} />;
+    <g className="iris-index-gust" fill="none" stroke="#e2faff">
+      <g filter={blur}>
+        <g className="iris-index-crest">
+          <path d={meridian} stroke="#59caff" strokeWidth="21" opacity=".6" vectorEffect="non-scaling-stroke" />
+          <path d={meridian} strokeWidth="10" vectorEffect="non-scaling-stroke" />
+        </g>
+      </g>
+      {Array.from({ length: 54 }, (_, i) => {
+        const y = (i * 67) % 187 - 93;
+        const radius = Math.sqrt(98 ** 2 - y ** 2);
+        const length = (i % 6 === 0 ? 42 : 1 + (i * 17) % 10) * radius / 98;
+        const style = {
+          "--latitude-radius": `${radius.toFixed(2)}px`,
+          "--offset": `${(i * 37) % 51 - 25}deg`,
+          "--drift": (80 + (i * 19) % 47) / 100,
+        } as CSSProperties;
+        const half = (length / 2).toFixed(2);
+        return <path key={i} className="iris-index-strand" style={style}
+          d={`M-${half} ${y}q${half} ${(length * .12).toFixed(2)} ${length.toFixed(2)} 0`}
+          strokeWidth={i % 3 === 1 ? 2.1 : 1.2} opacity={.52 + (i % 4) * .15} />;
       })}
     </g>
   );
@@ -66,23 +80,21 @@ export function IrisOverviewVelocityField() {
           <stop offset="1" stopColor="#5b9ac4" />
         </radialGradient>
         <radialGradient id={`${id}-heat`} cx=".35" cy=".29" r=".76">
-          <stop stopColor="#f7a458" />
-          <stop offset=".29" stopColor="#d5694a" />
-          <stop offset=".57" stopColor="#8c4d56" />
+          <stop stopColor="#e4a76e" />
+          <stop offset=".29" stopColor="#bb7460" />
+          <stop offset=".57" stopColor="#7c5360" />
           <stop offset="1" stopColor="#2a3c5b" stopOpacity=".14" />
         </radialGradient>
-        <linearGradient id={`${id}-melt`} gradientUnits="userSpaceOnUse" x1="-34" x2="34">
-          <stop stopColor="white" stopOpacity="0" />
-          <stop offset="1" stopColor="white" />
-        </linearGradient>
+        <filter id={`${id}-soft`} filterUnits="userSpaceOnUse" x="-115" y="-115" width="230" height="230">
+          <feGaussianBlur stdDeviation="6" />
+        </filter>
         <mask id={`${id}-warm`} maskUnits="userSpaceOnUse" x="-100" y="-100" width="200" height="200">
-          <rect className="iris-index-front" x="-40" y="-105" width="330" height="210" fill={ink("melt")} />
+          <g transform="rotate(-13)" filter={ink("soft")}>
+            <rect width="116" y="-116" height="232" fill="white" />
+            <path className="iris-index-west" d={meridian} fill="white" />
+            <path className="iris-index-east" d={meridian} fill="black" />
+          </g>
         </mask>
-        <linearGradient id={`${id}-ice`}>
-          <stop stopColor="#56c7ff" stopOpacity="0" />
-          <stop offset=".54" stopColor="#bdf5ff" stopOpacity=".78" />
-          <stop offset="1" stopColor="#70dfff" stopOpacity="0" />
-        </linearGradient>
         <linearGradient id={`${id}-rim`} x2=".9" y2=".87">
           <stop stopColor="#f2fbff" />
           <stop offset=".35" stopColor="#c0e5ed" />
@@ -96,7 +108,7 @@ export function IrisOverviewVelocityField() {
       </defs>
       <circle r="99" fill={ink("glass")} stroke={ink("rim")} strokeWidth="2.3" />
       <g clipPath={ink("inside")}>
-        <circle r="98" fill={ink("heat")} mask={ink("warm")} />
+        <circle className="iris-index-heat" r="98" fill={ink("heat")} mask={ink("warm")} />
         <g transform="rotate(-13)" fill="none" stroke="#ecf8ff" opacity=".18" strokeWidth=".85">
           {[-70, -35, 0, 35, 70].map(y => {
             const x = Math.sqrt(98 ** 2 - y ** 2);
@@ -105,9 +117,8 @@ export function IrisOverviewVelocityField() {
           <ellipse rx="38" ry="98" />
           <ellipse rx="79" ry="98" />
         </g>
-        <g className="iris-index-front iris-index-gust">
-          <rect x="-37" y="-101" width="65" height="202" fill={ink("ice")} />
-          <Breeze />
+        <g transform="rotate(-13)">
+          <Breeze blur={ink("soft")} />
         </g>
         <g className="iris-index-facet">
           <path d="M-95-16q4-42 51-68l-23 23-10 21Z" fill="#bdd8df" opacity=".58" />
