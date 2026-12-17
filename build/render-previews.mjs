@@ -50,6 +50,7 @@ async function capture(slug, step) {
       citation.querySelectorAll(".jy-poster, strong").forEach((tag) => tag.remove());
       const venue = citation.textContent.split("/").pop().trim();
       return {
+        imageFile: new URL(document.querySelector('meta[property="og:image"]').content).pathname.split("/").pop(),
         name,
         subtitle: root.classList.contains("jy-tobac") ? document.title : heading.textContent.trim(),
         venue,
@@ -109,7 +110,7 @@ async function project(page, slug, c) {
     { obliviate: 105, "fighting-fire-with-fire": 86, defame: 112, "token-by-token": 138 }[slug] ?? 150;
   await render(
     page,
-    "share/" + slug + "-v3.png",
+    "share/" + c.imageFile,
     `
     <main style="${theme(c)}">
       <section>

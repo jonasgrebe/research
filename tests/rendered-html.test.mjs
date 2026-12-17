@@ -186,11 +186,14 @@ test("does not publish attached preprint files", async () => {
 test("publishes IRIS as a preprint with the authors in paper order and no manuscript or code links", async () => {
   for (const path of ["/projects/iris", "/experiments/iris"]) {
     const html = (await (await render(path)).text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
-    assert.match(html, /Preprint/);
     assert.match(html, /@unpublished\{grebe2026iris/);
-    assert.doesNotMatch(html, /ICLR|under review|27098_IRIS|href="file:/i);
+    // PLW appears under Related projects with its own conference credit.
+    const related = /<aside class="paper-related"[^>]*>[\s\S]*?<\/aside>/;
+    assert.doesNotMatch(html.replace(related, ""), /ICLR/);
+    assert.doesNotMatch(html, /under review|27098_IRIS|href="file:/i);
     const hero = html.match(/<section\b[^>]*class="rx-hero"[^>]*>[\s\S]*?<\/section>/)?.[0];
     assert.ok(hero, path);
+    assert.match(hero, /Preprint 2026/);
     assert.doesNotMatch(hero, /class="resource-link(?: primary)?"/);
     const authors = ["Jonas Henry Grebe", "Hossein Shakibania", "Anna Rohrbach", "Marcus Rohrbach"];
     let previous = -1;
@@ -397,7 +400,7 @@ test("the public canonical paper and its alternate URL share the same study", as
     const alias = await (await render(`/experiments/${slug}`)).text();
     const heading = canonical.match(/<h1[^>]*>[\s\S]*?<\/h1>/)?.[0];
     assert.ok(heading && alias.includes(heading), slug);
-    const imageFile = `${slug}-v3.png`;
+    const imageFile = slug === "plw" ? "plw-v4.png" : `${slug}-v3.png`;
     for (const html of [canonical, alias]) {
       const canonicalUrl = html.match(/rel="canonical" href="([^"]+)"/)?.[1];
       assert.match(canonicalUrl, new RegExp(`/projects/${slug}/$`));
@@ -547,11 +550,23 @@ test("keeps Obliviate tokens stationary in card interaction states", async () =>
 });
 
 
-test("presents The Poisoned Conversation only as a preprint", async () => {
+test("presents PLW as an ICLR 2027 poster and cites the public arXiv version", async () => {
+  const index = await (await render("/")).text();
+  const card = index.match(/<a\b[^>]*href="[^"]*\/projects\/plw\/?"[^>]*>[\s\S]*?<\/a>/)?.[0];
+  assert.ok(card);
+  assert.match(card, /ICLR 2027/);
+  assert.match(card, /Poster/);
+  assert.doesNotMatch(card, /Preprint/);
   const html = await (await render("/projects/plw")).text();
-  assert.match(html, /Preprint/);
-  assert.match(html, /@unpublished\{braun2026poisoned/);
-  assert.doesNotMatch(html, /ICLR|2027|conference submission|under review|work in progress/i);
+  const meta = html.match(/<p class="jy-meta">[\s\S]*?<\/p>/)?.[0];
+  assert.ok(meta);
+  assert.match(meta, /ICLR 2027/);
+  assert.match(meta, /Poster/);
+  assert.doesNotMatch(meta, /Preprint/);
+  assert.match(html, /href="https:\/\/arxiv\.org\/abs\/2610\.05453"/);
+  assert.match(html, /@misc\{braun2026poisoned/);
+  assert.match(html, /eprint\s*=\s*\{2610\.05453\}/);
+  assert.doesNotMatch(html, /conference submission|under review|work in progress/i);
   assert.doesNotMatch(html, /PLW_ICLR|\/papers\/|\.pdf/i);
   assert.match(html, /Emil Sivic/);
   assert.match(html, /Pregnancy/);

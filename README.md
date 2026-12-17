@@ -81,6 +81,11 @@ is confirmed; acceptance badges can still show the confirmed venue.
 
 ### Confirmed publication updates
 
+On 2026-12-17, Jonas confirmed that *The Poisoned Conversation* (PLW)
+was accepted to ICLR 2027 as a poster. The [conference site](https://iclr.cc/Conferences/2027)
+lists California. Use the [2026 arXiv paper](https://arxiv.org/abs/2610.05453)
+for the paper link and citation until a proceedings record is available.
+
 On 2026-12-01, Jonas confirmed that *Fighting Fire with Fire* was accepted to
 AAAI 2027 as a poster. Its canonical record uses `Accepted`, `AAAI 2027`,
 `Poster`, and the conference year 2027. The [official AAAI-27 page](https://aaai.org/conference/aaai/aaai-27/)
@@ -154,8 +159,10 @@ The optional renderer can use a separate Playwright installation via
 `NODE_PATH`. It reads the headings, venue labels and colors from the
 export and captures a chosen chapter of each illustration with motion
 paused. Review the results at thumbnail size before copying them into
-`public`. For a new release, bump the filename suffix in the renderer,
-`app/layout.tsx`, `app/paper-metadata.ts` and the rendered HTML tests.
+`public`. The paper renderer reads the filename from the exported Open
+Graph metadata. Bump the relevant suffix in `app/paper-metadata.ts` and
+the rendered HTML tests before rebuilding and rendering a paper preview.
+For the overview, bump the suffix in the renderer, `app/layout.tsx` and tests.
 Retain previous image URLs for existing shares.
 
 ### Illustrated project pages

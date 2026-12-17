@@ -22,7 +22,8 @@ export function paperMetadata(slug: string, { alias = false } = {}): Metadata {
   if (!project) throw new Error(`Unknown paper slug: ${slug}`);
 
   const url = new URL(`projects/${slug}/`, researchSite).href;
-  const imageUrl = new URL(`share/${slug}-v3.png`, researchSite).href;
+  const previewVersion = slug === "plw" ? 4 : 3;
+  const imageUrl = new URL(`share/${slug}-v${previewVersion}.png`, researchSite).href;
   const { title, summary: description } = project;
   const alt = `${title}. ${previewDescriptions[project.visual]}`;
 
